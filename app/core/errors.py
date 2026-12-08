@@ -16,6 +16,8 @@ from starlette.status import (
     HTTP_404_NOT_FOUND,
     HTTP_405_METHOD_NOT_ALLOWED,
     HTTP_409_CONFLICT,
+    HTTP_413_CONTENT_TOO_LARGE,
+    HTTP_415_UNSUPPORTED_MEDIA_TYPE,
     HTTP_422_UNPROCESSABLE_CONTENT,
     HTTP_429_TOO_MANY_REQUESTS,
     HTTP_500_INTERNAL_SERVER_ERROR,
@@ -72,6 +74,26 @@ class RateLimitedError(AppError):
 class UpstreamUnavailableError(AppError):
     def __init__(self, message: str = "Upstream service unavailable") -> None:
         super().__init__("UPSTREAM_UNAVAILABLE", message, HTTP_503_SERVICE_UNAVAILABLE)
+
+
+class PayloadTooLargeError(AppError):
+    def __init__(self, message: str = "Uploaded file is too large") -> None:
+        super().__init__("PAYLOAD_TOO_LARGE", message, HTTP_413_CONTENT_TOO_LARGE)
+
+
+class UnsupportedMediaTypeError(AppError):
+    def __init__(self, message: str = "Unsupported file type") -> None:
+        super().__init__("UNSUPPORTED_MEDIA_TYPE", message, HTTP_415_UNSUPPORTED_MEDIA_TYPE)
+
+
+class ValidationFailedError(AppError):
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(
+            "VALIDATION_ERROR",
+            message,
+            HTTP_422_UNPROCESSABLE_CONTENT,
+            details,
+        )
 
 
 def _trace_id(request: Request) -> str:

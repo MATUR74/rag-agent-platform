@@ -10,12 +10,15 @@
 |--------|--------|
 | 0. Bootstrap & Auth | ✅ |
 | 1. DB & Infra | ✅ |
-| 2. Ingestion | ⏳ следующий |
-| 3. RAG /ask | ⏳ |
+| 2. Ingestion | ✅ |
+| 3. RAG /ask | ⏳ следующий |
 | 4. Agent / HITL | ⏳ |
 | 5. LLMOps & QA | ⏳ |
 
-Подробности: [`docs/MODULE_0_1_REPORT.md`](docs/MODULE_0_1_REPORT.md).
+Подробности: [`docs/MODULE_0_1_REPORT.md`](docs/MODULE_0_1_REPORT.md),
+[`docs/MODULE_2_REPORT.md`](docs/MODULE_2_REPORT.md).
+Объяснение простым языком: [`docs/PROSTO_MODUL_0_1.md`](docs/PROSTO_MODUL_0_1.md),
+[`docs/PROSTO_MODUL_2.md`](docs/PROSTO_MODUL_2.md).
 
 ## Быстрый старт (Docker)
 
@@ -23,25 +26,29 @@
 
 ```powershell
 Copy-Item .env.example .env
-docker compose up -d db redis minio minio-init
+docker compose up -d db redis s3
 python -m alembic upgrade head
 python -m uvicorn app.main:app --reload
 ```
 
+Локальный S3 — это LocalStack (MinIO больше не публикует образы на Docker Hub).
+Код работает с любым S3: в production достаточно поменять `S3_ENDPOINT`.
+Порт хоста оставлен `9000`, чтобы конфигурация не менялась.
+
 Проверка:
 
 ```powershell
-curl.exe http://localhost:8000/healthz
-curl.exe http://localhost:8000/readyz
+curl.exe http://127.0.0.1:8000/healthz
+curl.exe http://127.0.0.1:8000/readyz
 ```
 
-`/readyz` вернёт `503`, пока не подняты PostgreSQL и Redis. Это нормально.
+`/readyz` вернёт `503`, пока не подняты PostgreSQL и Redis.
 
 ### Демо-токен (только dev)
 
 ```powershell
 $body = '{"tenant_id":"11111111-1111-1111-1111-111111111111","user_id":"22222222-2222-2222-2222-222222222222","roles":["support"]}'
-curl.exe -s -X POST http://localhost:8000/api/v1/auth/dev-token `
+curl.exe -s -X POST http://127.0.0.1:8000/api/v1/auth/dev-token `
   -H "Content-Type: application/json" `
   -H "X-Dev-Auth-Key: dev-only-key-change-me" `
   -d $body
@@ -50,19 +57,39 @@ curl.exe -s -X POST http://localhost:8000/api/v1/auth/dev-token `
 Полученный `access_token` передаётся как `Authorization: Bearer <token>` в
 `/api/v1/auth/me`. В production эндпоинт отключён.
 
-## Тесты (Docker не нужен)
+### Загрузка документа
 
 ```powershell
-python -m pytest -q
+curl.exe -X POST http://127.0.0.1:8000/api/v1/documents `
+  -H "Authorization: Bearer <token>" `
+  -F "file=@policy.txt" `
+  -F "acl=all" -F "acl=support"
 ```
 
-Юнит-тесты не требуют БД. Интеграционные тесты сами поднимают PostgreSQL 16 +
-pgvector через `pgserver` (пакет из `dev`-зависимостей) и проверяют миграцию,
-RLS, ACL, Blue/Green, идемпотентность и append-only аудит.
+Ответ `202` означает: файл сохранён, строка в БД закоммичена, событие в
+очереди. Дальше работает воркер (нужен реальный `GEMINI_API_KEY`):
+
+```powershell
+python -m app.workers.ingestion_worker
+```
+
+## Тесты
+
+```powershell
+python -m pytest
+```
+
+- **110 passed, 1 skipped.** Юнит-тесты не требуют инфраструктуры.
+- Интеграционные тесты БД поднимают PostgreSQL 16 + pgvector через `pgserver`.
+- Тесты ingestion используют реальный Redis (compose); без него они
+  пропускаются.
+- Живой S3-roundtrip включается флагом:
+  `$env:S3_INTEGRATION='1'; python -m pytest tests/integration/test_storage_s3.py`.
 
 ```powershell
 python -m ruff check .
 python -m ruff format --check .
+python -m mypy app
 ```
 
 ## Что уже гарантировано
@@ -76,8 +103,12 @@ python -m ruff format --check .
 - `audit_logs` — append-only на уровне БД.
 - Деньги — `Decimal`, возвраты и тикеты идемпотентны в рамках тенанта;
   возврат проверяет платёж, валюту и остаток суммы.
-- Повторная доставка ingestion не дублирует чанки: уникальный индекс
-  `(document_id, content_hash)`.
+- Загрузка: размер, расширение, сигнатура и ACL проверяются до записи; ключ S3
+  строится из UUID; имя файла санитизируется.
+- Повторная доставка ingestion не дублирует чанки, а повторный текст не тратит
+  эмбеддинги (дедуп по SHA-256).
+- Битый документ уходит в DLQ после 3 попыток; зависшие сообщения
+  перехватываются `XAUTOCLAIM`.
 - `X-Trace-ID` на каждом запросе и в JSON-логах.
 - Единый формат ошибки: `{"error":{"code","message","trace_id","details"}}`.
 
@@ -85,20 +116,22 @@ python -m ruff format --check .
 
 ```text
 app/
-  api/            HTTP-роутинг, JWT-зависимости
+  api/            HTTP-роутинг, JWT-зависимости, загрузка документов
   core/           конфиг, безопасность, логи, middleware, Redis
   db/             модели, сессии, репозитории
   schemas/        contracts.py — единый источник DTO
+  services/       парсинг, чанкинг, эмбеддинги, storage
+  workers/        Redis Streams consumer, retry/DLQ
 alembic/          миграции
 docker/           init-скрипты Postgres
-docs/             ADR и отчёты
-tests/            unit + integration (pgserver)
+docs/             ADR, отчёты и объяснения простым языком
+tests/            unit + integration
 ```
 
 ## Документация
 
 - [`docs/adr/`](docs/adr/) — почему приняты ключевые решения.
-- [`docs/MODULE_0_1_REPORT.md`](docs/MODULE_0_1_REPORT.md) — что проверено и
-  какие остались риски.
+- [`docs/MODULE_0_1_REPORT.md`](docs/MODULE_0_1_REPORT.md) — Модули 0–1.
+- [`docs/MODULE_2_REPORT.md`](docs/MODULE_2_REPORT.md) — ingestion.
 - [`docs/SECURITY_AUDIT_0_1.md`](docs/SECURITY_AUDIT_0_1.md) — самопроверка по
-  чек-листу аудитора и список исправленных дефектов.
+  чек-листу аудитора.

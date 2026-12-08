@@ -41,43 +41,26 @@ services:
     networks:
       - ragnet
 
-  minio:
-    image: minio/minio:latest
+  # S3-compatible storage. LocalStack is used locally because MinIO images are
+  # no longer published on Docker Hub (Quay requires auth). The application talks
+  # plain S3, so production can use MinIO or any S3 provider via S3_ENDPOINT.
+  s3:
+    image: ${S3_IMAGE:-localstack/localstack:3.8}
     restart: unless-stopped
-    command: ["server", "/data", "--console-address", ":9001"]
     environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin}
+      SERVICES: s3
+      PERSISTENCE: "1"
+      AWS_DEFAULT_REGION: ${S3_REGION:-us-east-1}
     volumes:
-      - miniodata:/data
+      - s3data:/var/lib/localstack
     ports:
-      - "127.0.0.1:9000:9000"
-      - "127.0.0.1:9001:9001"
+      # Keep the host port at 9000 so S3_ENDPOINT stays provider-agnostic.
+      - "127.0.0.1:9000:4566"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:4566/_localstack/health | grep -q '\"s3\": \"available\"'"]
       interval: 5s
       timeout: 5s
-      retries: 20
-    networks:
-      - ragnet
-
-  minio-init:
-    image: minio/mc:latest
-    depends_on:
-      minio:
-        condition: service_healthy
-    entrypoint:
-      - /bin/sh
-      - -c
-      - |
-        set -e
-        mc alias set local http://minio:9000 "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}"
-        mc mb --ignore-existing "local/$${S3_BUCKET}"
-        mc anonymous set none "local/$${S3_BUCKET}" || true
-    environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin}
-      S3_BUCKET: ${S3_BUCKET:-rag-documents}
+      retries: 30
     networks:
       - ragnet
 
@@ -93,7 +76,7 @@ services:
       APP_ENV: ${APP_ENV:-dev}
       POSTGRES_HOST: db
       REDIS_URL: redis://redis:6379/0
-      S3_ENDPOINT: http://minio:9000
+      S3_ENDPOINT: http://s3:4566
     command:
       - /bin/sh
       - -c
@@ -103,7 +86,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      minio:
+      s3:
         condition: service_healthy
     ports:
       - "127.0.0.1:8000:8000"
@@ -113,7 +96,7 @@ services:
 volumes:
   pgdata:
   redisdata:
-  miniodata:
+  s3data:
 
 networks:
   ragnet:

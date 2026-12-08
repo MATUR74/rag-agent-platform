@@ -146,6 +146,36 @@ class IngestionStreamEvent(BaseModel):
     attempt: int = Field(default=1, ge=1, description="Растёт при повторах; DLQ решается воркером")
 
 
+class BlockType(StrEnum):
+    """Тип извлечённого блока текста."""
+
+    HEADING = "heading"
+    PARAGRAPH = "paragraph"
+    TABLE = "table"
+
+
+class ParsedBlock(BaseModel):
+    """Блок текста после парсинга, до нарезки на чанки."""
+
+    text: str = Field(..., min_length=1)
+    page_number: int | None = Field(default=None, ge=1)
+    section_title: str | None = None
+    block_type: BlockType = BlockType.PARAGRAPH
+
+
+class ChunkDraft(BaseModel):
+    """Чанк до векторизации.
+
+    Временный тип: финальный ``ChunkPayload`` собирается после того, как
+    embedder добавит ``embedding`` и ``content_hash``.
+    """
+
+    content: str = Field(..., min_length=1)
+    page_number: int | None = Field(default=None, ge=1)
+    section_title: str | None = None
+    acl: list[str] = Field(..., min_length=1)
+
+
 class ChunkPayload(BaseModel):
     """Подготовленный смысловой чанк перед записью в PostgreSQL (Blue/Green)."""
 

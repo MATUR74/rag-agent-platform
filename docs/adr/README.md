@@ -11,3 +11,5 @@
 | [0004](0004-idempotent-money.md) | Деньги в `Decimal`, возвраты идемпотентны |
 | [0005](0005-jwt-tenant-context.md) | Tenant-контекст только из подписанного JWT |
 | [0006](0006-hybrid-search-rrf.md) | Гибридный поиск: ACL до ранжирования, RRF k=60 |
+| [0007](0007-s3-compatible-storage.md) | S3-совместимое хранилище без привязки к MinIO |
+| [0008](0008-ingestion-retry-dlq.md) | XACK после успеха, DLQ после 3 попыток |

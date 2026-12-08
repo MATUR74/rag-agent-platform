@@ -16,6 +16,7 @@ from app.core.logging import configure_logging, get_logger
 from app.core.middleware import TraceMiddleware
 from app.core.redis import create_redis_manager
 from app.db.session import database_ping, dispose_engine
+from app.services.ingestion.storage import ObjectStorage
 
 logger = get_logger(__name__)
 
@@ -35,8 +36,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     if not await database_ping():
         logger.warning("database_unavailable_at_startup")
 
+    storage = ObjectStorage(settings)
+    try:
+        await storage.ensure_bucket()
+        logger.info("s3_bucket_ready", extra={"bucket": settings.s3_bucket})
+    except Exception as exc:  # noqa: BLE001 - app must start for /healthz
+        logger.warning("s3_unavailable", extra={"error": str(exc)})
+
     app.state.settings = settings
     app.state.redis = redis_manager
+    app.state.storage = storage
     yield
     await redis_manager.close()
     await dispose_engine()

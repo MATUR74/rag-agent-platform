@@ -11,12 +11,17 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
-from app.core.errors import ForbiddenError, UnauthorizedError
+from app.core.errors import (
+    ForbiddenError,
+    UnauthorizedError,
+    UpstreamUnavailableError,
+)
 from app.core.logging import tenant_id_ctx, user_id_ctx
 from app.core.redis import RedisManager
 from app.core.security import InvalidTokenError, TokenClaims, decode_token
 from app.db.session import get_session_factory
 from app.schemas.contracts import TenantContext
+from app.services.ingestion.storage import ObjectStorage
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -82,3 +87,11 @@ def get_redis(request: Request) -> RedisManager:
     """Return the application Redis manager."""
     manager: RedisManager = request.app.state.redis
     return manager
+
+
+def get_storage(request: Request) -> ObjectStorage:
+    """Return the S3-compatible storage configured at startup."""
+    storage: ObjectStorage | None = getattr(request.app.state, "storage", None)
+    if storage is None:
+        raise UpstreamUnavailableError("Object storage is not configured")
+    return storage

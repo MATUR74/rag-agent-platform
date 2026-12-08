@@ -4,11 +4,72 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from sqlalchemy import func, select, text, update
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.document import Document
 from app.schemas.contracts import DocumentStatus
+
+
+async def group_exists(
+    session: AsyncSession,
+    *,
+    document_group_id: UUID,
+    tenant_id: UUID,
+) -> bool:
+    """Return True when the logical document already exists in the tenant."""
+    stmt = (
+        select(Document.id)
+        .where(
+            Document.document_group_id == document_group_id,
+            Document.tenant_id == tenant_id,
+        )
+        .limit(1)
+    )
+    return await session.scalar(stmt) is not None
+
+
+async def create_document(
+    session: AsyncSession,
+    *,
+    document_id: UUID,
+    document_group_id: UUID,
+    tenant_id: UUID,
+    title: str,
+    s3_path: str,
+    version: int,
+    status: DocumentStatus,
+    acl: list[str],
+) -> Document:
+    """Insert one document version (status ``queued`` on upload)."""
+    document = Document(
+        id=document_id,
+        document_group_id=document_group_id,
+        tenant_id=tenant_id,
+        title=title,
+        s3_path=s3_path,
+        version=version,
+        status=status.value,
+        acl=acl,
+    )
+    session.add(document)
+    await session.flush()
+    return document
+
+
+async def delete_document(
+    session: AsyncSession,
+    *,
+    document_id: UUID,
+    tenant_id: UUID,
+) -> None:
+    """Remove a document version (upload compensation path)."""
+    await session.execute(
+        delete(Document).where(
+            Document.id == document_id,
+            Document.tenant_id == tenant_id,
+        )
+    )
 
 
 async def next_version(

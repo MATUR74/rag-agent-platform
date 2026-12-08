@@ -40,7 +40,7 @@ class Settings(BaseSettings):
     dev_auth_key: str = ""
 
     # Postgres: runtime role (rag_app) and owner role (rag_owner).
-    postgres_host: str = Field(default="localhost", min_length=1)
+    postgres_host: str = Field(default="127.0.0.1", min_length=1)
     postgres_port: int = Field(default=5432, ge=1, le=65535)
     postgres_db: str = Field(default="rag", min_length=1)
     postgres_user: str = Field(default="rag_app", min_length=1)
@@ -56,10 +56,10 @@ class Settings(BaseSettings):
     db_echo: bool = False
 
     # Redis
-    redis_url: str = "redis://localhost:6379/0"
+    redis_url: str = "redis://127.0.0.1:6379/0"
 
     # S3 / MinIO
-    s3_endpoint: str = "http://localhost:9000"
+    s3_endpoint: str = "http://127.0.0.1:9000"
     s3_access_key: str = "minioadmin"
     s3_secret_key: str = "minioadmin"
     s3_bucket: str = Field(default="rag-documents", min_length=3)
@@ -78,6 +78,24 @@ class Settings(BaseSettings):
     recursion_limit: int = Field(default=8, ge=2, le=64)
     daily_token_limit: int = Field(default=1_000_000, ge=0)
     max_upload_mb: int = Field(default=50, ge=1, le=1024)
+    allowed_acl_roles: str = "all,support,admin,finance"
+
+    # Ingestion / Redis Streams
+    ingestion_stream: str = "stream:ingestion"
+    ingestion_dlq_stream: str = "stream:ingestion:dlq"
+    ingestion_consumer_group: str = "ingestion-workers"
+    ingestion_batch_size: int = Field(default=10, ge=1, le=1000)
+    ingestion_block_ms: int = Field(default=5000, ge=0, le=60_000)
+    ingestion_claim_idle_ms: int = Field(default=60_000, ge=1000)
+    ingestion_max_attempts: int = Field(default=3, ge=1, le=20)
+
+    # Chunking / embeddings
+    chunk_target_tokens: int = Field(default=800, ge=200, le=4000)
+    chunk_overlap_tokens: int = Field(default=120, ge=0, le=1000)
+    chunk_chars_per_token: float = Field(default=3.2, gt=0.0)
+    embedding_batch_size: int = Field(default=32, ge=1, le=256)
+    embedding_max_retries: int = Field(default=3, ge=1, le=10)
+    ocr_enabled: bool = False
 
     # Observability
     langfuse_public_key: str = ""
@@ -118,6 +136,17 @@ class Settings(BaseSettings):
         if self.gemini_api_key == "change-me":
             raise ValueError("GEMINI_API_KEY must be set in production")
         return self
+
+    @model_validator(mode="after")
+    def _validate_chunking(self) -> Settings:
+        if self.chunk_overlap_tokens >= self.chunk_target_tokens:
+            raise ValueError("CHUNK_OVERLAP_TOKENS must be smaller than CHUNK_TARGET_TOKENS")
+        return self
+
+    @property
+    def allowed_acl_role_set(self) -> frozenset[str]:
+        roles = {role.strip() for role in self.allowed_acl_roles.split(",") if role.strip()}
+        return frozenset(roles | {"all"})
 
     @property
     def resolved_database_url(self) -> str:
