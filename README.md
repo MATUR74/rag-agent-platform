@@ -166,3 +166,5 @@ tests/            unit + integration
 - [`docs/MODULE_5_REPORT.md`](docs/MODULE_5_REPORT.md) — LLMOps/QA.
 - [`docs/SECURITY_AUDIT_0_1.md`](docs/SECURITY_AUDIT_0_1.md) — самопроверка по
   чек-листу аудитора.
+- [`docs/AUDIT_BRIEF.md`](docs/AUDIT_BRIEF.md) — бриф и формат независимого
+  аудита модулей 0–5.
