@@ -111,7 +111,7 @@ async def test_upload_returns_202_and_queues_event(
 ) -> None:
     tenant_id = uuid4()
     await _seed_tenant(owner_engine, tenant_id)
-    content = "РџРѕР»РёС‚РёРєР° РІРѕР·РІСЂР°С‚Р°: РґРµРЅСЊРіРё РїСЂРёС…РѕРґСЏС‚ Р·Р° 14 РґРЅРµР№."
+    content = "Политика возврата: деньги приходят за 14 дней."
 
     response = await api_client.post(
         "/api/v1/documents",

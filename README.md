@@ -11,14 +11,16 @@
 | 0. Bootstrap & Auth | ✅ |
 | 1. DB & Infra | ✅ |
 | 2. Ingestion | ✅ |
-| 3. RAG /ask | ⏳ следующий |
-| 4. Agent / HITL | ⏳ |
+| 3. RAG /ask | ✅ |
+| 4. Agent / HITL | ⏳ следующий |
 | 5. LLMOps & QA | ⏳ |
 
 Подробности: [`docs/MODULE_0_1_REPORT.md`](docs/MODULE_0_1_REPORT.md),
-[`docs/MODULE_2_REPORT.md`](docs/MODULE_2_REPORT.md).
+[`docs/MODULE_2_REPORT.md`](docs/MODULE_2_REPORT.md),
+[`docs/MODULE_3_REPORT.md`](docs/MODULE_3_REPORT.md).
 Объяснение простым языком: [`docs/PROSTO_MODUL_0_1.md`](docs/PROSTO_MODUL_0_1.md),
-[`docs/PROSTO_MODUL_2.md`](docs/PROSTO_MODUL_2.md).
+[`docs/PROSTO_MODUL_2.md`](docs/PROSTO_MODUL_2.md),
+[`docs/PROSTO_MODUL_3.md`](docs/PROSTO_MODUL_3.md).
 
 ## Быстрый старт (Docker)
 
@@ -79,9 +81,9 @@ python -m app.workers.ingestion_worker
 python -m pytest
 ```
 
-- **110 passed, 1 skipped.** Юнит-тесты не требуют инфраструктуры.
+- **142 passed, 1 skipped.** Юнит-тесты не требуют инфраструктуры.
 - Интеграционные тесты БД поднимают PostgreSQL 16 + pgvector через `pgserver`.
-- Тесты ingestion используют реальный Redis (compose); без него они
+- Тесты ingestion и `/ask` используют реальный Redis (compose); без него они
   пропускаются.
 - Живой S3-roundtrip включается флагом:
   `$env:S3_INTEGRATION='1'; python -m pytest tests/integration/test_storage_s3.py`.
@@ -109,6 +111,10 @@ python -m mypy app
   эмбеддинги (дедуп по SHA-256).
 - Битый документ уходит в DLQ после 3 попыток; зависшие сообщения
   перехватываются `XAUTOCLAIM`.
+- `/ask`: порог честности 0.35 по вероятности; ниже порога — фиксированный отказ
+  **без вызова LLM**. Кэш изолирован по `tenant_id`, `acl_hash` и `kb_version`.
+- PII (телефоны, карты, email) маскируются до отправки в LLM и восстанавливаются
+  в потоке; ответы с PII не кэшируются.
 - `X-Trace-ID` на каждом запросе и в JSON-логах.
 - Единый формат ошибки: `{"error":{"code","message","trace_id","details"}}`.
 
@@ -133,5 +139,6 @@ tests/            unit + integration
 - [`docs/adr/`](docs/adr/) — почему приняты ключевые решения.
 - [`docs/MODULE_0_1_REPORT.md`](docs/MODULE_0_1_REPORT.md) — Модули 0–1.
 - [`docs/MODULE_2_REPORT.md`](docs/MODULE_2_REPORT.md) — ingestion.
+- [`docs/MODULE_3_REPORT.md`](docs/MODULE_3_REPORT.md) — RAG `/ask`.
 - [`docs/SECURITY_AUDIT_0_1.md`](docs/SECURITY_AUDIT_0_1.md) — самопроверка по
   чек-листу аудитора.

@@ -26,9 +26,11 @@ class EmbeddingError(Exception):
 
 
 class EmbeddingProvider(Protocol):
-    """Anything that can turn texts into document embeddings."""
+    """Anything that can turn texts into document/query embeddings."""
 
     async def embed_documents(self, texts: list[str]) -> list[list[float]]: ...
+
+    async def embed_query(self, text: str) -> list[float]: ...
 
 
 def content_hash(text: str) -> str:
@@ -68,6 +70,13 @@ class GeminiEmbeddingProvider:
         )
 
     async def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return await self._embed(texts, task_type="RETRIEVAL_DOCUMENT")
+
+    async def embed_query(self, text: str) -> list[float]:
+        vectors = await self._embed([text], task_type="RETRIEVAL_QUERY")
+        return vectors[0]
+
+    async def _embed(self, texts: list[str], *, task_type: str) -> list[list[float]]:
         if not texts:
             return []
         from google.genai import types
@@ -81,7 +90,7 @@ class GeminiEmbeddingProvider:
                     model=self._settings.embedding_model,
                     contents=list(texts),
                     config=types.EmbedContentConfig(
-                        task_type="RETRIEVAL_DOCUMENT",
+                        task_type=task_type,
                         output_dimensionality=self._settings.embedding_dim,
                     ),
                 )

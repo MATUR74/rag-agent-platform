@@ -22,6 +22,8 @@ from app.core.security import InvalidTokenError, TokenClaims, decode_token
 from app.db.session import get_session_factory
 from app.schemas.contracts import TenantContext
 from app.services.ingestion.storage import ObjectStorage
+from app.services.quota import QuotaService
+from app.services.rag.service import RAGService
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -95,3 +97,19 @@ def get_storage(request: Request) -> ObjectStorage:
     if storage is None:
         raise UpstreamUnavailableError("Object storage is not configured")
     return storage
+
+
+def get_rag_service(request: Request) -> RAGService:
+    """Return the process-wide RAG service (retriever, reranker, cache)."""
+    service: RAGService | None = getattr(request.app.state, "rag_service", None)
+    if service is None:
+        raise UpstreamUnavailableError("RAG service is not configured")
+    return service
+
+
+def get_quota_service(request: Request) -> QuotaService:
+    """Return the daily token quota guard."""
+    quota: QuotaService | None = getattr(request.app.state, "quota", None)
+    if quota is None:
+        raise UpstreamUnavailableError("Quota service is not configured")
+    return quota

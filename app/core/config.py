@@ -97,6 +97,12 @@ class Settings(BaseSettings):
     embedding_max_retries: int = Field(default=3, ge=1, le=10)
     ocr_enabled: bool = False
 
+    # RAG / semantic cache
+    cache_ttl_seconds: int = Field(default=3600, ge=60, le=86_400)
+    max_context_tokens: int = Field(default=6000, ge=500, le=32_000)
+    retrieval_top_k: int = Field(default=20, ge=5, le=100)
+    rerank_top_k: int = Field(default=5, ge=1, le=20)
+
     # Observability
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""

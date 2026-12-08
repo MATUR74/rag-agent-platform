@@ -15,8 +15,16 @@ from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.core.middleware import TraceMiddleware
 from app.core.redis import create_redis_manager
-from app.db.session import database_ping, dispose_engine
+from app.db.session import database_ping, dispose_engine, get_session_factory
+from app.services.ingestion.embedder import GeminiEmbeddingProvider
 from app.services.ingestion.storage import ObjectStorage
+from app.services.pii_guard import PiiMasker
+from app.services.quota import QuotaService
+from app.services.rag.cache import SemanticCache
+from app.services.rag.generator import GeminiAnswerGenerator
+from app.services.rag.reranker import CrossEncoderReranker
+from app.services.rag.retriever import RAGRetriever
+from app.services.rag.service import RAGService
 
 logger = get_logger(__name__)
 
@@ -27,8 +35,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     configure_logging(settings.log_level)
 
     redis_manager = create_redis_manager(settings)
+    redis_client = None
     try:
-        await redis_manager.connect()
+        redis_client = await redis_manager.connect()
         logger.info("redis_connected")
     except Exception as exc:  # noqa: BLE001 - app must start for /healthz
         logger.warning("redis_unavailable", extra={"error": str(exc)})
@@ -43,9 +52,28 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     except Exception as exc:  # noqa: BLE001 - app must start for /healthz
         logger.warning("s3_unavailable", extra={"error": str(exc)})
 
+    session_factory = get_session_factory()
+    cache = SemanticCache(redis_client, ttl_seconds=settings.cache_ttl_seconds)
+    rag_service = RAGService(
+        retriever=RAGRetriever(session_factory, settings),
+        reranker=CrossEncoderReranker(settings),
+        generator=GeminiAnswerGenerator(settings),
+        cache=cache,
+        embedder=GeminiEmbeddingProvider(settings),
+        masker=PiiMasker(redis_client),
+        settings=settings,
+        session_factory=session_factory,
+    )
+
     app.state.settings = settings
     app.state.redis = redis_manager
     app.state.storage = storage
+    app.state.rag_service = rag_service
+    app.state.quota = (
+        QuotaService(redis_client, daily_limit=settings.daily_token_limit)
+        if redis_client is not None
+        else None
+    )
     yield
     await redis_manager.close()
     await dispose_engine()

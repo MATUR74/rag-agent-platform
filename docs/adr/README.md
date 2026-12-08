@@ -13,3 +13,5 @@
 | [0006](0006-hybrid-search-rrf.md) | Гибридный поиск: ACL до ранжирования, RRF k=60 |
 | [0007](0007-s3-compatible-storage.md) | S3-совместимое хранилище без привязки к MinIO |
 | [0008](0008-ingestion-retry-dlq.md) | XACK после успеха, DLQ после 3 попыток |
+| [0009](0009-semantic-cache-isolation.md) | Semantic Cache: tenant + ACL + kb_version |
+| [0010](0010-reranker-probability-threshold.md) | Порог 0.35 по вероятности, не по логиту |
