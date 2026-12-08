@@ -1,0 +1,228 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>RAG + AI-Agent Platform — техническая архитектура</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 297mm; height: 210mm;
+    font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+    color: #10243a; background: #fff;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .page { width: 297mm; height: 210mm; padding: 7mm 8.5mm 5mm; display: flex; flex-direction: column; justify-content: space-between; gap: 3.2mm; overflow: hidden; }
+
+  /* ---------- header ---------- */
+  .hdr { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 0.6mm solid #0e7c86; padding-bottom: 2mm; }
+  .hdr h1 { font-size: 17pt; font-weight: 700; letter-spacing: -0.2pt; color: #0d2b45; }
+  .hdr h1 span { color: #0e7c86; }
+  .hdr .sub { font-size: 7.9pt; color: #5b7183; margin-top: 0.8mm; }
+  .chips { display: flex; gap: 1.6mm; flex-wrap: wrap; justify-content: flex-end; max-width: 95mm; }
+  .chip { font-size: 6.6pt; font-weight: 600; color: #0d2b45; background: #eef4f6; border: 0.25mm solid #cfe0e4; border-radius: 1.2mm; padding: 0.9mm 1.8mm; }
+
+  /* ---------- generic box ---------- */
+  .box { border: 0.3mm solid #cdd9e4; border-radius: 1.6mm; background: #fff; padding: 1.8mm 2.2mm; }
+  .box h4 { font-size: 7pt; font-weight: 700; letter-spacing: 0.5pt; text-transform: uppercase; color: #5b7183; margin-bottom: 1mm; }
+  .box p, .box li { font-size: 7.35pt; line-height: 1.28; }
+  .mono { font-family: "Cascadia Mono", "Consolas", monospace; font-size: 6.75pt; background: #f1f5f8; border-radius: 0.6mm; padding: 0 0.7mm; color: #0b3d4a; }
+
+  /* ---------- flow row 1 ---------- */
+  .flowrow { display: flex; align-items: stretch; gap: 0; }
+  .flowrow .box { flex: 1; }
+  .arrow-h { width: 7mm; display: flex; align-items: center; justify-content: center; color: #93a8b8; font-size: 11pt; flex: 0 0 auto; }
+
+  .client { border-left: 1.1mm solid #0e7c86; }
+  .api { border-left: 1.1mm solid #1d4ed8; }
+  .api .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4mm 3mm; }
+  .api .grid2 div { font-size: 7.15pt; line-height: 1.26; }
+  .guard { border-left: 1.1mm solid #b45309; background: #fffbf3; }
+
+  /* ---------- paths ---------- */
+  .paths { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .path { display: flex; flex-direction: column; }
+  .path-h { display: flex; align-items: center; gap: 1.6mm; margin-bottom: 1.4mm; }
+  .path-h .tag { font-size: 6.9pt; font-weight: 700; letter-spacing: 0.7pt; text-transform: uppercase; padding: 0.7mm 1.8mm; border-radius: 1mm; color: #fff; }
+  .path-h .note { font-size: 6.9pt; color: #6b8090; }
+  .ing .tag { background: #0e7c86; }
+  .ask .tag { background: #1d4ed8; }
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step { display: flex; gap: 2mm; align-items: flex-start; border: 0.28mm solid #d8e2ea; border-radius: 1.3mm; padding: 1.45mm 2.1mm; background: #fcfdfe; }
+  .step .n { flex: 0 0 4.5mm; height: 4.5mm; border-radius: 50%; background: #e6eef3; color: #0d2b45; font-size: 5.9pt; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 0.2mm; }
+  .step .t { font-size: 7.35pt; line-height: 1.24; }
+  .step .t b { font-weight: 650; }
+  .step.block { background: #fdf2f1; border-color: #f0c6c1; }
+  .step.block .n { background: #b42318; color: #fff; }
+  .step.ok { background: #f2faf7; border-color: #bfe3d6; }
+  .step.ok .n { background: #0f766e; color: #fff; }
+  .v-arrow { height: 2.5mm; display: flex; align-items: center; justify-content: center; color: #a9bccc; font-size: 7pt; line-height: 1; }
+
+  /* ---------- agent band ---------- */
+  .band { border: 0.3mm solid #d9cdf0; background: #faf7ff; border-left: 1.1mm solid #6d28d9; border-radius: 1.6mm; padding: 1.6mm 2.2mm; display: flex; gap: 4mm; align-items: center; }
+  .band .ttl { flex: 0 0 30mm; }
+  .band .ttl b { display: block; font-size: 7.9pt; font-weight: 700; color: #4c1d95; }
+  .band .ttl span { font-size: 6.3pt; color: #6b7280; }
+  .band .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; flex: 1; }
+  .band .cols div { font-size: 7.1pt; line-height: 1.3; }
+  .band .cols b { display: block; font-size: 6.2pt; text-transform: uppercase; letter-spacing: 0.4pt; color: #6d28d9; margin-bottom: 0.6mm; }
+
+  /* ---------- storage ---------- */
+  .stores { display: grid; grid-template-columns: 1.35fr 1.15fr 0.85fr; gap: 3mm; }
+  .store { border-radius: 1.5mm; padding: 1.6mm 2.2mm; border: 0.3mm solid #cdd9e4; }
+  .store h5 { font-size: 7.4pt; font-weight: 700; margin-bottom: 0.8mm; }
+  .store p { font-size: 6.8pt; line-height: 1.3; color: #3d5364; }
+  .store.pg { background: #f4f8fd; border-color: #c3d6ee; }
+  .store.pg h5 { color: #1d4ed8; }
+  .store.rd { background: #fbf6f4; border-color: #ecd3c7; }
+  .store.rd h5 { color: #b45309; }
+  .store.s3 { background: #f4faf7; border-color: #c6e5d8; }
+  .store.s3 h5 { color: #0f766e; }
+
+  /* ---------- footer ---------- */
+  .foot { display: grid; grid-template-columns: 1.9fr 1fr; gap: 3mm; }
+  .inv { border: 0.35mm dashed #b9c9d6; border-radius: 1.5mm; padding: 1.5mm 2.2mm; background: #f8fbfc; }
+  .inv h5 { font-size: 6.6pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5pt; color: #0e7c86; margin-bottom: 0.9mm; }
+  .inv ul { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5mm 3mm; }
+  .inv li { font-size: 6.85pt; line-height: 1.28; color: #33505f; }
+  .inv li::before { content: "▸ "; color: #0e7c86; }
+  .obs { border: 0.3mm solid #cdd9e4; border-radius: 1.5mm; padding: 1.5mm 2.2mm; }
+  .obs h5 { font-size: 6.6pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5pt; color: #5b7183; margin-bottom: 0.9mm; }
+  .obs p { font-size: 6.8pt; line-height: 1.3; color: #3d5364; }
+  .stamp { display: flex; justify-content: space-between; font-size: 6.1pt; color: #8a9dab; border-top: 0.25mm solid #e2eaf0; padding-top: 1.1mm; letter-spacing: 0.2pt; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hdr">
+    <div>
+      <h1>RAG + AI-Agent Platform <span>— техническая архитектура</span></h1>
+      <div class="sub">Мультитенантная база знаний с гибридным поиском и агентом. Один лист: путь документа, путь вопроса, агент, хранилища.</div>
+    </div>
+    <div class="chips">
+      <div class="chip">Python 3.12</div>
+      <div class="chip">FastAPI async</div>
+      <div class="chip">PostgreSQL 16 + pgvector</div>
+      <div class="chip">Redis 7 Streams</div>
+      <div class="chip">S3 / MinIO</div>
+      <div class="chip">LangGraph</div>
+      <div class="chip">Gemini</div>
+      <div class="chip">sentence-transformers</div>
+    </div>
+  </div>
+
+  <div class="flowrow">
+    <div class="box client">
+      <h4>Клиент</h4>
+      <p>Браузер / сервис. REST + <b>SSE</b> (поток токенов). Никаких прямых запросов к БД.</p>
+    </div>
+    <div class="arrow-h">→</div>
+    <div class="box api">
+      <h4>API — FastAPI, единственная точка входа</h4>
+      <div class="grid2">
+        <div><span class="mono">POST /api/v1/documents</span> — загрузка</div>
+        <div><span class="mono">POST /api/v1/ask</span> — RAG, SSE</div>
+        <div><span class="mono">POST /api/v1/agent</span> + <span class="mono">/resume</span> — HITL</div>
+        <div><span class="mono">/healthz</span> · <span class="mono">/readyz</span> — живость, зависимости</div>
+      </div>
+    </div>
+    <div class="arrow-h">→</div>
+    <div class="box guard">
+      <h4>Контекст запроса</h4>
+      <p>JWT (HS256) → <b>tenant_id, user_id, roles</b> только из подписанного токена.<br>
+      Роли БД: <span class="mono">rag_app</span> (рантайм, RLS) ≠ <span class="mono">rag_owner</span> (DDL/миграции).</p>
+    </div>
+  </div>
+
+  <div class="paths">
+    <div class="path ing">
+      <div class="path-h"><span class="tag">Путь загрузки</span><span class="note">асинхронно, через очередь</span></div>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><div class="t">Проверка: JWT, ACL, размер ≤ 50 МБ, расширение. Строка в <span class="mono">documents</span>, <span class="mono">status=queued</span>.</div></div>
+        <div class="v-arrow">↓</div>
+        <div class="step"><div class="n">2</div><div class="t">Файл в S3: <span class="mono">{tenant}/{group}/v{n}/{file}</span>. Хранится оригинал, не текст.</div></div>
+        <div class="v-arrow">↓</div>
+        <div class="step"><div class="n">3</div><div class="t"><span class="mono">XADD stream:ingestion</span>, группа <span class="mono">ingestion-workers</span>. API отвечает <b>202</b> и больше не ждёт.</div></div>
+        <div class="v-arrow">↓</div>
+        <div class="step"><div class="n">4</div><div class="t">Воркер: <span class="mono">XREADGROUP</span> → парсинг и чанкинг в <b>отдельном потоке</b> (<span class="mono">to_thread</span>), лимиты страниц / zip / символов.</div></div>
+        <div class="v-arrow">↓</div>
+        <div class="step"><div class="n">5</div><div class="t">Эмбеддинги Gemini батчами → <span class="mono">INSERT chunks</span> с <b>is_active = FALSE</b>.</div></div>
+        <div class="v-arrow">↓</div>
+        <div class="step ok"><div class="n">6</div><div class="t"><b>Blue/Green:</b> активация версии и <span class="mono">INCR kb_version:{tenant}</span> — одной транзакцией после commit.</div></div>
+        <div class="v-arrow">↓</div>
+        <div class="step block"><div class="n">!</div><div class="t">Сбой → retry ×3 → <span class="mono">stream:ingestion:dlq</span>. <span class="mono">XACK</span> только после успеха, зависшие — <span class="mono">XAUTOCLAIM</span>.</div></div>
+      </div>
+    </div>
+
+    <div class="path ask">
+      <div class="path-h"><span class="tag">Путь вопроса</span><span class="note">онлайн, один запрос — один trace_id</span></div>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><div class="t"><b>PII-маска:</b> телефоны, карты, email, ФИО → <span class="mono">[PHONE_1]</span>. Карта шифруется Fernet в <span class="mono">pii_map:{trace_id}</span>.</div></div>
+        <div class="v-arrow">↓</div>
+        <div class="step"><div class="n">2</div><div class="t">Эмбеддинг запроса — Gemini. Вектор нужен и для поиска, и для ключа кэша.</div></div>
+        <div class="v-arrow">↓</div>
+        <div class="step"><div class="n">3</div><div class="t">Гибридный SQL: <b><span class="mono">tenant_id</span> + <span class="mono">acl &amp;&amp; roles</span> + <span class="mono">is_active</span> — в WHERE, до расчёта расстояния.</b></div></div>
+        <div class="v-arrow">↓</div>
+        <div class="step"><div class="n">4</div><div class="t"><span class="mono">embedding &lt;=&gt; q</span> + <span class="mono">ts_rank_cd</span> (russian) → слияние <b>RRF, k=60</b>. Никакой пост-фильтрации в Python.</div></div>
+        <div class="v-arrow">↓</div>
+        <div class="step"><div class="n">5</div><div class="t">Cross-Encoder <span class="mono">bge-reranker-v2-m3</span> → sigmoid → вероятность релевантности.</div></div>
+        <div class="v-arrow">↓</div>
+        <div class="step block"><div class="n">≤</div><div class="t">max &lt; <b>0.35</b> → отказ «В базе знаний нет информации по этому вопросу». <b>LLM не вызывается.</b></div></div>
+        <div class="v-arrow">↓</div>
+        <div class="step ok"><div class="n">6</div><div class="t">Кэш <span class="mono">rag_cache:{tenant}:{acl}:{kb_version}:{hash}</span> → Gemini stream → размаска → <b>SSE</b> <span class="mono">token / citations / done</span>.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="ttl"><b>Агент / HITL</b><span>LangGraph StateGraph, отдельный путь</span></div>
+    <div class="cols">
+      <div><b>Граф</b><span class="mono">recursion_limit=8</span> — защита от циклов; состояние переживает рестарт.</div>
+      <div><b>Инструменты</b><span class="mono">get_payment_history</span>, <span class="mono">check_subscription</span>, <span class="mono">initiate_refund</span> — чтение и мутация.</div>
+      <div><b>Человек в контуре</b>Мутирующий вызов → <span class="mono">interrupt()</span>, ответ ждёт <span class="mono">POST /resume</span>; повтор идемпотентен.</div>
+      <div><b>Чекпоинтер</b><span class="mono">setup()</span> владельцем → <span class="mono">GRANT</span> → рантайм под <span class="mono">rag_app</span>. Чужой <span class="mono">thread_id</span> → 403.</div>
+    </div>
+  </div>
+
+  <div class="stores">
+    <div class="store pg">
+      <h5>PostgreSQL 16 + pgvector — источник истины</h5>
+      <p><b>tenants, users, documents, chunks</b> (vector + tsvector, RLS FORCE) · <b>audit_logs</b> (append-only) · <b>payments, refunds, subscriptions, support_tickets</b> (деньги в Decimal) · <b>thread_owners</b> · <b>checkpoints, checkpoint_writes, checkpoint_blobs</b></p>
+    </div>
+    <div class="store rd">
+      <h5>Redis 7 — скорость, не истина</h5>
+      <p><b>stream:ingestion</b> + <b>:dlq</b> (consumer group) · <b>rag_cache</b> (semantic) · <b>kb_version:{tenant}</b> · <b>pii_map</b> (Fernet) · квоты и token bucket</p>
+    </div>
+    <div class="store s3">
+      <h5>S3 / MinIO</h5>
+      <p>Оригиналы документов по версиям. Presigned-доступ, ключ из UUID, имя файла санитизируется.</p>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="inv">
+      <h5>Инварианты, которые нельзя нарушить</h5>
+      <ul>
+        <li>RLS <b>ENABLE + FORCE</b> на всех мультитенантных таблицах</li>
+        <li>ACL и <span class="mono">is_active</span> — в WHERE, до расстояния</li>
+        <li>PII маскируется после БД и до внешней LLM</li>
+        <li>Чанки обёрнуты в <span class="mono">&lt;retrieved_context&gt;</span> — защита от инъекций</li>
+        <li>Квота: <b>reserve → вызов → settle</b>, а не «проверить → списать»</li>
+        <li>Новый чанк невидим, пока версия не активирована</li>
+      </ul>
+    </div>
+    <div class="obs">
+      <h5>Наблюдаемость</h5>
+      <p><b>trace_id</b> рождается в API и проходит через retrieval, rerank, LLM и агент. JSON-логи + спаны Langfuse. <span class="mono">audit_logs</span> хранит только маски и идентификаторы.</p>
+    </div>
+  </div>
+
+  <div class="stamp">
+    <span>commit c58530f · 187 тестов, 1 skipped · ruff + mypy чисто</span>
+    <span>D:\AI\rag-agent-platform · 8 декабря 2026</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -255,6 +255,21 @@ docs/             ADR, отчёты и объяснения простым яз�
 tests/            unit + integration
 ```
 
+## Схемы системы
+
+Две одностраничные схемы в A4 (векторный PDF — можно печатать и увеличивать):
+
+- [`docs/diagrams/RAG_Platform_Technical.pdf`](docs/diagrams/RAG_Platform_Technical.pdf)
+  — техническая архитектура: путь документа, путь вопроса, агент, хранилища.
+- [`docs/diagrams/RAG_Platform_Plain.pdf`](docs/diagrams/RAG_Platform_Plain.pdf)
+  — та же система простыми словами, без терминов.
+
+<a href="docs/diagrams/RAG_Platform_Technical.pdf"><img src="docs/diagrams/preview_technical.png" width="620" alt="Техническая схема"></a>
+<a href="docs/diagrams/RAG_Platform_Plain.pdf"><img src="docs/diagrams/preview_plain.png" width="620" alt="Схема простыми словами"></a>
+
+Исходники схем — `.html` рядом с PDF: правятся в любом редакторе и
+пересобираются командой `msedge --headless --print-to-pdf`.
+
 ## Документация
 
 - [`docs/adr/`](docs/adr/) — почему приняты ключевые решения.

@@ -1,0 +1,165 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Как работает система — простыми словами</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 297mm; height: 210mm;
+    font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+    color: #17232e; background: #fff;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .page { width: 297mm; height: 210mm; padding: 7mm 9mm 5mm; display: flex; flex-direction: column; justify-content: space-between; gap: 3mm; overflow: hidden; }
+
+  .hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 8mm; }
+  .hdr h1 { font-size: 23pt; font-weight: 700; letter-spacing: -0.3pt; color: #0d2b45; line-height: 1.1; }
+  .hdr h1 em { font-style: normal; color: #0f766e; }
+  .hdr .lead { font-size: 9.9pt; color: #4a5f6e; margin-top: 2mm; max-width: 172mm; line-height: 1.4; }
+  .analogy { flex: 0 0 78mm; border-left: 1mm solid #0f766e; padding-left: 3mm; }
+  .analogy b { display: block; font-size: 8.4pt; text-transform: uppercase; letter-spacing: 0.6pt; color: #0f766e; margin-bottom: 0.8mm; }
+  .analogy span { font-size: 9.3pt; color: #3d5364; line-height: 1.32; }
+
+  /* ---------- sections ---------- */
+  .section { display: flex; flex-direction: column; gap: 2.2mm; }
+  .sec-h { display: flex; align-items: center; gap: 2.5mm; }
+  .pill { font-size: 7.9pt; font-weight: 700; letter-spacing: 0.8pt; text-transform: uppercase; color: #fff; padding: 0.9mm 2.4mm; border-radius: 1.2mm; background: #0f766e; }
+  .pill.b { background: #1d4ed8; }
+  .sec-h .hint { font-size: 8.4pt; color: #7a8d9b; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .card { position: relative; border: 0.3mm solid #dbe4ea; border-top: 1.4mm solid #0f766e; border-radius: 2mm; padding: 4.2mm 4.4mm 5.4mm; background: #fbfdfd; }
+  .cards.b .card { border-top-color: #1d4ed8; background: #fbfcff; }
+  .card .num { position: absolute; top: 2.4mm; right: 3.4mm; font-size: 15pt; font-weight: 700; color: #e3ebf0; }
+  .card h3 { font-size: 12.4pt; font-weight: 700; color: #10243a; margin-bottom: 1.4mm; padding-right: 8mm; line-height: 1.15; }
+  .card p { font-size: 9.9pt; line-height: 1.38; color: #43596a; }
+  .card p b { color: #17232e; font-weight: 650; }
+
+  /* ---------- bottom ---------- */
+  .bottom { display: grid; grid-template-columns: 1.05fr 1fr 1fr; gap: 4mm; }
+  .panel { border: 0.3mm solid #dbe4ea; border-radius: 2mm; padding: 3.2mm 3.8mm; }
+  .panel h4 { font-size: 7.9pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7pt; margin-bottom: 1.4mm; }
+  .panel.warm { background: #fdfaf5; border-color: #eddfc9; }
+  .panel.warm h4 { color: #b45309; }
+  .panel.cool { background: #f7f5ff; border-color: #ddd6f3; }
+  .panel.cool h4 { color: #6d28d9; }
+  .panel.safe { background: #f4faf7; border-color: #c9e5d8; }
+  .panel.safe h4 { color: #0f766e; }
+
+  .row3 { display: flex; flex-direction: column; gap: 1.2mm; }
+  .row3 div { display: flex; gap: 2mm; align-items: baseline; font-size: 9.2pt; line-height: 1.3; color: #43596a; }
+  .row3 b { color: #17232e; font-weight: 650; }
+  .row3 .dot { flex: 0 0 3.6mm; height: 3.6mm; border-radius: 50%; background: #eef4f6; color: #0f766e; font-size: 6.5pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .row3 .tech { color: #9aacb8; font-size: 7.4pt; }
+
+  .techline { margin-top: 1.8mm; padding-top: 1.2mm; border-top: 0.25mm dashed #e6d6bd; font-size: 7.2pt; color: #a08b6d; }
+  .panel p.body { font-size: 9.2pt; line-height: 1.38; color: #43596a; }
+  .panel p.body b { color: #17232e; font-weight: 650; }
+
+  .checks { display: flex; flex-direction: column; gap: 1.3mm; }
+  .checks div { font-size: 9.2pt; line-height: 1.3; color: #43596a; padding-left: 4.6mm; position: relative; }
+  .checks div::before { content: "✓"; position: absolute; left: 0; top: 0; color: #0f766e; font-weight: 700; }
+
+  .stamp { display: flex; justify-content: space-between; font-size: 6.3pt; color: #93a5b2; border-top: 0.25mm solid #e6edf2; padding-top: 1.1mm; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hdr">
+    <div>
+      <h1>Как работает наша система<br><em>— простыми словами</em></h1>
+      <div class="lead">Это корпоративная база знаний: она отвечает на вопросы по <b>вашим</b> документам и не показывает их чужим. Ниже — весь путь: от загрузки файла до готового ответа.</div>
+    </div>
+    <div class="analogy">
+      <b>Аналогия</b>
+      <span>Представьте архив компании: приёмная, архивариус, библиотекарь, контролёр и секретарь. У каждого своя работа — вместе они выдают точный ответ и не пускают посторонних.</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-h">
+      <span class="pill">1. Документ попадает в архив</span>
+      <span class="hint">происходит один раз, в фоне; вы просто загружаете файл и получаете «принято»</span>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="num">1</div>
+        <h3>Вы приносите документ</h3>
+        <p>PDF, Word или текст. Файл целиком уходит на <b>склад</b> — как есть, без изменений. С этого момента он в безопасности.</p>
+      </div>
+      <div class="card">
+        <div class="num">2</div>
+        <h3>Охранник проверяет пропуск</h3>
+        <p>Система смотрит, <b>кто вы и из какой компании</b>. И сразу решает, кому этот документ можно показывать, а кому — нет.</p>
+      </div>
+      <div class="card">
+        <div class="num">3</div>
+        <h3>Архивариус режет на карточки</h3>
+        <p>Большой файл делится на маленькие карточки. На каждой подпись: <b>чей это документ</b> и <b>кому доступен</b>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-h">
+      <span class="pill b">2. Вы задаёте вопрос</span>
+      <span class="hint">секунды; ответ приходит по частям, как печатается текст</span>
+    </div>
+    <div class="cards b">
+      <div class="card">
+        <div class="num">4</div>
+        <h3>Библиотекарь ищет</h3>
+        <p>И по смыслу, и по точным словам — сразу двумя способами. Но открывает <b>только ваши полки</b>: чужие карточки он не видит вовсе.</p>
+      </div>
+      <div class="card">
+        <div class="num">5</div>
+        <h3>Контролёр проверяет находку</h3>
+        <p>Если подходящего слишком мало, он честно говорит: <b>«в базе нет информации»</b>. И не разрешает ничего выдумывать.</p>
+      </div>
+      <div class="card">
+        <div class="num">6</div>
+        <h3>Секретарь и ответ</h3>
+        <p>Секретарь прячет телефоны, карты и имена, отдаёт текст «писателю», потом возвращает всё на место. Ответ приходит <b>со ссылкой на документ</b>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="panel warm">
+      <h4>Три шкафа, где всё лежит</h4>
+      <div class="row3">
+        <div><span class="dot">1</span><span><b>Шкаф с карточками</b> — постоянное хранение, ничего не теряется.</span></div>
+        <div><span class="dot">2</span><span><b>Блокнот на столе</b> — быстрые пометки, чтобы не искать одно и то же дважды.</span></div>
+        <div><span class="dot">3</span><span><b>Склад</b> — сами файлы целиком, по версиям.</span></div>
+      </div>
+      <div class="techline">Для инженера: PostgreSQL · Redis · S3</div>
+    </div>
+
+    <div class="panel cool">
+      <h4>Помощник спрашивает разрешение</h4>
+      <p class="body">Кроме ответов, система умеет <b>выполнять действия</b>: посмотреть платежи клиента, оформить возврат.</p>
+      <p class="body" style="margin-top:1.2mm">Перед деньгами она <b>останавливается и спрашивает человека</b>. После «да» операция выполняется <b>ровно один раз</b> — даже если нажать кнопку дважды.</p>
+    </div>
+
+    <div class="panel safe">
+      <h4>Что это гарантирует</h4>
+      <div class="checks">
+        <div>Чужие документы не видны — даже если спросить напрямую.</div>
+        <div>Система не выдумывает, когда не знает ответа.</div>
+        <div>Личные данные не уходят наружу.</div>
+        <div>У каждого ответа есть источник.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stamp">
+    <span>Простое объяснение. Техническая версия — RAG_Platform_Technical.pdf</span>
+    <span>RAG + AI-Agent Platform · 8 декабря 2026</span>
+  </div>
+
+</div>
+</body>
+</html>
