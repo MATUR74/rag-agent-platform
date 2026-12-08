@@ -16,7 +16,9 @@ from langgraph.types import Command, interrupt
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import Settings
+from app.core.llm import LLMError, ResilientLLM, build_default_llm, strip_json_fence
 from app.core.logging import get_logger
+from app.core.telemetry import Telemetry
 from app.schemas.contracts import (
     AgentRunResponse,
     CitationItem,
@@ -98,7 +100,7 @@ def _tool_catalog(tools: tuple[ToolSpec, ...]) -> str:
 
 def parse_decision(text: str, tools: tuple[ToolSpec, ...]) -> AgentDecision:
     """Parse the JSON contract; unknown tools become a safe final answer."""
-    cleaned = _JSON_FENCE_RE.sub("", text.strip())
+    cleaned = strip_json_fence(text)
     try:
         data = json.loads(cleaned)
     except json.JSONDecodeError as exc:
@@ -128,36 +130,9 @@ def parse_decision(text: str, tools: tuple[ToolSpec, ...]) -> AgentDecision:
 class GeminiAgentBrain:
     """Prompt-based tool selection with a JSON contract and fallback model."""
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, llm: ResilientLLM | None = None) -> None:
         self._settings = settings
-        self._client: object | None = None
-
-    def _ensure_client(self) -> object:
-        if self._client is None:
-            try:
-                from google import genai
-            except ImportError as exc:
-                raise AgentBrainError("google-genai is not installed") from exc
-            self._client = genai.Client(api_key=self._settings.gemini_api_key)
-        return self._client
-
-    async def _decide_with_model(
-        self, model: str, transcript: str, tools: tuple[ToolSpec, ...]
-    ) -> AgentDecision:
-        from google.genai import types
-
-        client = self._ensure_client()
-        response = await client.aio.models.generate_content(  # type: ignore[attr-defined]
-            model=model,
-            contents=transcript,
-            config=types.GenerateContentConfig(
-                system_instruction=_DECISION_SYSTEM + _tool_catalog(tools),
-                temperature=0.1,
-                response_mime_type="application/json",
-            ),
-        )
-        text = getattr(response, "text", None) or ""
-        return parse_decision(text, tools)
+        self._llm = llm or build_default_llm(settings)
 
     async def decide(
         self, *, messages: list[BaseMessage], tools: tuple[ToolSpec, ...]
@@ -171,20 +146,15 @@ class GeminiAgentBrain:
             else:
                 lines.append(f"tool: {getattr(message, 'content', '')}")
         transcript = "\n".join(lines)
-        models = [self._settings.llm_primary]
-        if self._settings.llm_fallback != self._settings.llm_primary:
-            models.append(self._settings.llm_fallback)
-        last_error: Exception | None = None
-        for model in models:
-            try:
-                return await self._decide_with_model(model, transcript, tools)
-            except Exception as exc:  # noqa: BLE001 - provider/JSON errors
-                last_error = exc
-                logger.warning(
-                    "agent_decision_failed",
-                    extra={"model": model, "error": type(exc).__name__},
-                )
-        raise AgentBrainError("All agent models failed") from last_error
+        try:
+            text = await self._llm.complete_json(
+                prompt=transcript,
+                system=_DECISION_SYSTEM + _tool_catalog(tools),
+                temperature=0.1,
+            )
+        except LLMError as exc:
+            raise AgentBrainError("All agent models failed") from exc
+        return parse_decision(text, tools)
 
 
 def _make_tools(
@@ -349,10 +319,32 @@ def build_agent_graph(
 class AgentRuntime:
     """Thin adapter between HTTP and a compiled graph."""
 
-    def __init__(self, *, graph: Any, settings: Settings, pii: AgentPiiGuard) -> None:
+    def __init__(
+        self,
+        *,
+        graph: Any,
+        settings: Settings,
+        pii: AgentPiiGuard,
+        telemetry: Telemetry | None = None,
+    ) -> None:
         self._graph = graph
         self._settings = settings
         self._pii = pii
+        self._telemetry = telemetry
+
+    async def _invoke(
+        self,
+        *,
+        name: str,
+        trace_id: UUID,
+        metadata: dict[str, Any],
+        payload: Any,
+        config: dict[str, Any],
+    ) -> dict[str, Any]:
+        if self._telemetry is None:
+            return await self._graph.ainvoke(payload, config)
+        async with self._telemetry.span(name, trace_id=trace_id, metadata=metadata):
+            return await self._graph.ainvoke(payload, config)
 
     def _config(self, thread_id: str) -> dict[str, Any]:
         return {
@@ -394,7 +386,13 @@ class AgentRuntime:
             "pending_args": None,
         }
         try:
-            result = await self._graph.ainvoke(initial, config)
+            result = await self._invoke(
+                name="agent.run",
+                trace_id=trace_id,
+                metadata={"thread_id": thread_id, "tenant_id": str(tenant_id)},
+                payload=initial,
+                config=config,
+            )
         except GraphRecursionError:
             logger.warning("agent_recursion_limit", extra={"thread_id": thread_id})
             return AgentRunResponse(
@@ -418,9 +416,12 @@ class AgentRuntime:
             # Nothing is paused: return the stored outcome without re-running.
             return await self._response(dict(snapshot.values), thread_id, trace_id)
         try:
-            result = await self._graph.ainvoke(
-                Command(resume={"decision": decision, "comment": comment}),
-                config,
+            result = await self._invoke(
+                name="agent.resume",
+                trace_id=trace_id,
+                metadata={"thread_id": thread_id, "decision": decision},
+                payload=Command(resume={"decision": decision, "comment": comment}),
+                config=config,
             )
         except GraphRecursionError:
             logger.warning("agent_recursion_limit", extra={"thread_id": thread_id})

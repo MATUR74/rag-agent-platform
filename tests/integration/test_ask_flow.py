@@ -11,7 +11,7 @@ from app.api.deps import get_quota_service, get_rag_service
 from app.core.config import Settings, get_settings
 from app.core.errors import QuotaExceededError
 from app.main import create_app
-from app.schemas.contracts import SSEStreamEvent
+from app.schemas.contracts import SSEStreamEvent, TenantTokenQuotaStatus
 from app.services.pii_guard import PiiMasker
 from app.services.rag.cache import SemanticCache
 from app.services.rag.generator import REFUSAL_TEXT
@@ -64,13 +64,34 @@ class FakeQuota:
     def __init__(self, *, exceeded: bool = False) -> None:
         self.exceeded = exceeded
         self.tokens = 0
+        self.reserved = 0
 
-    async def assert_within_limit(self, user_id: UUID) -> None:
+    async def reserve(self, tenant_id: UUID, expected: int):
         if self.exceeded:
             raise QuotaExceededError()
+        self.reserved = expected
+        return TenantTokenQuotaStatus(
+            tenant_id=tenant_id,
+            daily_limit=1_000_000,
+            tokens_used=expected,
+            remaining_tokens=1_000_000 - expected,
+            is_exceeded=False,
+        )
 
-    async def add_tokens(self, user_id: UUID, tokens: int) -> None:
-        self.tokens += tokens
+    async def settle(self, tenant_id: UUID, *, reserved: int, actual: int):
+        self.tokens += actual
+        return TenantTokenQuotaStatus(
+            tenant_id=tenant_id,
+            daily_limit=1_000_000,
+            tokens_used=actual,
+            remaining_tokens=1_000_000 - actual,
+            is_exceeded=False,
+        )
+
+
+class FakeLimiter:
+    async def consume(self, *, tenant_id: UUID, user_id: UUID) -> float:
+        return 1.0
 
 
 @pytest.fixture
@@ -408,6 +429,7 @@ async def test_http_sse_contract(
     application = create_app()
     application.state.rag_service = service
     application.state.quota = quota
+    application.state.rate_limiter = FakeLimiter()
     application.dependency_overrides[get_rag_service] = lambda: service
     application.dependency_overrides[get_quota_service] = lambda: quota
 
@@ -444,6 +466,7 @@ async def test_quota_exceeded_returns_429(
     application = create_app()
     application.state.rag_service = service
     application.state.quota = quota
+    application.state.rate_limiter = FakeLimiter()
     application.dependency_overrides[get_rag_service] = lambda: service
     application.dependency_overrides[get_quota_service] = lambda: quota
 

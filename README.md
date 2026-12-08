@@ -13,16 +13,19 @@
 | 2. Ingestion | ✅ |
 | 3. RAG /ask | ✅ |
 | 4. Agent / HITL | ✅ |
-| 5. LLMOps & QA | ⏳ следующий |
+| 5. LLMOps & QA | ✅ |
+| 6. Security audit | ⏳ следующий |
 
 Подробности: [`docs/MODULE_0_1_REPORT.md`](docs/MODULE_0_1_REPORT.md),
 [`docs/MODULE_2_REPORT.md`](docs/MODULE_2_REPORT.md),
 [`docs/MODULE_3_REPORT.md`](docs/MODULE_3_REPORT.md),
-[`docs/MODULE_4_REPORT.md`](docs/MODULE_4_REPORT.md).
+[`docs/MODULE_4_REPORT.md`](docs/MODULE_4_REPORT.md),
+[`docs/MODULE_5_REPORT.md`](docs/MODULE_5_REPORT.md).
 Объяснение простым языком: [`docs/PROSTO_MODUL_0_1.md`](docs/PROSTO_MODUL_0_1.md),
 [`docs/PROSTO_MODUL_2.md`](docs/PROSTO_MODUL_2.md),
 [`docs/PROSTO_MODUL_3.md`](docs/PROSTO_MODUL_3.md),
-[`docs/PROSTO_MODUL_4.md`](docs/PROSTO_MODUL_4.md).
+[`docs/PROSTO_MODUL_4.md`](docs/PROSTO_MODUL_4.md),
+[`docs/PROSTO_MODUL_5.md`](docs/PROSTO_MODUL_5.md).
 
 ## Быстрый старт (Docker)
 
@@ -88,7 +91,7 @@ python -m app.workers.ingestion_worker
 python -m pytest
 ```
 
-- **157 passed, 1 skipped.** Юнит-тесты не требуют инфраструктуры.
+- **177 passed, 1 skipped.** Юнит-тесты не требуют инфраструктуры.
 - Интеграционные тесты БД поднимают PostgreSQL 16 + pgvector через `pgserver`.
 - Тесты ingestion и `/ask` используют реальный Redis (compose); без него они
   пропускаются.
@@ -127,6 +130,12 @@ python -m mypy app
 - Повторный `approve` не создаёт второй возврат: ключ идемпотентности
   детерминирован от `thread_id` и аргументов.
 - Чужой `thread_id` → `403`; `recursion_limit=8` защищает от циклов.
+- Rate limit и дневная квота разделены; квота работает через атомарный
+  reserve/settle, поэтому гонка «проверили до, списали после» невозможна.
+- LLM вызывается через retry/backoff/jitter, fallback-модель и circuit breaker;
+  каждая деградация логируется.
+- Langfuse-трейсы fail-open и не содержат содержимого документов/PII.
+- Golden Set и отчёт метрик готовы; release gate — дашборд до стабилизации.
 - `X-Trace-ID` на каждом запросе и в JSON-логах.
 - Единый формат ошибки: `{"error":{"code","message","trace_id","details"}}`.
 
@@ -154,5 +163,6 @@ tests/            unit + integration
 - [`docs/MODULE_2_REPORT.md`](docs/MODULE_2_REPORT.md) — ingestion.
 - [`docs/MODULE_3_REPORT.md`](docs/MODULE_3_REPORT.md) — RAG `/ask`.
 - [`docs/MODULE_4_REPORT.md`](docs/MODULE_4_REPORT.md) — агент и HITL.
+- [`docs/MODULE_5_REPORT.md`](docs/MODULE_5_REPORT.md) — LLMOps/QA.
 - [`docs/SECURITY_AUDIT_0_1.md`](docs/SECURITY_AUDIT_0_1.md) — самопроверка по
   чек-листу аудитора.

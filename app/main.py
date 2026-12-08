@@ -15,7 +15,9 @@ from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.core.middleware import TraceMiddleware
+from app.core.rate_limiter import DailyQuota, RateLimiter
 from app.core.redis import create_redis_manager
+from app.core.telemetry import Telemetry
 from app.db.session import database_ping, dispose_engine, get_session_factory
 from app.services.agent.checkpointer import open_checkpointer
 from app.services.agent.graph import (
@@ -27,7 +29,6 @@ from app.services.agent.pii_guard import AgentPiiGuard
 from app.services.ingestion.embedder import GeminiEmbeddingProvider
 from app.services.ingestion.storage import ObjectStorage
 from app.services.pii_guard import PiiMasker
-from app.services.quota import QuotaService
 from app.services.rag.cache import SemanticCache
 from app.services.rag.generator import GeminiAnswerGenerator
 from app.services.rag.reranker import CrossEncoderReranker
@@ -41,6 +42,7 @@ logger = get_logger(__name__)
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     configure_logging(settings.log_level)
+    telemetry = Telemetry(settings)
 
     redis_manager = create_redis_manager(settings)
     redis_client = None
@@ -71,6 +73,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         masker=PiiMasker(redis_client),
         settings=settings,
         session_factory=session_factory,
+        telemetry=telemetry,
     )
 
     exit_stack = AsyncExitStack()
@@ -89,20 +92,33 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         pii=agent_pii,
         checkpointer=checkpointer,
     )
-    agent_runtime = AgentRuntime(graph=agent_graph, settings=settings, pii=agent_pii)
+    agent_runtime = AgentRuntime(
+        graph=agent_graph, settings=settings, pii=agent_pii, telemetry=telemetry
+    )
 
     app.state.settings = settings
+    app.state.telemetry = telemetry
     app.state.redis = redis_manager
     app.state.storage = storage
     app.state.rag_service = rag_service
     app.state.agent_runtime = agent_runtime
     app.state.quota = (
-        QuotaService(redis_client, daily_limit=settings.daily_token_limit)
+        DailyQuota(redis_client, daily_limit=settings.daily_token_limit)
+        if redis_client is not None
+        else None
+    )
+    app.state.rate_limiter = (
+        RateLimiter(
+            redis_client,
+            capacity=settings.rate_limit_capacity,
+            refill_per_second=settings.rate_limit_refill_per_second,
+        )
         if redis_client is not None
         else None
     )
     yield
     await exit_stack.aclose()
+    telemetry.shutdown()
     await redis_manager.close()
     await dispose_engine()
     logger.info("shutdown_complete")

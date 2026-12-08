@@ -4,15 +4,23 @@ from __future__ import annotations
 
 import asyncio
 import json
-import math
 
 from fastapi import APIRouter, Depends
 from sse_starlette.sse import EventSourceResponse
 
-from app.api.deps import get_quota_service, get_rag_service, get_tenant_context
+from app.api.deps import (
+    get_quota_service,
+    get_rag_service,
+    get_rate_limiter,
+    get_tenant_context,
+)
 from app.core.logging import get_logger
+from app.core.rate_limiter import (
+    DailyQuota,
+    RateLimiter,
+    estimate_tokens_from_chars,
+)
 from app.schemas.contracts import AskRequest, TenantContext
-from app.services.quota import QuotaService
 from app.services.rag.service import RAGService
 
 logger = get_logger(__name__)
@@ -25,10 +33,13 @@ async def ask(
     payload: AskRequest,
     ctx: TenantContext = Depends(get_tenant_context),
     service: RAGService = Depends(get_rag_service),
-    quota: QuotaService = Depends(get_quota_service),
+    quota: DailyQuota = Depends(get_quota_service),
+    limiter: RateLimiter = Depends(get_rate_limiter),
 ) -> EventSourceResponse:
     """Stream the answer as ``token`` / ``citations`` / ``done`` events."""
-    await quota.assert_within_limit(ctx.user_id)
+    await limiter.consume(tenant_id=ctx.tenant_id, user_id=ctx.user_id)
+    expected_tokens = service.settings.estimated_answer_tokens
+    quota_status = await quota.reserve(ctx.tenant_id, expected_tokens)
 
     async def event_stream():
         produced_chars = 0
@@ -53,7 +64,6 @@ async def ask(
                     rendered = str(data)
                     produced_chars += len(rendered)
                 yield {"event": event.event, "data": rendered}
-            await quota.add_tokens(ctx.user_id, max(1, math.ceil(produced_chars / 3.2)))
         except asyncio.CancelledError:
             logger.info("ask_cancelled")
             raise
@@ -66,9 +76,23 @@ async def ask(
                     ensure_ascii=False,
                 ),
             }
+        finally:
+            actual_tokens = estimate_tokens_from_chars(produced_chars)
+            try:
+                await quota.settle(
+                    ctx.tenant_id,
+                    reserved=expected_tokens,
+                    actual=actual_tokens,
+                )
+            except Exception:  # noqa: BLE001 - never break a finished answer
+                logger.warning("quota_settle_failed")
 
     return EventSourceResponse(
         event_stream(),
         ping=15,
-        headers={"X-Trace-ID": str(ctx.trace_id)},
+        headers={
+            "X-Trace-ID": str(ctx.trace_id),
+            "X-Quota-Limit": str(quota_status.daily_limit),
+            "X-Quota-Remaining": str(quota_status.remaining_tokens),
+        },
     )

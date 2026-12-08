@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import inspect
 import re
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
@@ -10,6 +9,7 @@ from typing import Protocol
 from uuid import UUID
 
 from app.core.config import Settings
+from app.core.llm import LLMError, ResilientLLM, build_default_llm
 from app.core.logging import get_logger
 from app.schemas.contracts import CitationItem, RetrievedChunk
 from app.services.ingestion.chunker import estimate_tokens
@@ -143,39 +143,11 @@ def build_citations(answer: str, chunks: list[RetrievedChunk]) -> list[CitationI
 
 
 class GeminiAnswerGenerator:
-    """Streaming Gemini generator with a fallback model."""
+    """Streaming generator backed by the resilient LLM client."""
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, llm: ResilientLLM | None = None) -> None:
         self._settings = settings
-        self._client: object | None = None
-
-    def _ensure_client(self) -> object:
-        if self._client is None:
-            try:
-                from google import genai
-            except ImportError as exc:
-                raise GenerationError("google-genai is not installed") from exc
-            self._client = genai.Client(api_key=self._settings.gemini_api_key)
-        return self._client
-
-    async def _stream_one(self, model: str, prompt: str) -> AsyncIterator[str]:
-        from google.genai import types
-
-        client = self._ensure_client()
-        stream = client.aio.models.generate_content_stream(  # type: ignore[attr-defined]
-            model=model,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_INSTRUCTION,
-                temperature=0.2,
-            ),
-        )
-        if inspect.isawaitable(stream):
-            stream = await stream
-        async for chunk in stream:
-            text = getattr(chunk, "text", None)
-            if text:
-                yield str(text)
+        self._llm = llm or build_default_llm(settings)
 
     async def stream(self, *, question: str, context: str) -> AsyncIterator[str]:
         prompt = (
@@ -183,23 +155,12 @@ class GeminiAnswerGenerator:
             f"Вопрос пользователя: {question}\n\n"
             "Ответ (только по контексту, со ссылками [n]):"
         )
-        models = [self._settings.llm_primary]
-        if self._settings.llm_fallback != self._settings.llm_primary:
-            models.append(self._settings.llm_fallback)
-        last_error: Exception | None = None
-        for model in models:
-            produced = False
-            try:
-                async for text in self._stream_one(model, prompt):
-                    produced = True
-                    yield text
-                return
-            except Exception as exc:  # noqa: BLE001 - provider errors vary
-                last_error = exc
-                logger.warning(
-                    "generation_failed",
-                    extra={"model": model, "error": type(exc).__name__},
-                )
-                if produced:
-                    raise GenerationError("Generation failed mid-stream") from exc
-        raise GenerationError("All generation models failed") from last_error
+        try:
+            async for text in self._llm.stream(
+                prompt=prompt,
+                system=SYSTEM_INSTRUCTION,
+                temperature=0.2,
+            ):
+                yield text
+        except LLMError as exc:
+            raise GenerationError("All generation models failed") from exc

@@ -103,6 +103,15 @@ class Settings(BaseSettings):
     retrieval_top_k: int = Field(default=20, ge=5, le=100)
     rerank_top_k: int = Field(default=5, ge=1, le=20)
 
+    # Rate limit / quota / LLM resilience
+    rate_limit_capacity: int = Field(default=30, ge=1, le=10_000)
+    rate_limit_refill_per_second: float = Field(default=0.5, gt=0.0)
+    estimated_answer_tokens: int = Field(default=800, ge=1, le=8000)
+    llm_max_retries: int = Field(default=3, ge=1, le=10)
+    llm_retry_base_seconds: float = Field(default=0.5, ge=0.0, le=30.0)
+    circuit_breaker_threshold: int = Field(default=3, ge=1, le=100)
+    circuit_breaker_seconds: int = Field(default=30, ge=1, le=3600)
+
     # Observability
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""

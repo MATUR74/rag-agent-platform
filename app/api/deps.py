@@ -17,13 +17,13 @@ from app.core.errors import (
     UpstreamUnavailableError,
 )
 from app.core.logging import tenant_id_ctx, user_id_ctx
+from app.core.rate_limiter import DailyQuota, RateLimiter
 from app.core.redis import RedisManager
 from app.core.security import InvalidTokenError, TokenClaims, decode_token
 from app.db.session import get_session_factory
 from app.schemas.contracts import TenantContext
 from app.services.agent.graph import AgentRuntime
 from app.services.ingestion.storage import ObjectStorage
-from app.services.quota import QuotaService
 from app.services.rag.service import RAGService
 
 _bearer = HTTPBearer(auto_error=False)
@@ -108,12 +108,20 @@ def get_rag_service(request: Request) -> RAGService:
     return service
 
 
-def get_quota_service(request: Request) -> QuotaService:
-    """Return the daily token quota guard."""
-    quota: QuotaService | None = getattr(request.app.state, "quota", None)
+def get_quota_service(request: Request) -> DailyQuota:
+    """Return the daily tenant token budget."""
+    quota: DailyQuota | None = getattr(request.app.state, "quota", None)
     if quota is None:
         raise UpstreamUnavailableError("Quota service is not configured")
     return quota
+
+
+def get_rate_limiter(request: Request) -> RateLimiter:
+    """Return the per-user token-bucket rate limiter."""
+    limiter: RateLimiter | None = getattr(request.app.state, "rate_limiter", None)
+    if limiter is None:
+        raise UpstreamUnavailableError("Rate limiter is not configured")
+    return limiter
 
 
 def get_agent_runtime(request: Request) -> AgentRuntime:

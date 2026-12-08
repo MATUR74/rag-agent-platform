@@ -9,7 +9,7 @@ import pytest
 from app.api.deps import get_agent_runtime, get_db, get_tenant_context
 from app.core.config import get_settings
 from app.main import create_app
-from app.schemas.contracts import RetrievalResult
+from app.schemas.contracts import RetrievalResult, TenantTokenQuotaStatus
 from app.services.agent.graph import AgentDecision, AgentRuntime, build_agent_graph
 from app.services.agent.pii_guard import AgentPiiGuard
 from app.services.agent.tools import AgentTools, ToolContext
@@ -34,6 +34,33 @@ class ScriptedBrain:
 class FakeRagService:
     async def retrieve_and_rerank(self, **kwargs) -> RetrievalResult:
         return RetrievalResult(chunks=[], max_score=0.0, is_confident=False)
+
+
+class AllowQuota:
+    async def reserve(self, tenant_id: UUID, expected: int) -> TenantTokenQuotaStatus:
+        return TenantTokenQuotaStatus(
+            tenant_id=tenant_id,
+            daily_limit=1_000_000,
+            tokens_used=expected,
+            remaining_tokens=1_000_000 - expected,
+            is_exceeded=False,
+        )
+
+    async def settle(
+        self, tenant_id: UUID, *, reserved: int, actual: int
+    ) -> TenantTokenQuotaStatus:
+        return TenantTokenQuotaStatus(
+            tenant_id=tenant_id,
+            daily_limit=1_000_000,
+            tokens_used=actual,
+            remaining_tokens=1_000_000 - actual,
+            is_exceeded=False,
+        )
+
+
+class AllowLimiter:
+    async def consume(self, *, tenant_id: UUID, user_id: UUID) -> float:
+        return 1.0
 
 
 @pytest.fixture
@@ -241,6 +268,8 @@ async def test_subscription_tool_is_scoped_to_current_user(
 async def _api_client(app_engine: AsyncEngine, runtime: AgentRuntime):
     application = create_app()
     application.state.agent_runtime = runtime
+    application.state.quota = AllowQuota()
+    application.state.rate_limiter = AllowLimiter()
     factory = async_sessionmaker(app_engine, expire_on_commit=False)
 
     async def _get_db(ctx=Depends(get_tenant_context)):
