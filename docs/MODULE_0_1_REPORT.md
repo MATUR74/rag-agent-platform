@@ -52,6 +52,7 @@
 | `python -m ruff check .` | All checks passed |
 | `python -m ruff format --check .` | 50 files formatted |
 | `python -m mypy app` | Success: no issues in 29 source files |
+| `docker compose config --quiet` | OK (YAML и переменные валидны) |
 | `alembic upgrade head` | OK |
 | `alembic downgrade -1 && alembic upgrade head` | OK (отдельная БД в тесте) |
 | `CREATE EXTENSION vector` | OK |
