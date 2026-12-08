@@ -7,15 +7,14 @@ The map must survive a worker restart and be visible to another worker handling
 
 from __future__ import annotations
 
-import base64
-import hashlib
 import json
 import re
 
-from cryptography.fernet import Fernet, InvalidToken
+from cryptography.fernet import InvalidToken
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
+from app.core.crypto import build_fernet
 from app.core.logging import get_logger
 from app.schemas.contracts import PIIMaskingResult
 from app.services.pii_guard import mask_text
@@ -57,8 +56,7 @@ class AgentPiiGuard:
     ) -> None:
         self._redis = redis
         self._ttl = ttl_seconds
-        key = base64.urlsafe_b64encode(hashlib.sha256(secret.encode()).digest())
-        self._fernet = Fernet(key)
+        self._fernet = build_fernet(secret)
 
     @staticmethod
     def _key(thread_id: str) -> str:

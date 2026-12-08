@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from urllib.parse import urlparse
+
 import pytest
 from app.core.config import Settings
 from pydantic import ValidationError
@@ -91,3 +93,18 @@ def test_passwords_are_url_encoded() -> None:
     # ``+`` would be a literal plus in userinfo, so it must be percent-encoded.
     assert "p%40ss%20word" in cfg.resolved_database_url
     assert "own%40er%20word" in cfg.resolved_migration_database_url
+
+
+def test_checkpoint_runtime_dsn_never_uses_the_owner_role() -> None:
+    cfg = Settings(_env_file=None)
+    assert urlparse(cfg.resolved_checkpoint_dsn).username == cfg.postgres_user
+    assert urlparse(cfg.resolved_checkpoint_setup_dsn).username == cfg.postgres_owner
+    assert cfg.checkpoint_uses_separate_roles is True
+
+
+def test_checkpoint_reuses_one_role_when_runtime_and_owner_match() -> None:
+    url = "postgresql+asyncpg://rag_app:secret@127.0.0.1:5432/rag"
+    cfg = Settings(_env_file=None, database_url=url, migration_database_url=url)
+    assert cfg.checkpoint_uses_separate_roles is False
+    assert cfg.resolved_checkpoint_dsn == "postgresql://rag_app:secret@127.0.0.1:5432/rag"
+    assert cfg.resolved_checkpoint_setup_dsn == cfg.resolved_checkpoint_dsn

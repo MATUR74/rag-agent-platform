@@ -2,7 +2,9 @@
 
 Masking happens after data is read from the database and before any chunk is
 sent to an external model. The placeholder map is stored in Redis (not only in
-process memory) so it survives a process restart and can be dropped explicitly.
+process memory) so it survives a process restart and can be dropped explicitly,
+and it is encrypted with a key derived from ``JWT_SECRET`` so the Redis dataset
+never holds raw phones, cards or e-mails.
 """
 
 from __future__ import annotations
@@ -13,7 +15,9 @@ from dataclasses import dataclass, field
 from uuid import UUID
 
 from redis.asyncio import Redis
+from redis.exceptions import RedisError
 
+from app.core.crypto import build_fernet
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)
@@ -59,25 +63,57 @@ def mask_text(text: str) -> MaskedText:
 
 
 class PiiMasker:
-    """Mask context and persist the reverse map in Redis with a TTL."""
+    """Mask context and persist the encrypted reverse map in Redis with a TTL.
 
-    def __init__(self, redis: Redis | None, *, ttl_seconds: int = 3600) -> None:
+    The stored copy is a backup for post-mortems and worker hand-off, never the
+    primary source: the current request keeps the plaintext mapping in memory.
+    It is encrypted with a key derived from ``JWT_SECRET`` so the Redis dataset
+    (including the append-only file) never contains raw phones, cards or e-mails.
+    """
+
+    def __init__(
+        self,
+        redis: Redis | None,
+        *,
+        ttl_seconds: int = 3600,
+        secret: str | None = None,
+    ) -> None:
+        if redis is not None and not secret:
+            raise ValueError("secret is required when a Redis client is configured")
         self._redis = redis
         self._ttl = ttl_seconds
+        self._fernet = build_fernet(secret) if secret else None
 
     async def mask(self, text: str, *, trace_id: UUID) -> MaskedText:
         result = mask_text(text)
-        if result.mapping and self._redis is not None:
-            await self._redis.set(
-                f"pii_map:{trace_id}",
-                json.dumps(result.mapping, ensure_ascii=False),
-                ex=self._ttl,
-            )
+        if result.mapping:
+            await self._store(trace_id, result.mapping)
         return result
 
+    async def _store(self, trace_id: UUID, mapping: dict[str, str]) -> None:
+        client = self._redis
+        if client is None:
+            return
+        payload = json.dumps(mapping, ensure_ascii=False).encode("utf-8")
+        value = (
+            self._fernet.encrypt(payload).decode("ascii")
+            if self._fernet is not None
+            else payload.decode("utf-8")
+        )
+        try:
+            await client.set(f"pii_map:{trace_id}", value, ex=self._ttl)
+        except RedisError as exc:
+            # The map is a backup copy: losing it must not fail the answer.
+            logger.warning("pii_map_write_failed", extra={"error": type(exc).__name__})
+
     async def drop(self, trace_id: UUID) -> None:
-        if self._redis is not None:
-            await self._redis.delete(f"pii_map:{trace_id}")
+        client = self._redis
+        if client is None:
+            return
+        try:
+            await client.delete(f"pii_map:{trace_id}")
+        except RedisError as exc:
+            logger.warning("pii_map_delete_failed", extra={"error": type(exc).__name__})
 
 
 class StreamUnmasker:

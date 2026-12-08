@@ -13,6 +13,12 @@ from urllib.parse import quote
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
+
+
+def _psycopg_dsn(url: str) -> str:
+    """Convert an ``asyncpg`` URL into a psycopg-compatible DSN."""
+    return url.replace("postgresql+asyncpg://", "postgresql://", 1)
 
 
 class Settings(BaseSettings):
@@ -96,6 +102,11 @@ class Settings(BaseSettings):
     embedding_batch_size: int = Field(default=32, ge=1, le=256)
     embedding_max_retries: int = Field(default=3, ge=1, le=10)
     ocr_enabled: bool = False
+
+    # Parser hardening: bounds checked before a document is expanded in memory.
+    max_pdf_pages: int = Field(default=500, ge=1, le=50_000)
+    max_docx_uncompressed_bytes: int = Field(default=200_000_000, ge=1_000_000)
+    max_extracted_chars: int = Field(default=5_000_000, ge=10_000)
 
     # RAG / semantic cache
     cache_ttl_seconds: int = Field(default=3600, ge=60, le=86_400)
@@ -188,11 +199,29 @@ class Settings(BaseSettings):
         )
 
     @property
+    def resolved_runtime_role(self) -> str:
+        """Role the application uses at runtime (RLS applies, never the owner)."""
+        return make_url(self.resolved_database_url).username or self.postgres_user
+
+    @property
+    def resolved_owner_role(self) -> str:
+        """Role that owns the tables; used only for DDL and grants."""
+        return make_url(self.resolved_migration_database_url).username or self.postgres_owner
+
+    @property
+    def checkpoint_uses_separate_roles(self) -> bool:
+        """True when checkpointer tables must be granted to the runtime role."""
+        return self.resolved_runtime_role != self.resolved_owner_role
+
+    @property
     def resolved_checkpoint_dsn(self) -> str:
-        """psycopg DSN for the LangGraph checkpointer (no asyncpg driver)."""
-        return self.resolved_migration_database_url.replace(
-            "postgresql+asyncpg://", "postgresql://", 1
-        )
+        """Runtime checkpointer DSN: least-privilege role, never the owner."""
+        return _psycopg_dsn(self.resolved_database_url)
+
+    @property
+    def resolved_checkpoint_setup_dsn(self) -> str:
+        """Owner DSN used only to create and grant the checkpointer tables."""
+        return _psycopg_dsn(self.resolved_migration_database_url)
 
 
 @lru_cache

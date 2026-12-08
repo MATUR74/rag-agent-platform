@@ -32,7 +32,7 @@
 ```text
 python -m pytest          -> 177 passed, 1 skipped
 python -m ruff check .    -> All checks passed
-python -m ruff format --check . -> 124 files formatted
+python -m ruff format --check . -> все файлы отформатированы
 python -m mypy app        -> 57 files, no issues
 ```
 

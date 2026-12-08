@@ -70,7 +70,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         generator=GeminiAnswerGenerator(settings),
         cache=cache,
         embedder=GeminiEmbeddingProvider(settings),
-        masker=PiiMasker(redis_client),
+        masker=PiiMasker(redis_client, secret=settings.jwt_secret),
         settings=settings,
         session_factory=session_factory,
         telemetry=telemetry,

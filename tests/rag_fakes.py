@@ -112,7 +112,7 @@ def make_service(
         generator=generator or FakeGenerator(),
         cache=SemanticCache(redis),  # type: ignore[arg-type]
         embedder=FakeEmbedder(),
-        masker=PiiMasker(redis),  # type: ignore[arg-type]
+        masker=PiiMasker(redis, secret="test-secret"),  # type: ignore[arg-type]
         settings=settings,
         session_factory=None,  # type: ignore[arg-type]
     )

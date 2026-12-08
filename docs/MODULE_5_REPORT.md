@@ -69,7 +69,7 @@ per-process (ограничение зафиксировано).
 
 | Проверка | Результат |
 |----------|-----------|
-| `python -m pytest` | **177 passed, 1 skipped** |
+| `python -m pytest` | **187 passed, 1 skipped** (177 на момент отчёта + аудит-фиксы) |
 | `ruff check` / `format` | чисто, 113 файлов |
 | `mypy app` | 57 файлов, без ошибок |
 | Security-тесты | 8 (ACL, порог, HITL, PII) |

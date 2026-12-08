@@ -62,7 +62,7 @@ async def test_pii_is_masked_inside_context() -> None:
     redis = FakeRedis()
     bundle = await build_context(
         [make_chunk("Звони +7 999 123-45-67")],
-        masker=PiiMasker(redis),  # type: ignore[arg-type]
+        masker=PiiMasker(redis, secret="test-secret"),  # type: ignore[arg-type]
         trace_id=uuid4(),
         max_tokens=1000,
     )

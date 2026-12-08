@@ -34,8 +34,10 @@ from app.db.repositories.document_repo import get_document, set_status
 from app.db.session import dispose_engine, get_session_factory
 from app.schemas.contracts import (
     AuditActionType,
+    ChunkDraft,
     DocumentStatus,
     IngestionStreamEvent,
+    ParsedBlock,
 )
 from app.services.ingestion.chunker import chunk_blocks
 from app.services.ingestion.embedder import (
@@ -65,6 +67,31 @@ class IngestionError(Exception):
 
 class DocumentStorage(Protocol):
     async def get_object(self, key: str) -> bytes: ...
+
+
+async def parse_and_chunk(
+    data: bytes,
+    *,
+    filename: str,
+    settings: Settings,
+    acl: list[str],
+) -> tuple[list[ParsedBlock], list[ChunkDraft]]:
+    """Parse and chunk a document off the event loop.
+
+    PyMuPDF, python-docx and the chunker are CPU-bound and synchronous: running
+    them inline would freeze the consumer for the whole document and stall every
+    other message in the stream.
+    """
+    blocks = await asyncio.to_thread(parse_document, data, filename=filename, settings=settings)
+    drafts = await asyncio.to_thread(
+        chunk_blocks,
+        blocks,
+        acl=acl,
+        target_tokens=settings.chunk_target_tokens,
+        overlap_tokens=settings.chunk_overlap_tokens,
+        chars_per_token=settings.chunk_chars_per_token,
+    )
+    return blocks, drafts
 
 
 class IngestionWorker:
@@ -186,13 +213,11 @@ class IngestionWorker:
             raise IngestionError("storage_unavailable") from exc
 
         filename = event.s3_path.rsplit("/", 1)[-1]
-        blocks = parse_document(data, filename=filename, settings=settings)
-        drafts = chunk_blocks(
-            blocks,
+        _, drafts = await parse_and_chunk(
+            data,
+            filename=filename,
+            settings=settings,
             acl=event.acl,
-            target_tokens=settings.chunk_target_tokens,
-            overlap_tokens=settings.chunk_overlap_tokens,
-            chars_per_token=settings.chunk_chars_per_token,
         )
         if not drafts:
             raise IngestionError("document_has_no_chunks")

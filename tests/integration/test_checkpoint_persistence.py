@@ -94,6 +94,7 @@ async def test_checkpoint_survives_new_worker(
     settings = get_settings().model_copy(
         update={
             "recursion_limit": 8,
+            "database_url": pg_server.app_url,
             "migration_database_url": pg_server.owner_url,
         }
     )

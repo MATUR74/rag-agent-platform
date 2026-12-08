@@ -138,7 +138,7 @@ def _service(
         generator=generator,
         cache=SemanticCache(redis_client, ttl_seconds=settings.cache_ttl_seconds),
         embedder=FakeEmbedder(),
-        masker=PiiMasker(redis_client),
+        masker=PiiMasker(redis_client, secret="integration-secret-0123456789"),
         settings=settings,
         session_factory=factory,
     )

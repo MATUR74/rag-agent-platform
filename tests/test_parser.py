@@ -14,8 +14,14 @@ from app.services.ingestion.parser import (
 )
 
 
-def _settings(*, ocr: bool = False) -> Settings:
-    return Settings(_env_file=None, app_env="test", gemini_api_key="test", ocr_enabled=ocr)
+def _settings(*, ocr: bool = False, **overrides) -> Settings:
+    return Settings(
+        _env_file=None,
+        app_env="test",
+        gemini_api_key="test",
+        ocr_enabled=ocr,
+        **overrides,
+    )
 
 
 def _text_pdf() -> bytes:
@@ -98,3 +104,39 @@ def test_unsupported_extension_is_rejected(filename: str) -> None:
 def test_empty_document_is_rejected() -> None:
     with pytest.raises(ParserError):
         parse_document(b"", filename="policy.txt", settings=_settings())
+
+
+def test_docx_zip_bomb_is_rejected_before_extraction() -> None:
+    import zipfile
+
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("word/document.xml", b"\x00" * 3_000_000)
+    assert len(buffer.getvalue()) < 100_000, "the archive must stay small on disk"
+
+    with pytest.raises(ParserError, match="expands beyond"):
+        parse_document(
+            buffer.getvalue(),
+            filename="bomb.docx",
+            settings=_settings(max_docx_uncompressed_bytes=1_000_000),
+        )
+
+
+def test_pdf_page_limit_is_enforced() -> None:
+    import pymupdf as fitz
+
+    document = fitz.open()
+    for _ in range(3):
+        page = document.new_page()
+        page.insert_text((72, 72), "Policy text")
+    data = document.tobytes()
+    document.close()
+
+    with pytest.raises(ParserError, match="limit is 2"):
+        parse_document(data, filename="many.pdf", settings=_settings(max_pdf_pages=2))
+
+
+def test_oversized_text_document_is_rejected() -> None:
+    data = ("слово " * 2000).encode("utf-8")
+    with pytest.raises(ParserError, match="extraction limit"):
+        parse_document(data, filename="big.txt", settings=_settings(max_extracted_chars=10_000))

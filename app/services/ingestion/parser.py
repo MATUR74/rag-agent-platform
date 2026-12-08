@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import statistics
+import zipfile
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any, cast
@@ -21,6 +22,9 @@ SUPPORTED_SUFFIXES = {".pdf", ".docx", ".txt"}
 
 _HEADING_MAX_CHARS = 120
 _MIN_TEXT_CHARS_PER_PAGE = 40
+# Hard structural bounds checked before any archive is expanded in memory.
+_MAX_DOCX_ENTRIES = 5000
+_MAX_DOCX_ENTRY_BYTES = 64 * 1024 * 1024
 
 
 class ParserError(Exception):
@@ -42,8 +46,8 @@ def parse_document(data: bytes, *, filename: str, settings: Settings) -> list[Pa
         if suffix == ".pdf":
             return _parse_pdf(data, settings)
         if suffix == ".docx":
-            return _parse_docx(data)
-        return _parse_txt(data)
+            return _parse_docx(data, settings)
+        return _parse_txt(data, settings)
     except ParserError:
         raise
     except Exception as exc:  # noqa: BLE001 - library errors are not API-safe
@@ -104,6 +108,8 @@ def _parse_pdf(data: bytes, settings: Settings) -> list[ParsedBlock]:
     document = fitz.open(stream=data, filetype="pdf")
     if document.page_count == 0:
         raise ParserError("PDF has no pages")
+    if document.page_count > settings.max_pdf_pages:
+        raise ParserError(f"PDF has {document.page_count} pages, limit is {settings.max_pdf_pages}")
     blocks: list[ParsedBlock] = []
     current_section: str | None = None
     total_text_chars = 0
@@ -152,6 +158,8 @@ def _parse_pdf(data: bytes, settings: Settings) -> list[ParsedBlock]:
             if not text:
                 continue
             total_text_chars += len(text)
+            if total_text_chars > settings.max_extracted_chars:
+                raise ParserError("PDF text exceeds the extraction limit")
             is_heading = (
                 len(text) <= _HEADING_MAX_CHARS
                 and median_size > 0
@@ -187,6 +195,9 @@ def _parse_pdf(data: bytes, settings: Settings) -> list[ParsedBlock]:
         for page_index, page in enumerate(pages, start=1):
             text = _ocr_page(page)
             if text:
+                total_text_chars += len(text)
+                if total_text_chars > settings.max_extracted_chars:
+                    raise ParserError("OCR text exceeds the extraction limit")
                 blocks.append(
                     ParsedBlock(
                         text=text,
@@ -200,7 +211,27 @@ def _parse_pdf(data: bytes, settings: Settings) -> list[ParsedBlock]:
     return blocks
 
 
-def _parse_docx(data: bytes) -> list[ParsedBlock]:
+def _guard_docx_archive(data: bytes, settings: Settings) -> None:
+    """Reject zip bombs before ``python-docx`` expands the archive.
+
+    ``ZipInfo.file_size`` is the *declared* uncompressed size, so a bomb is
+    rejected without ever allocating the expanded bytes.
+    """
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            entries = archive.infolist()
+    except zipfile.BadZipFile as exc:
+        raise ParserError("DOCX archive is corrupted") from exc
+    if len(entries) > _MAX_DOCX_ENTRIES:
+        raise ParserError("DOCX archive has too many entries")
+    if any(info.file_size > _MAX_DOCX_ENTRY_BYTES for info in entries):
+        raise ParserError("DOCX entry is too large")
+    if sum(info.file_size for info in entries) > settings.max_docx_uncompressed_bytes:
+        raise ParserError("DOCX archive expands beyond the allowed size")
+
+
+def _parse_docx(data: bytes, settings: Settings) -> list[ParsedBlock]:
+    _guard_docx_archive(data, settings)
     from docx import Document as DocxDocument
     from docx.table import Table
     from docx.text.paragraph import Paragraph
@@ -245,11 +276,13 @@ def _parse_docx(data: bytes) -> list[ParsedBlock]:
     return blocks
 
 
-def _parse_txt(data: bytes) -> list[ParsedBlock]:
+def _parse_txt(data: bytes, settings: Settings) -> list[ParsedBlock]:
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError:
         text = data.decode("cp1251", errors="replace")
+    if len(text) > settings.max_extracted_chars:
+        raise ParserError("TXT text exceeds the extraction limit")
     blocks: list[ParsedBlock] = []
     current_section: str | None = None
     for raw_paragraph in text.replace("\r\n", "\n").split("\n\n"):
