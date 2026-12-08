@@ -29,14 +29,22 @@
 
 ## Быстрый старт (Docker)
 
-Нужен запущенный Docker Desktop.
+Нужен запущенный Docker Desktop. Все команды выполняются **из корня проекта**
+(`cd D:\AI\rag-agent-platform`): `docker compose` ищет `docker-compose.yml`,
+`alembic` — `alembic.ini`, а `scripts/run_dev.py` использует относительные пути.
 
 ```powershell
-Copy-Item .env.example .env
+cd D:\AI\rag-agent-platform
+Copy-Item .env.example .env      # только если .env ещё нет
 docker compose up -d db redis s3
 python -m alembic upgrade head
 python scripts/run_dev.py
 ```
+
+Про `.env`: это обычный файл в корне проекта, рядом с `README.md`. `.env.example` —
+шаблон, он лежит в git; `.env` — твоя копия с настройками, в git не попадает.
+Если `.env` уже существует, шаг `Copy-Item` **пропускается**: иначе рабочие
+настройки перезапишутся шаблоном.
 
 `scripts/run_dev.py` использует Selector event loop на Windows: только так
 `psycopg` и Postgres-checkpointer LangGraph работают локально. Обычный
@@ -56,34 +64,118 @@ curl.exe http://127.0.0.1:8000/readyz
 
 `/readyz` вернёт `503`, пока не подняты PostgreSQL и Redis.
 
-### Демо-токен (только dev)
+### Остановка и повторный запуск
+
+| Команда | Что делает | Данные |
+|---------|-----------|--------|
+| `Ctrl+C` в окне приложения | останавливает API | сохраняются |
+| `docker compose stop` | останавливает контейнеры | остаются в volume |
+| `docker compose down` | удаляет контейнеры | остаются в volume |
+| `docker compose down -v` | удаляет контейнеры и volume | **стираются** |
+
+После выключения или перезагрузки машины достаточно повторить три шага:
 
 ```powershell
-$body = '{"tenant_id":"11111111-1111-1111-1111-111111111111","user_id":"22222222-2222-2222-2222-222222222222","roles":["support"]}'
-curl.exe -s -X POST http://127.0.0.1:8000/api/v1/auth/dev-token `
-  -H "Content-Type: application/json" `
-  -H "X-Dev-Auth-Key: dev-only-key-change-me" `
-  -d $body
+cd D:\AI\rag-agent-platform
+docker compose up -d db redis s3
+python -m alembic upgrade head
+python scripts/run_dev.py
 ```
 
-Полученный `access_token` передаётся как `Authorization: Bearer <token>` в
-`/api/v1/auth/me`. В production эндпоинт отключён.
+`alembic upgrade head` безопасно запускать сколько угодно раз: если схема уже
+актуальна, он ничего не меняет. Загруженные документы, очередь и состояние
+агента лежат в volume и переживают перезагрузку.
+
+### Демо-токен (только dev)
+
+Эндпоинт работает, только если `APP_ENV=dev` (или `test`) и в `.env` задан
+`DEV_AUTH_KEY`. В production он отключён.
+
+`tenant_id` и `user_id` должны **существовать в базе**: `documents.tenant_id`
+ссылается на `tenants.id`, иначе загрузка упадёт на внешнем ключе. Взять реальные:
+
+```powershell
+docker compose exec -T db psql -U rag_owner -d rag -c "select t.id as tenant_id, u.id as user_id, u.email from tenants t join users u on u.tenant_id = t.id;"
+```
+
+Если ты переопределял `POSTGRES_DB` / `POSTGRES_OWNER` в `.env`, подставь свои
+значения базы и роли.
+
+Затем выпустить токен:
+
+```powershell
+$body = @{
+    tenant_id = "<tenant_id из запроса выше>"
+    user_id   = "<user_id из запроса выше>"
+    roles     = @("support")
+} | ConvertTo-Json
+
+$resp = Invoke-RestMethod -Method Post `
+    -Uri http://127.0.0.1:8000/api/v1/auth/dev-token `
+    -Headers @{ "X-Dev-Auth-Key" = "dev-only-key-change-me" } `
+    -ContentType "application/json" `
+    -Body $body
+
+$token = $resp.access_token
+```
+
+`X-Dev-Auth-Key` должен совпадать с `DEV_AUTH_KEY` из `.env`.
+
+> **Windows PowerShell 5.1:** не передавай JSON в `curl.exe -d $body` — PowerShell
+> съедает внутренние кавычки, и сервер вернёт `VALIDATION_ERROR` / `JSON decode
+> error`. Используй `Invoke-RestMethod`, как показано выше (так проверено).
+> В PowerShell 7 поведение другое, там `curl.exe` работает.
+
+Полученный `access_token` передаётся как `Authorization: Bearer <token>`.
+Проверить, что токен живой (TTL — 1 час):
+
+```powershell
+curl.exe -s http://127.0.0.1:8000/api/v1/auth/me -H "Authorization: Bearer $token"
+```
 
 ### Загрузка документа
 
 ```powershell
-curl.exe -X POST http://127.0.0.1:8000/api/v1/documents `
-  -H "Authorization: Bearer <token>" `
-  -F "file=@policy.txt" `
+Set-Content -Path "$env:TEMP\policy.txt" `
+  -Value "Политика возврата: деньги возвращаются в течение 14 дней." -Encoding UTF8
+
+curl.exe -s -w " HTTP %{http_code}" -X POST http://127.0.0.1:8000/api/v1/documents `
+  -H "Authorization: Bearer $token" `
+  -F "file=@$env:TEMP\policy.txt" `
   -F "acl=all" -F "acl=support"
 ```
 
-Ответ `202` означает: файл сохранён, строка в БД закоммичена, событие в
-очереди. Дальше работает воркер (нужен реальный `GEMINI_API_KEY`):
+Ожидаемый ответ — `202` и JSON с `document_id` и `"status":"queued"`.
+
+`202` означает «принято и поставлено в очередь», а **не** «обработано»: файл
+сохранён в S3, строка в БД закоммичена, событие лежит в Redis Streams. Дальше
+работает воркер:
 
 ```powershell
 python -m app.workers.ingestion_worker
 ```
+
+### Что нужно для полного прогона
+
+`202` — это граница того, что можно проверить без внешних сервисов. Чтобы
+документ реально попал в индекс и `/ask` ответил, нужны:
+
+| Компонент | Требование | Что без него |
+|-----------|-----------|--------------|
+| Эмбеддинги | настоящий `GEMINI_API_KEY` в `.env` | документ остаётся `queued`, воркер уходит в DLQ после 3 попыток |
+| Реранкер | `pip install sentence-transformers` + модель `BAAI/bge-reranker-v2-m3` (скачивается ~2 ГБ) | `/ask` не может посчитать порог честности |
+| Трейсы | `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | система работает, спаны no-op |
+
+### Если что-то не работает
+
+| Симптом | Причина и решение |
+|---------|-------------------|
+| `VALIDATION_ERROR` с `JSON decode error` | PowerShell 5.1 съел кавычки в `curl.exe -d`; используй `Invoke-RestMethod` |
+| `{"code":"UNAUTHORIZED"}` | `$token` пустой (dev-token не выдался) или истёк за 1 час |
+| ошибка внешнего ключа при загрузке | `tenant_id` из токена отсутствует в `tenants`; возьми реальный ID |
+| `/readyz` → `503` | не подняты `db` или `redis`: `docker compose up -d db redis` |
+| в логах `checkpointer_unavailable` | запущен обычный `uvicorn`, а не `scripts/run_dev.py` |
+| `file not found` от alembic или compose | терминал не в корне проекта: `cd D:\AI\rag-agent-platform` |
 
 ## Тесты
 
