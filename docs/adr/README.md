@@ -15,3 +15,5 @@
 | [0008](0008-ingestion-retry-dlq.md) | XACK после успеха, DLQ после 3 попыток |
 | [0009](0009-semantic-cache-isolation.md) | Semantic Cache: tenant + ACL + kb_version |
 | [0010](0010-reranker-probability-threshold.md) | Порог 0.35 по вероятности, не по логиту |
+| [0011](0011-hitl-deterministic-idempotency.md) | HITL: пауза до мутации, детерминированный ключ |
+| [0012](0012-pii-map-encrypted-redis.md) | Карта PII шифруется и живёт в Redis |

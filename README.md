@@ -12,15 +12,17 @@
 | 1. DB & Infra | ✅ |
 | 2. Ingestion | ✅ |
 | 3. RAG /ask | ✅ |
-| 4. Agent / HITL | ⏳ следующий |
-| 5. LLMOps & QA | ⏳ |
+| 4. Agent / HITL | ✅ |
+| 5. LLMOps & QA | ⏳ следующий |
 
 Подробности: [`docs/MODULE_0_1_REPORT.md`](docs/MODULE_0_1_REPORT.md),
 [`docs/MODULE_2_REPORT.md`](docs/MODULE_2_REPORT.md),
-[`docs/MODULE_3_REPORT.md`](docs/MODULE_3_REPORT.md).
+[`docs/MODULE_3_REPORT.md`](docs/MODULE_3_REPORT.md),
+[`docs/MODULE_4_REPORT.md`](docs/MODULE_4_REPORT.md).
 Объяснение простым языком: [`docs/PROSTO_MODUL_0_1.md`](docs/PROSTO_MODUL_0_1.md),
 [`docs/PROSTO_MODUL_2.md`](docs/PROSTO_MODUL_2.md),
-[`docs/PROSTO_MODUL_3.md`](docs/PROSTO_MODUL_3.md).
+[`docs/PROSTO_MODUL_3.md`](docs/PROSTO_MODUL_3.md),
+[`docs/PROSTO_MODUL_4.md`](docs/PROSTO_MODUL_4.md).
 
 ## Быстрый старт (Docker)
 
@@ -30,8 +32,13 @@
 Copy-Item .env.example .env
 docker compose up -d db redis s3
 python -m alembic upgrade head
-python -m uvicorn app.main:app --reload
+python scripts/run_dev.py
 ```
+
+`scripts/run_dev.py` использует Selector event loop на Windows: только так
+`psycopg` и Postgres-checkpointer LangGraph работают локально. Обычный
+`python -m uvicorn app.main:app` тоже запустится, но на Windows откатится на
+`MemorySaver` (HITL-состояние не переживёт рестарт).
 
 Локальный S3 — это LocalStack (MinIO больше не публикует образы на Docker Hub).
 Код работает с любым S3: в production достаточно поменять `S3_ENDPOINT`.
@@ -81,7 +88,7 @@ python -m app.workers.ingestion_worker
 python -m pytest
 ```
 
-- **142 passed, 1 skipped.** Юнит-тесты не требуют инфраструктуры.
+- **157 passed, 1 skipped.** Юнит-тесты не требуют инфраструктуры.
 - Интеграционные тесты БД поднимают PostgreSQL 16 + pgvector через `pgserver`.
 - Тесты ingestion и `/ask` используют реальный Redis (compose); без него они
   пропускаются.
@@ -115,6 +122,11 @@ python -m mypy app
   **без вызова LLM**. Кэш изолирован по `tenant_id`, `acl_hash` и `kb_version`.
 - PII (телефоны, карты, email) маскируются до отправки в LLM и восстанавливаются
   в потоке; ответы с PII не кэшируются.
+- Агент выполняет read-only инструменты сам, а возврат/тикет — только после
+  `interrupt()` и подтверждения человека. Карта PII шифруется и хранится в Redis.
+- Повторный `approve` не создаёт второй возврат: ключ идемпотентности
+  детерминирован от `thread_id` и аргументов.
+- Чужой `thread_id` → `403`; `recursion_limit=8` защищает от циклов.
 - `X-Trace-ID` на каждом запросе и в JSON-логах.
 - Единый формат ошибки: `{"error":{"code","message","trace_id","details"}}`.
 
@@ -126,10 +138,11 @@ app/
   core/           конфиг, безопасность, логи, middleware, Redis
   db/             модели, сессии, репозитории
   schemas/        contracts.py — единый источник DTO
-  services/       парсинг, чанкинг, эмбеддинги, storage
+  services/       RAG, ingestion, agent, quota, PII
   workers/        Redis Streams consumer, retry/DLQ
 alembic/          миграции
 docker/           init-скрипты Postgres
+scripts/          dev-runner (Selector loop на Windows)
 docs/             ADR, отчёты и объяснения простым языком
 tests/            unit + integration
 ```
@@ -140,5 +153,6 @@ tests/            unit + integration
 - [`docs/MODULE_0_1_REPORT.md`](docs/MODULE_0_1_REPORT.md) — Модули 0–1.
 - [`docs/MODULE_2_REPORT.md`](docs/MODULE_2_REPORT.md) — ingestion.
 - [`docs/MODULE_3_REPORT.md`](docs/MODULE_3_REPORT.md) — RAG `/ask`.
+- [`docs/MODULE_4_REPORT.md`](docs/MODULE_4_REPORT.md) — агент и HITL.
 - [`docs/SECURITY_AUDIT_0_1.md`](docs/SECURITY_AUDIT_0_1.md) — самопроверка по
   чек-листу аудитора.

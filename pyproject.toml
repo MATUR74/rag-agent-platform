@@ -34,6 +34,7 @@ ingest = [
 agent = [
     "langgraph>=0.2",
     "langgraph-checkpoint-postgres>=2.0",
+    "psycopg[binary]>=3.2",
 ]
 all = [
     "google-genai>=0.3",
@@ -42,6 +43,7 @@ all = [
     "sentence-transformers>=3.0",
     "langgraph>=0.2",
     "langgraph-checkpoint-postgres>=2.0",
+    "psycopg[binary]>=3.2",
 ]
 dev = [
     "pytest>=8.0",

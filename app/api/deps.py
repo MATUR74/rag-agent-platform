@@ -21,6 +21,7 @@ from app.core.redis import RedisManager
 from app.core.security import InvalidTokenError, TokenClaims, decode_token
 from app.db.session import get_session_factory
 from app.schemas.contracts import TenantContext
+from app.services.agent.graph import AgentRuntime
 from app.services.ingestion.storage import ObjectStorage
 from app.services.quota import QuotaService
 from app.services.rag.service import RAGService
@@ -113,3 +114,11 @@ def get_quota_service(request: Request) -> QuotaService:
     if quota is None:
         raise UpstreamUnavailableError("Quota service is not configured")
     return quota
+
+
+def get_agent_runtime(request: Request) -> AgentRuntime:
+    """Return the compiled LangGraph runtime."""
+    runtime: AgentRuntime | None = getattr(request.app.state, "agent_runtime", None)
+    if runtime is None:
+        raise UpstreamUnavailableError("Agent runtime is not configured")
+    return runtime

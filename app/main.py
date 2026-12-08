@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from langgraph.checkpoint.memory import MemorySaver
 
 from app.api.v1 import health
 from app.api.v1 import router as api_v1_router
@@ -16,6 +17,13 @@ from app.core.logging import configure_logging, get_logger
 from app.core.middleware import TraceMiddleware
 from app.core.redis import create_redis_manager
 from app.db.session import database_ping, dispose_engine, get_session_factory
+from app.services.agent.checkpointer import open_checkpointer
+from app.services.agent.graph import (
+    AgentRuntime,
+    GeminiAgentBrain,
+    build_agent_graph,
+)
+from app.services.agent.pii_guard import AgentPiiGuard
 from app.services.ingestion.embedder import GeminiEmbeddingProvider
 from app.services.ingestion.storage import ObjectStorage
 from app.services.pii_guard import PiiMasker
@@ -65,16 +73,36 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         session_factory=session_factory,
     )
 
+    exit_stack = AsyncExitStack()
+    try:
+        checkpointer = await exit_stack.enter_async_context(open_checkpointer(settings))
+        logger.info("checkpointer_ready")
+    except Exception as exc:  # noqa: BLE001 - app must start for /healthz
+        logger.warning("checkpointer_unavailable", extra={"error": str(exc)[:200]})
+        checkpointer = MemorySaver()
+
+    agent_pii = AgentPiiGuard(redis_client, secret=settings.jwt_secret)
+    agent_graph = build_agent_graph(
+        brain=GeminiAgentBrain(settings),
+        session_factory=session_factory,
+        rag_service=rag_service,
+        pii=agent_pii,
+        checkpointer=checkpointer,
+    )
+    agent_runtime = AgentRuntime(graph=agent_graph, settings=settings, pii=agent_pii)
+
     app.state.settings = settings
     app.state.redis = redis_manager
     app.state.storage = storage
     app.state.rag_service = rag_service
+    app.state.agent_runtime = agent_runtime
     app.state.quota = (
         QuotaService(redis_client, daily_limit=settings.daily_token_limit)
         if redis_client is not None
         else None
     )
     yield
+    await exit_stack.aclose()
     await redis_manager.close()
     await dispose_engine()
     logger.info("shutdown_complete")

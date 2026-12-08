@@ -6,12 +6,18 @@ that ``get_settings()`` never reads developer secrets from a local ``.env``.
 
 from __future__ import annotations
 
+import asyncio
 import os
+import sys
 from collections.abc import AsyncIterator, Callable
 from uuid import UUID, uuid4
 
 import httpx
 import pytest
+
+# psycopg (LangGraph checkpointer) cannot run on Windows' ProactorEventLoop.
+if sys.platform == "win32":
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 os.environ.update(
     {

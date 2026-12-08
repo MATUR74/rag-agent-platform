@@ -178,6 +178,13 @@ class Settings(BaseSettings):
             f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
         )
 
+    @property
+    def resolved_checkpoint_dsn(self) -> str:
+        """psycopg DSN for the LangGraph checkpointer (no asyncpg driver)."""
+        return self.resolved_migration_database_url.replace(
+            "postgresql+asyncpg://", "postgresql://", 1
+        )
+
 
 @lru_cache
 def get_settings() -> Settings:
