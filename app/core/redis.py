@@ -16,7 +16,7 @@ class RedisManager:
 
     async def connect(self) -> Redis:
         if self._client is None:
-            self._client = from_url(
+            client = from_url(
                 self._url,
                 encoding="utf-8",
                 decode_responses=True,
@@ -25,7 +25,13 @@ class RedisManager:
                 socket_timeout=2,
                 retry_on_timeout=False,
             )
-            await self._client.ping()
+            try:
+                await client.ping()
+            except Exception:
+                # Never keep a half-open client: readiness must be able to retry.
+                await client.aclose()
+                raise
+            self._client = client
         return self._client
 
     @property

@@ -14,6 +14,8 @@ from starlette.status import (
     HTTP_401_UNAUTHORIZED,
     HTTP_403_FORBIDDEN,
     HTTP_404_NOT_FOUND,
+    HTTP_405_METHOD_NOT_ALLOWED,
+    HTTP_409_CONFLICT,
     HTTP_422_UNPROCESSABLE_CONTENT,
     HTTP_429_TOO_MANY_REQUESTS,
     HTTP_500_INTERNAL_SERVER_ERROR,
@@ -105,9 +107,13 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(StarletteHTTPException)
     async def _http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
         code_by_status = {
+            HTTP_400_BAD_REQUEST: "BAD_REQUEST",
             HTTP_401_UNAUTHORIZED: "UNAUTHORIZED",
             HTTP_403_FORBIDDEN: "FORBIDDEN",
             HTTP_404_NOT_FOUND: "NOT_FOUND",
+            HTTP_405_METHOD_NOT_ALLOWED: "METHOD_NOT_ALLOWED",
+            HTTP_409_CONFLICT: "CONFLICT",
+            HTTP_422_UNPROCESSABLE_CONTENT: "VALIDATION_ERROR",
             HTTP_429_TOO_MANY_REQUESTS: "RATE_LIMITED",
             HTTP_503_SERVICE_UNAVAILABLE: "UPSTREAM_UNAVAILABLE",
         }
@@ -125,7 +131,19 @@ def register_exception_handlers(app: FastAPI) -> None:
                 "VALIDATION_ERROR",
                 "Request validation failed",
                 _trace_id(request),
-                {"errors": jsonable_encoder(exc.errors())},
+                {
+                    # Do not echo raw input back: it may contain PII.
+                    "errors": jsonable_encoder(
+                        [
+                            {
+                                "loc": error.get("loc"),
+                                "msg": error.get("msg"),
+                                "type": error.get("type"),
+                            }
+                            for error in exc.errors()
+                        ]
+                    )
+                },
             ),
         )
 

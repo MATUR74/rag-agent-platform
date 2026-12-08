@@ -46,8 +46,8 @@ def test_money_columns_are_numeric_not_float() -> None:
 
 def test_idempotency_keys_are_unique() -> None:
     for table_name, constraint_name in (
-        ("refunds", "uq_refunds_idempotency_key"),
-        ("support_tickets", "uq_support_tickets_idempotency_key"),
+        ("refunds", "uq_refunds_tenant_idempotency_key"),
+        ("support_tickets", "uq_support_tickets_tenant_idempotency_key"),
     ):
         names = {constraint.name for constraint in Base.metadata.tables[table_name].constraints}
         assert constraint_name in names

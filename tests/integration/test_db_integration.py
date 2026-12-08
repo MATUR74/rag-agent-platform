@@ -8,6 +8,7 @@ import subprocess
 import sys
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 from uuid import UUID, uuid4
 
 import pytest
@@ -18,6 +19,7 @@ from app.db.repositories.business_repo import (
 )
 from app.db.repositories.chunk_repo import (
     _vector_literal,
+    get_chunks_by_hashes,
     hybrid_search,
     upsert_chunks_blue_green,
 )
@@ -55,6 +57,31 @@ def _hash(content: str) -> str:
     return hashlib.sha256(content.encode("utf-8")).hexdigest()
 
 
+def _payload(
+    *,
+    document_id: UUID,
+    tenant_id: UUID,
+    version: int,
+    content: str,
+    embedding: list[float] | None = None,
+    acl: list[str] | None = None,
+) -> ChunkPayload:
+    return ChunkPayload(
+        document_id=document_id,
+        tenant_id=tenant_id,
+        version=version,
+        is_active=False,
+        content=content,
+        page_number=1,
+        section_title="test",
+        acl=acl or ["all"],
+        embed_model="test-embed",
+        embed_dim=768,
+        content_hash=_hash(content),
+        embedding=embedding or BASE_VECTOR,
+    )
+
+
 async def _set_tenant(session: AsyncSession, tenant_id: UUID) -> None:
     await session.execute(
         text("SELECT set_config('app.current_tenant_id', :tid, true)"),
@@ -73,6 +100,33 @@ async def _insert_user(conn, tenant_id: UUID, user_id: UUID, email: str) -> None
     await conn.execute(
         text("INSERT INTO users (id, tenant_id, email) VALUES (:id, :tenant_id, :email)"),
         {"id": user_id, "tenant_id": tenant_id, "email": email},
+    )
+
+
+async def _insert_payment(
+    conn,
+    *,
+    payment_id: str,
+    tenant_id: UUID,
+    user_id: UUID,
+    amount: str = "100.00",
+    currency: str = "RUB",
+    status: str = "succeeded",
+) -> None:
+    await conn.execute(
+        text(
+            "INSERT INTO payments "
+            "(payment_id, tenant_id, user_id, amount, currency, status) "
+            "VALUES (:payment_id, :tid, :uid, :amount, :currency, :status)"
+        ),
+        {
+            "payment_id": payment_id,
+            "tid": tenant_id,
+            "uid": user_id,
+            "amount": Decimal(amount),
+            "currency": currency,
+            "status": status,
+        },
     )
 
 
@@ -216,6 +270,7 @@ async def test_partial_hnsw_and_gin_indexes_exist(owner_engine: AsyncEngine) -> 
     assert "WHERE (is_active = true)" in definitions["idx_chunks_emb"]
     assert "USING gin" in definitions["idx_chunks_tsv"]
     assert "WHERE (is_active = true)" in definitions["idx_chunks_tsv"]
+    assert "UNIQUE" in definitions["uq_chunks_document_content_hash"]
 
 
 async def test_app_role_cannot_see_other_tenant(
@@ -400,19 +455,106 @@ async def test_blue_green_switches_active_version(
     assert old_chunk not in active
 
 
+async def test_redelivery_does_not_duplicate_chunks(
+    owner_engine: AsyncEngine, app_engine: AsyncEngine
+) -> None:
+    tenant_id, group_id, document_id = uuid4(), uuid4(), uuid4()
+    async with owner_engine.begin() as conn:
+        await _insert_tenant(conn, tenant_id, "Dedupe")
+        await _insert_document(
+            conn,
+            document_id=document_id,
+            group_id=group_id,
+            tenant_id=tenant_id,
+            title="dedupe",
+            version=2,
+            status="embedding",
+        )
+
+    payload = [
+        _payload(
+            document_id=document_id,
+            tenant_id=tenant_id,
+            version=2,
+            content="повторно доставленный чанк",
+        )
+    ]
+    for _ in range(2):
+        async with AsyncSession(app_engine, expire_on_commit=False) as session:
+            async with session.begin():
+                await _set_tenant(session, tenant_id)
+                await upsert_chunks_blue_green(
+                    session,
+                    document_id=document_id,
+                    tenant_id=tenant_id,
+                    new_version=2,
+                    chunks=payload,
+                )
+
+    async with owner_engine.connect() as conn:
+        count = await conn.scalar(
+            text("SELECT count(*) FROM chunks WHERE document_id = :doc"),
+            {"doc": document_id},
+        )
+        active = await conn.scalar(
+            text("SELECT count(*) FROM chunks WHERE document_id = :doc AND is_active = TRUE"),
+            {"doc": document_id},
+        )
+    assert count == 1
+    assert active == 1
+
+
+async def test_get_chunks_by_hashes_is_tenant_scoped(
+    owner_engine: AsyncEngine, app_engine: AsyncEngine
+) -> None:
+    tenant_a, tenant_b = uuid4(), uuid4()
+    doc_a, doc_b = uuid4(), uuid4()
+    content = "одинаковый текст в двух тенантах"
+    vector_a = [1.0] + [0.0] * 767
+    vector_b = [0.0, 1.0] + [0.0] * 766
+    async with owner_engine.begin() as conn:
+        await _insert_tenant(conn, tenant_a, "Embedding tenant A")
+        await _insert_tenant(conn, tenant_b, "Embedding tenant B")
+        for tenant_id, document_id, vector in (
+            (tenant_a, doc_a, vector_a),
+            (tenant_b, doc_b, vector_b),
+        ):
+            await _insert_document(
+                conn,
+                document_id=document_id,
+                group_id=uuid4(),
+                tenant_id=tenant_id,
+                title="dedupe",
+            )
+            await _insert_chunk(
+                conn,
+                chunk_id=uuid4(),
+                document_id=document_id,
+                tenant_id=tenant_id,
+                content=content,
+                embedding=vector,
+            )
+
+    content_hash = _hash(content)
+    for tenant_id, expected in ((tenant_a, vector_a), (tenant_b, vector_b)):
+        async with AsyncSession(app_engine, expire_on_commit=False) as session:
+            async with session.begin():
+                await _set_tenant(session, tenant_id)
+                found = await get_chunks_by_hashes(
+                    session,
+                    tenant_id=tenant_id,
+                    hashes=[content_hash],
+                    embed_model="test-embed",
+                )
+        assert found[content_hash] == expected
+
+
 async def test_refund_is_idempotent(owner_engine: AsyncEngine, app_engine: AsyncEngine) -> None:
     tenant_id, user_id = uuid4(), uuid4()
     async with owner_engine.begin() as conn:
         await _insert_tenant(conn, tenant_id, "Refunds")
         await _insert_user(conn, tenant_id, user_id, "refund@example.com")
-        await conn.execute(
-            text(
-                "INSERT INTO payments "
-                "(payment_id, tenant_id, user_id, amount, currency, status) "
-                "VALUES ('pay_1', :tid, :uid, 100.00, 'RUB', 'succeeded')"
-            ),
-            {"tid": tenant_id, "uid": user_id},
-        )
+        await _insert_payment(conn, payment_id="pay_1", tenant_id=tenant_id, user_id=user_id)
 
     key = uuid4()
     args = RefundToolArgs(
@@ -446,6 +588,200 @@ async def test_refund_is_idempotent(owner_engine: AsyncEngine, app_engine: Async
     assert count == 1
 
 
+async def _refund(
+    app_engine: AsyncEngine,
+    *,
+    tenant_id: UUID,
+    user_id: UUID,
+    payment_id: str,
+    amount: str,
+    currency: str = "RUB",
+    key: UUID | None = None,
+) -> dict[str, Any]:
+    args = RefundToolArgs(
+        payment_id=payment_id,
+        amount=Decimal(amount),
+        currency=currency,
+        reason="customer request",
+        idempotency_key=key or uuid4(),
+    )
+    async with AsyncSession(app_engine, expire_on_commit=False) as session:
+        async with session.begin():
+            await _set_tenant(session, tenant_id)
+            return await create_refund_idempotent(
+                session, args=args, tenant_id=tenant_id, user_id=user_id
+            )
+
+
+async def test_refund_rejects_foreign_payment(
+    owner_engine: AsyncEngine, app_engine: AsyncEngine
+) -> None:
+    tenant_id = uuid4()
+    owner_user, attacker = uuid4(), uuid4()
+    async with owner_engine.begin() as conn:
+        await _insert_tenant(conn, tenant_id, "Foreign refund")
+        await _insert_user(conn, tenant_id, owner_user, "owner@example.com")
+        await _insert_user(conn, tenant_id, attacker, "attacker@example.com")
+        await _insert_payment(conn, payment_id="pay_owner", tenant_id=tenant_id, user_id=owner_user)
+
+    result = await _refund(
+        app_engine,
+        tenant_id=tenant_id,
+        user_id=attacker,
+        payment_id="pay_owner",
+        amount="10.00",
+    )
+    assert result["status"] == "payment_not_found"
+
+
+async def test_refund_rejects_amount_above_payment(
+    owner_engine: AsyncEngine, app_engine: AsyncEngine
+) -> None:
+    tenant_id, user_id = uuid4(), uuid4()
+    async with owner_engine.begin() as conn:
+        await _insert_tenant(conn, tenant_id, "Over refund")
+        await _insert_user(conn, tenant_id, user_id, "over@example.com")
+        await _insert_payment(conn, payment_id="pay_over", tenant_id=tenant_id, user_id=user_id)
+
+    result = await _refund(
+        app_engine,
+        tenant_id=tenant_id,
+        user_id=user_id,
+        payment_id="pay_over",
+        amount="150.00",
+    )
+    assert result["status"] == "amount_exceeds_remaining"
+
+    async with owner_engine.connect() as conn:
+        count = await conn.scalar(
+            text("SELECT count(*) FROM refunds WHERE tenant_id = :tid"),
+            {"tid": tenant_id},
+        )
+    assert count == 0
+
+
+async def test_refund_total_cannot_exceed_payment(
+    owner_engine: AsyncEngine, app_engine: AsyncEngine
+) -> None:
+    tenant_id, user_id = uuid4(), uuid4()
+    async with owner_engine.begin() as conn:
+        await _insert_tenant(conn, tenant_id, "Partial refunds")
+        await _insert_user(conn, tenant_id, user_id, "partial@example.com")
+        await _insert_payment(conn, payment_id="pay_partial", tenant_id=tenant_id, user_id=user_id)
+
+    first = await _refund(
+        app_engine,
+        tenant_id=tenant_id,
+        user_id=user_id,
+        payment_id="pay_partial",
+        amount="60.00",
+    )
+    second = await _refund(
+        app_engine,
+        tenant_id=tenant_id,
+        user_id=user_id,
+        payment_id="pay_partial",
+        amount="60.00",
+    )
+    assert first["status"] == "created"
+    assert second["status"] == "amount_exceeds_remaining"
+
+    async with owner_engine.connect() as conn:
+        total = await conn.scalar(
+            text("SELECT sum(amount) FROM refunds WHERE tenant_id = :tid"),
+            {"tid": tenant_id},
+        )
+    assert total == Decimal("60.00")
+
+
+async def test_refund_rejects_currency_mismatch(
+    owner_engine: AsyncEngine, app_engine: AsyncEngine
+) -> None:
+    tenant_id, user_id = uuid4(), uuid4()
+    async with owner_engine.begin() as conn:
+        await _insert_tenant(conn, tenant_id, "Currency")
+        await _insert_user(conn, tenant_id, user_id, "currency@example.com")
+        await _insert_payment(conn, payment_id="pay_cur", tenant_id=tenant_id, user_id=user_id)
+
+    result = await _refund(
+        app_engine,
+        tenant_id=tenant_id,
+        user_id=user_id,
+        payment_id="pay_cur",
+        amount="10.00",
+        currency="USD",
+    )
+    assert result["status"] == "currency_mismatch"
+
+
+async def test_refund_rejects_pending_payment(
+    owner_engine: AsyncEngine, app_engine: AsyncEngine
+) -> None:
+    tenant_id, user_id = uuid4(), uuid4()
+    async with owner_engine.begin() as conn:
+        await _insert_tenant(conn, tenant_id, "Pending")
+        await _insert_user(conn, tenant_id, user_id, "pending@example.com")
+        await _insert_payment(
+            conn,
+            payment_id="pay_pending",
+            tenant_id=tenant_id,
+            user_id=user_id,
+            status="pending",
+        )
+
+    result = await _refund(
+        app_engine,
+        tenant_id=tenant_id,
+        user_id=user_id,
+        payment_id="pay_pending",
+        amount="10.00",
+    )
+    assert result["status"] == "payment_not_refundable"
+
+
+async def test_refund_key_is_scoped_to_tenant(
+    owner_engine: AsyncEngine, app_engine: AsyncEngine
+) -> None:
+    """The same idempotency key in two tenants must not collide."""
+    tenant_a, tenant_b = uuid4(), uuid4()
+    user_a, user_b = uuid4(), uuid4()
+    shared_key = uuid4()
+    async with owner_engine.begin() as conn:
+        await _insert_tenant(conn, tenant_a, "Key tenant A")
+        await _insert_tenant(conn, tenant_b, "Key tenant B")
+        await _insert_user(conn, tenant_a, user_a, "a@example.com")
+        await _insert_user(conn, tenant_b, user_b, "b@example.com")
+        await _insert_payment(conn, payment_id="pay_a", tenant_id=tenant_a, user_id=user_a)
+        await _insert_payment(conn, payment_id="pay_b", tenant_id=tenant_b, user_id=user_b)
+
+    result_a = await _refund(
+        app_engine,
+        tenant_id=tenant_a,
+        user_id=user_a,
+        payment_id="pay_a",
+        amount="10.00",
+        key=shared_key,
+    )
+    result_b = await _refund(
+        app_engine,
+        tenant_id=tenant_b,
+        user_id=user_b,
+        payment_id="pay_b",
+        amount="10.00",
+        key=shared_key,
+    )
+    assert result_a["status"] == "created"
+    assert result_b["status"] == "created"
+    assert result_a["refund_id"] != result_b["refund_id"]
+
+    async with owner_engine.connect() as conn:
+        count = await conn.scalar(
+            text("SELECT count(*) FROM refunds WHERE idempotency_key = :key"),
+            {"key": shared_key},
+        )
+    assert count == 2
+
+
 async def test_ticket_is_idempotent(owner_engine: AsyncEngine, app_engine: AsyncEngine) -> None:
     tenant_id, user_id = uuid4(), uuid4()
     async with owner_engine.begin() as conn:
@@ -471,6 +807,41 @@ async def test_ticket_is_idempotent(owner_engine: AsyncEngine, app_engine: Async
             )
     assert first["status"] == "created"
     assert second["status"] == "already_exists"
+    assert first["ticket_id"] == second["ticket_id"]
+
+
+async def test_ticket_same_key_different_arguments_is_conflict(
+    owner_engine: AsyncEngine, app_engine: AsyncEngine
+) -> None:
+    tenant_id, user_id = uuid4(), uuid4()
+    async with owner_engine.begin() as conn:
+        await _insert_tenant(conn, tenant_id, "Ticket conflict")
+        await _insert_user(conn, tenant_id, user_id, "conflict@example.com")
+
+    key = uuid4()
+    first_args = SupportTicketToolArgs(
+        subject="Не приходит письмо",
+        description="Письмо с подтверждением не пришло.",
+        idempotency_key=key,
+    )
+    second_args = SupportTicketToolArgs(
+        subject="Другая тема",
+        description="Письмо с подтверждением не пришло.",
+        idempotency_key=key,
+    )
+    async with AsyncSession(app_engine, expire_on_commit=False) as session:
+        async with session.begin():
+            await _set_tenant(session, tenant_id)
+            first = await create_ticket_idempotent(
+                session, args=first_args, tenant_id=tenant_id, user_id=user_id
+            )
+        async with session.begin():
+            await _set_tenant(session, tenant_id)
+            second = await create_ticket_idempotent(
+                session, args=second_args, tenant_id=tenant_id, user_id=user_id
+            )
+    assert first["status"] == "created"
+    assert second["status"] == "conflict"
     assert first["ticket_id"] == second["ticket_id"]
 
 

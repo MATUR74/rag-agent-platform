@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from sqlalchemy import insert, select, text, update
+from sqlalchemy import select, text, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.chunk import Chunk
@@ -109,15 +110,20 @@ async def hybrid_search(
 async def get_chunks_by_hashes(
     session: AsyncSession,
     *,
-    document_id: UUID,
+    tenant_id: UUID,
     hashes: list[str],
     embed_model: str,
 ) -> dict[str, list[float]]:
-    """Return ``content_hash -> embedding`` for reuse when re-indexing."""
+    """Return ``content_hash -> embedding`` for reuse when re-indexing.
+
+    An embedding depends only on the text and the model, so reuse is
+    intentionally ACL-independent. Inactive chunks are included on purpose:
+    that is where the vectors of previous document versions live.
+    """
     if not hashes:
         return {}
     stmt = select(Chunk.content_hash, Chunk.embedding).where(
-        Chunk.document_id == document_id,
+        Chunk.tenant_id == tenant_id,
         Chunk.embed_model == embed_model,
         Chunk.content_hash.in_(hashes),
     )
@@ -140,6 +146,31 @@ async def upsert_chunks_blue_green(
     """
     if not chunks:
         raise ValueError("Refusing to activate a document with zero chunks")
+    for chunk in chunks:
+        if (
+            chunk.document_id != document_id
+            or chunk.tenant_id != tenant_id
+            or chunk.version != new_version
+        ):
+            raise ValueError(
+                "Chunk payload document_id/tenant_id/version does not match the target"
+            )
+        if chunk.embed_dim != 768:
+            raise ValueError("Chunk embed_dim must be 768")
+
+    document = (
+        await session.execute(
+            select(Document.document_group_id, Document.version).where(
+                Document.id == document_id,
+                Document.tenant_id == tenant_id,
+            )
+        )
+    ).one_or_none()
+    if document is None:
+        raise ValueError("Document not found for the current tenant")
+    if document.version != new_version:
+        raise ValueError("Document version does not match the version of the chunk payload")
+    group_id = document.document_group_id
 
     payload = [
         {
@@ -158,16 +189,12 @@ async def upsert_chunks_blue_green(
         }
         for chunk in chunks
     ]
-    await session.execute(insert(Chunk), payload)
-
-    group_id = await session.scalar(
-        select(Document.document_group_id).where(
-            Document.id == document_id,
-            Document.tenant_id == tenant_id,
-        )
+    # Re-delivery must not duplicate chunks of the same document version.
+    await session.execute(
+        pg_insert(Chunk)
+        .values(payload)
+        .on_conflict_do_nothing(index_elements=["document_id", "content_hash"])
     )
-    if group_id is None:
-        raise ValueError("Document not found for the current tenant")
 
     previous_versions = select(Document.id).where(
         Document.tenant_id == tenant_id,

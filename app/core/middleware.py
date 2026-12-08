@@ -27,7 +27,7 @@ def _parse_trace_id(raw: str | None) -> str:
         try:
             return str(UUID(raw))
         except ValueError:
-            pass
+            return str(uuid4())
     return str(uuid4())
 
 

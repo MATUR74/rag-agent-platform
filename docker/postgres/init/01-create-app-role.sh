@@ -7,14 +7,17 @@ set -euo pipefail
 : "${APP_DB_USER:=rag_app}"
 : "${APP_DB_PASSWORD:?APP_DB_PASSWORD must be set}"
 
-psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-EOSQL
-DO \$\$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${APP_DB_USER}') THEN
-    CREATE ROLE ${APP_DB_USER} LOGIN PASSWORD '${APP_DB_PASSWORD}';
-  ELSE
-    ALTER ROLE ${APP_DB_USER} WITH LOGIN PASSWORD '${APP_DB_PASSWORD}';
-  END IF;
-END
-\$\$;
+# psql variables + format(%I, %L) keep the script correct for any password
+# (quotes, spaces, Unicode) and avoid string concatenation into SQL.
+psql -v ON_ERROR_STOP=1 \
+     -v app_db_user="$APP_DB_USER" \
+     -v app_db_password="$APP_DB_PASSWORD" \
+     --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-'EOSQL'
+SELECT format('CREATE ROLE %I LOGIN PASSWORD %L', :'app_db_user', :'app_db_password')
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'app_db_user');
+\gexec
+
+SELECT format('ALTER ROLE %I WITH LOGIN PASSWORD %L', :'app_db_user', :'app_db_password')
+WHERE EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'app_db_user');
+\gexec
 EOSQL

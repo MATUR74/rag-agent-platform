@@ -51,7 +51,12 @@ class Chunk(Base):
             postgresql_include=["acl"],
             postgresql_where=text("is_active = TRUE"),
         ),
-        Index("idx_chunks_hash", "document_id", "content_hash"),
+        Index(
+            "uq_chunks_document_content_hash",
+            "document_id",
+            "content_hash",
+            unique=True,
+        ),
         Index("idx_chunks_doc_active", "document_id", "is_active"),
     )
 

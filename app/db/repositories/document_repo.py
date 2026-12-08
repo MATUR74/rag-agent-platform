@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.document import Document
@@ -21,7 +21,14 @@ async def next_version(
 
     ``tenant_id`` is optional for compatibility with the module contract; when
     provided it adds an explicit tenant filter on top of RLS.
+
+    A transaction-scoped advisory lock serializes concurrent uploads of the same
+    logical document, so two workers cannot compute the same next version.
     """
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtext(:key)::bigint)"),
+        {"key": str(document_group_id)},
+    )
     stmt = select(func.coalesce(func.max(Document.version), 0) + 1).where(
         Document.document_group_id == document_group_id
     )

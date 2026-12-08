@@ -97,7 +97,7 @@ class Payment(Base):
 class Refund(Base):
     __tablename__ = "refunds"
     __table_args__ = (
-        UniqueConstraint("idempotency_key", name="uq_refunds_idempotency_key"),
+        UniqueConstraint("tenant_id", "idempotency_key", name="uq_refunds_tenant_idempotency_key"),
         CheckConstraint("status IN ('approved','rejected','failed')", name="status_valid"),
         CheckConstraint("amount > 0", name="amount_positive"),
     )
@@ -132,7 +132,11 @@ class Refund(Base):
 class SupportTicket(Base):
     __tablename__ = "support_tickets"
     __table_args__ = (
-        UniqueConstraint("idempotency_key", name="uq_support_tickets_idempotency_key"),
+        UniqueConstraint(
+            "tenant_id",
+            "idempotency_key",
+            name="uq_support_tickets_tenant_idempotency_key",
+        ),
         CheckConstraint("status IN ('open','closed')", name="status_valid"),
     )
 

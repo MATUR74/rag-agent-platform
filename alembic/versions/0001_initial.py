@@ -212,7 +212,12 @@ def upgrade() -> None:
         postgresql_include=["acl"],
         postgresql_where=sa.text("is_active = TRUE"),
     )
-    op.create_index("idx_chunks_hash", "chunks", ["document_id", "content_hash"])
+    op.create_index(
+        "uq_chunks_document_content_hash",
+        "chunks",
+        ["document_id", "content_hash"],
+        unique=True,
+    )
     op.create_index("idx_chunks_doc_active", "chunks", ["document_id", "is_active"])
 
     op.create_table(
@@ -360,7 +365,9 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name="pk_refunds"),
-        sa.UniqueConstraint("idempotency_key", name="uq_refunds_idempotency_key"),
+        sa.UniqueConstraint(
+            "tenant_id", "idempotency_key", name="uq_refunds_tenant_idempotency_key"
+        ),
     )
     op.create_index("ix_refunds_tenant_id", "refunds", ["tenant_id"])
 
@@ -401,7 +408,11 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name="pk_support_tickets"),
-        sa.UniqueConstraint("idempotency_key", name="uq_support_tickets_idempotency_key"),
+        sa.UniqueConstraint(
+            "tenant_id",
+            "idempotency_key",
+            name="uq_support_tickets_tenant_idempotency_key",
+        ),
     )
     op.create_index("ix_support_tickets_tenant_id", "support_tickets", ["tenant_id"])
 

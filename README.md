@@ -74,7 +74,10 @@ python -m ruff format --check .
 - Новая версия документа активируется целиком (Blue/Green), старые чанки
   выключаются в той же транзакции.
 - `audit_logs` — append-only на уровне БД.
-- Деньги — `Decimal`, возвраты и тикеты идемпотентны.
+- Деньги — `Decimal`, возвраты и тикеты идемпотентны в рамках тенанта;
+  возврат проверяет платёж, валюту и остаток суммы.
+- Повторная доставка ingestion не дублирует чанки: уникальный индекс
+  `(document_id, content_hash)`.
 - `X-Trace-ID` на каждом запросе и в JSON-логах.
 - Единый формат ошибки: `{"error":{"code","message","trace_id","details"}}`.
 
@@ -97,3 +100,5 @@ tests/            unit + integration (pgserver)
 - [`docs/adr/`](docs/adr/) — почему приняты ключевые решения.
 - [`docs/MODULE_0_1_REPORT.md`](docs/MODULE_0_1_REPORT.md) — что проверено и
   какие остались риски.
+- [`docs/SECURITY_AUDIT_0_1.md`](docs/SECURITY_AUDIT_0_1.md) — самопроверка по
+  чек-листу аудитора и список исправленных дефектов.

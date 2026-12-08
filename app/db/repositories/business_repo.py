@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -81,42 +82,7 @@ async def get_payments(
     ]
 
 
-async def create_refund_idempotent(
-    session: AsyncSession,
-    *,
-    args: RefundToolArgs,
-    tenant_id: UUID,
-    user_id: UUID,
-) -> dict[str, Any]:
-    """Create a refund at most once per ``idempotency_key``."""
-    stmt = (
-        pg_insert(Refund)
-        .values(
-            idempotency_key=args.idempotency_key,
-            tenant_id=tenant_id,
-            user_id=user_id,
-            payment_id=args.payment_id,
-            amount=args.amount,
-            currency=args.currency.upper(),
-            reason=args.reason,
-            status="approved",
-        )
-        .on_conflict_do_nothing(index_elements=["idempotency_key"])
-        .returning(Refund.id)
-    )
-    inserted = (await session.execute(stmt)).scalar_one_or_none()
-    if inserted is not None:
-        return {
-            "status": "created",
-            "refund_id": str(inserted),
-            "idempotency_key": str(args.idempotency_key),
-        }
-
-    existing = await session.scalar(
-        select(Refund).where(Refund.idempotency_key == args.idempotency_key)
-    )
-    if existing is None:
-        raise RuntimeError("Idempotency key conflict outside the current tenant")
+def _refund_result(existing: Refund, args: RefundToolArgs) -> dict[str, Any]:
     if (
         existing.payment_id != args.payment_id
         or existing.amount != args.amount
@@ -135,6 +101,119 @@ async def create_refund_idempotent(
     }
 
 
+async def create_refund_idempotent(
+    session: AsyncSession,
+    *,
+    args: RefundToolArgs,
+    tenant_id: UUID,
+    user_id: UUID,
+) -> dict[str, Any]:
+    """Create a refund at most once per ``idempotency_key``.
+
+    Security invariants:
+    - the payment must belong to the current tenant *and* user;
+    - the currency must match;
+    - the total of approved refunds cannot exceed the payment amount;
+    - the payment row is locked ``FOR UPDATE`` while the total is checked.
+    """
+    existing = await session.scalar(
+        select(Refund).where(Refund.idempotency_key == args.idempotency_key)
+    )
+    if existing is not None:
+        return _refund_result(existing, args)
+
+    currency = args.currency.upper()
+    payment = await session.scalar(
+        select(Payment)
+        .where(
+            Payment.payment_id == args.payment_id,
+            Payment.tenant_id == tenant_id,
+            Payment.user_id == user_id,
+        )
+        .with_for_update()
+    )
+    if payment is None:
+        return {
+            "status": "payment_not_found",
+            "payment_id": args.payment_id,
+            "idempotency_key": str(args.idempotency_key),
+        }
+    if payment.status not in {"succeeded", "refunded"}:
+        return {
+            "status": "payment_not_refundable",
+            "payment_id": args.payment_id,
+            "payment_status": payment.status,
+        }
+    if payment.currency.strip() != currency:
+        return {
+            "status": "currency_mismatch",
+            "payment_id": args.payment_id,
+            "expected_currency": payment.currency.strip(),
+            "requested_currency": currency,
+        }
+
+    refunded = await session.scalar(
+        select(func.coalesce(func.sum(Refund.amount), 0)).where(
+            Refund.tenant_id == tenant_id,
+            Refund.payment_id == args.payment_id,
+            Refund.status == "approved",
+        )
+    )
+    if Decimal(str(refunded)) + args.amount > payment.amount:
+        return {
+            "status": "amount_exceeds_remaining",
+            "payment_id": args.payment_id,
+            "payment_amount": str(payment.amount),
+            "already_refunded": str(refunded),
+            "requested_amount": str(args.amount),
+        }
+
+    stmt = (
+        pg_insert(Refund)
+        .values(
+            idempotency_key=args.idempotency_key,
+            tenant_id=tenant_id,
+            user_id=user_id,
+            payment_id=args.payment_id,
+            amount=args.amount,
+            currency=currency,
+            reason=args.reason,
+            status="approved",
+        )
+        .on_conflict_do_nothing(index_elements=["tenant_id", "idempotency_key"])
+        .returning(Refund.id)
+    )
+    inserted = (await session.execute(stmt)).scalar_one_or_none()
+    if inserted is not None:
+        return {
+            "status": "created",
+            "refund_id": str(inserted),
+            "idempotency_key": str(args.idempotency_key),
+        }
+
+    concurrent = await session.scalar(
+        select(Refund).where(Refund.idempotency_key == args.idempotency_key)
+    )
+    if concurrent is None:
+        raise RuntimeError("Idempotency key conflict outside the current tenant")
+    return _refund_result(concurrent, args)
+
+
+def _ticket_result(existing: SupportTicket, args: SupportTicketToolArgs) -> dict[str, Any]:
+    if existing.subject != args.subject or existing.description != args.description:
+        return {
+            "status": "conflict",
+            "ticket_id": str(existing.id),
+            "idempotency_key": str(args.idempotency_key),
+            "message": "Idempotency key is already bound to different arguments",
+        }
+    return {
+        "status": "already_exists",
+        "ticket_id": str(existing.id),
+        "idempotency_key": str(args.idempotency_key),
+    }
+
+
 async def create_ticket_idempotent(
     session: AsyncSession,
     *,
@@ -143,6 +222,12 @@ async def create_ticket_idempotent(
     user_id: UUID,
 ) -> dict[str, Any]:
     """Create a support ticket at most once per ``idempotency_key``."""
+    existing = await session.scalar(
+        select(SupportTicket).where(SupportTicket.idempotency_key == args.idempotency_key)
+    )
+    if existing is not None:
+        return _ticket_result(existing, args)
+
     stmt = (
         pg_insert(SupportTicket)
         .values(
@@ -153,7 +238,7 @@ async def create_ticket_idempotent(
             description=args.description,
             status="open",
         )
-        .on_conflict_do_nothing(index_elements=["idempotency_key"])
+        .on_conflict_do_nothing(index_elements=["tenant_id", "idempotency_key"])
         .returning(SupportTicket.id)
     )
     inserted = (await session.execute(stmt)).scalar_one_or_none()
@@ -164,16 +249,12 @@ async def create_ticket_idempotent(
             "idempotency_key": str(args.idempotency_key),
         }
 
-    existing = await session.scalar(
+    concurrent = await session.scalar(
         select(SupportTicket).where(SupportTicket.idempotency_key == args.idempotency_key)
     )
-    if existing is None:
+    if concurrent is None:
         raise RuntimeError("Idempotency key conflict outside the current tenant")
-    return {
-        "status": "already_exists",
-        "ticket_id": str(existing.id),
-        "idempotency_key": str(args.idempotency_key),
-    }
+    return _ticket_result(concurrent, args)
 
 
 async def claim_thread(

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from typing import Literal
-from urllib.parse import quote_plus
+from urllib.parse import quote
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -103,10 +103,20 @@ class Settings(BaseSettings):
     def _validate_production_secrets(self) -> Settings:
         if self.app_env != "prod":
             return self
-        if self.jwt_secret == "change-me-in-production":
-            raise ValueError("JWT_SECRET must be changed in production")
+        if self.jwt_secret == "change-me-in-production" or len(self.jwt_secret) < 32:
+            raise ValueError(
+                "JWT_SECRET must be a random value of at least 32 characters in production"
+            )
         if self.dev_auth_key:
             raise ValueError("DEV_AUTH_KEY must be empty in production")
+        if self.postgres_user == self.postgres_owner:
+            raise ValueError("Runtime and owner database roles must differ")
+        if self.postgres_password == "change-me-app":
+            raise ValueError("POSTGRES_PASSWORD must be changed in production")
+        if self.postgres_owner_password == "change-me-owner":
+            raise ValueError("POSTGRES_OWNER_PASSWORD must be changed in production")
+        if self.gemini_api_key == "change-me":
+            raise ValueError("GEMINI_API_KEY must be set in production")
         return self
 
     @property
@@ -114,8 +124,8 @@ class Settings(BaseSettings):
         """Runtime URL: the non-owner application role (RLS applies)."""
         if self.database_url:
             return self.database_url
-        user = quote_plus(self.postgres_user)
-        password = quote_plus(self.postgres_password)
+        user = quote(self.postgres_user, safe="")
+        password = quote(self.postgres_password, safe="")
         return (
             f"postgresql+asyncpg://{user}:{password}"
             f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
@@ -126,8 +136,8 @@ class Settings(BaseSettings):
         """Migration URL: the table owner (DDL and role grants)."""
         if self.migration_database_url:
             return self.migration_database_url
-        user = quote_plus(self.postgres_owner)
-        password = quote_plus(self.postgres_owner_password)
+        user = quote(self.postgres_owner, safe="")
+        password = quote(self.postgres_owner_password, safe="")
         return (
             f"postgresql+asyncpg://{user}:{password}"
             f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
