@@ -58,11 +58,11 @@ python scripts/run_dev.py        # Windows: Selector loop для psycopg checkpo
 целиком. Каждый дефект — с файлом и строкой.
 
 КОНТЕКСТ:
-- Playbook: `D:\Desktop\V6\PLAYBOOK_V7\` — `00_SOURCE_OF_TRUTH.md`,
+- Playbook: `PLAYBOOK_V7/` (внутренний плейбук) — `00_SOURCE_OF_TRUTH.md`,
   `03_MODULE_1_DB_INFRA.md`, `04_MODULE_2_INGESTION.md`,
   `05_MODULE_3_RAG_ASK.md`, `06_MODULE_4_AGENT.md`,
   `07_MODULE_5_LLMOPS_QA.md`, `08_MODULE_6_SECURITY_AUDITOR.md`.
-- Код: `D:\AI\rag-agent-platform`, коммит `303db4e`.
+- Код: репозиторий `rag-agent-platform`, коммит `303db4e`.
 - Контракты: `app/schemas/contracts.py` — единственный источник DTO.
 - Самопроверка 0–1: `docs/SECURITY_AUDIT_0_1.md` (не выдавай её выводы за новые).
 - Отчёты модулей: `docs/MODULE_*.md`.
