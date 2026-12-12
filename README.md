@@ -49,8 +49,8 @@ The demo uses local embeddings and an ONNX reranker, so it needs no external
 embedding provider. Generation goes through the OpenAI-compatible adapter; any
 `chat/completions` provider works and the key stays in `.env`.
 
-Repository checks: `ruff` clean, `mypy app` 58 files, full local `pytest`
-**234 passed, 1 skipped**. CI runs lint, types and 187 unit/security tests;
+Repository checks: `ruff check` clean, `mypy app` 58 files, full local `pytest`
+**237 passed, 1 skipped**. CI runs lint, types and 190 unit/security tests;
 integration tests that need PostgreSQL and Redis run locally.
 
 ## Quick start (Docker)
@@ -232,8 +232,9 @@ honesty threshold fires, `rag.generate` is absent and the root says
 - LLM calls use retry/backoff/jitter, a fallback model and a circuit breaker;
   every degradation is logged.
 - Langfuse traces are fail-open and contain no document content or PII.
-- A Golden Set and a metrics report exist; the release gate is a dashboard until
-  the metrics stabilise.
+- A 160-question Golden Set is measured on the demo stand: 157/160, 0 leaks.
+  The release gate is still a dashboard, because 3 misses are known and one of
+  them (`u15`) is a threshold limitation, not a regression.
 - `X-Trace-ID` on every request and in JSON logs.
 - One error format: `{"error":{"code","message","trace_id","details"}}`.
 
@@ -286,9 +287,34 @@ python -m pytest
 CI runs lint, types and the unit/security suite on every push; integration tests
 that need PostgreSQL and Redis run locally.
 
+### Golden Set
+
+160 labelled questions over the demo corpus check retrieval, ACL and the honesty
+threshold without calling the generative model:
+
+```powershell
+python scripts/build_golden_set.py
+python scripts/run_golden_eval.py
+```
+
+Composition and definitions: [`docs/GOLDEN_SET.md`](docs/GOLDEN_SET.md).
+Results: [`evals/golden_report.md`](evals/golden_report.md).
+
+Full run on the demo stand: **157/160** — 119/120 facts, 7/8 traps,
+14/15 unanswerable, 12/12 ACL, 5/5 version; **0 leaks**. The expected document
+was in the top-5 for all 140 answerable questions, the expected fragment text for
+all 140. Median retrieval+rerank 12.2 s, p95 15.5 s on CPU.
+
+The three misses are documented, not hidden: one borderline reranker score on an
+answerable question (`sf09`, 0.0323, just below the 0.05 threshold), one clear
+rerank miss (`t04`, 0.0132 — the right document was found but scored near zero)
+and one false answer the threshold cannot separate (`u15`, 0.2722 — see ADR-0010).
+
 ## Documentation
 
 - [`docs/adr/`](docs/adr/) — why the key decisions were made.
+- [`docs/GOLDEN_SET.md`](docs/GOLDEN_SET.md) — composition, results and how to
+  run the 160-question Golden Set.
 - [`docs/MODULE_0_1_REPORT.md`](docs/MODULE_0_1_REPORT.md) — modules 0–1.
 - [`docs/MODULE_2_REPORT.md`](docs/MODULE_2_REPORT.md) — ingestion.
 - [`docs/MODULE_3_REPORT.md`](docs/MODULE_3_REPORT.md) — RAG `/ask`.

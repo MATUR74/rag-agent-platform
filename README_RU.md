@@ -56,9 +56,10 @@ python scripts/run_demo_eval.py --phase after
 внешнего embedding-провайдера. Генерация идёт через OpenAI-compatible
 адаптер: подойдёт любой провайдер с `chat/completions`, ключ остаётся в `.env`.
 
-Проверки репозитория: `ruff` — чисто, `mypy app` — 58 файлов, полный локальный
-`pytest` — **234 passed, 1 skipped**. CI гоняет lint, типы и 187 unit/security
-тестов; интеграционные тесты с PostgreSQL и Redis запускаются локально.
+Проверки репозитория: `ruff check` — чисто, `mypy app` — 58 файлов, полный
+локальный `pytest` — **237 passed, 1 skipped**. CI гоняет lint, типы и 190
+unit/security тестов; интеграционные тесты с PostgreSQL и Redis запускаются
+локально.
 
 ## Быстрый старт (Docker)
 
@@ -246,12 +247,35 @@ SDK ставится отдельно: `pip install -e ".[observability]"`.
 python -m pytest
 ```
 
-- **187 passed, 1 skipped.** Юнит-тесты не требуют инфраструктуры.
+- **237 passed, 1 skipped** в полном локальном прогоне. Юнит-тесты не требуют инфраструктуры.
 - Интеграционные тесты БД поднимают PostgreSQL 16 + pgvector через `pgserver`.
 - Тесты ingestion и `/ask` используют реальный Redis (compose); без него они
   пропускаются.
 - Живой S3-roundtrip включается флагом:
   `$env:S3_INTEGRATION='1'; python -m pytest tests/integration/test_storage_s3.py`.
+
+### Golden Set
+
+160 размеченных вопросов по демо-корпусу проверяют retrieval, ACL и порог
+честности без вызова генеративной модели:
+
+```powershell
+python scripts/build_golden_set.py
+python scripts/run_golden_eval.py
+```
+
+Подробности и состав: [`docs/GOLDEN_SET.md`](docs/GOLDEN_SET.md). Результаты:
+[`evals/golden_report.md`](evals/golden_report.md).
+
+Полный прогон на демо-стенде: **157/160** — 119/120 фактов, 7/8 ловушек,
+14/15 вопросов без ответа, 12/12 ACL, 5/5 версий; **0 утечек**. Ожидаемый
+документ попал в top-5 во всех 140 отвечаемых вопросах, нужный фрагмент текста —
+тоже во всех 140. Медиана retrieval+rerank 12.2 с, p95 15.5 с на CPU.
+
+Три промаха описаны, а не спрятаны: пограничный балл реранкера на отвечаемом
+вопросе (`sf09`, 0.0323 — чуть ниже порога 0.05), явный промах ранжирования
+(`t04`, 0.0132 — нужный документ найден, но балл почти нулевой) и ложный ответ,
+который порог не отделяет (`u15`, 0.2722 — см. ADR-0010).
 
 ```powershell
 python -m ruff check .
@@ -299,7 +323,9 @@ python -m mypy app
 - LLM вызывается через retry/backoff/jitter, fallback-модель и circuit breaker;
   каждая деградация логируется.
 - Langfuse-трейсы fail-open и не содержат содержимого документов/PII.
-- Golden Set и отчёт метрик готовы; release gate — дашборд до стабилизации.
+- Golden Set на 160 вопросов: 157/160, 0 утечек; release gate — по-прежнему
+  дашборд, потому что 3 промаха известны и один из них (`u15`) — ограничение
+  порога, а не регрессия.
 - `X-Trace-ID` на каждом запросе и в JSON-логах.
 - Единый формат ошибки: `{"error":{"code","message","trace_id","details"}}`.
 
@@ -338,6 +364,7 @@ tests/            unit + integration
 ## Документация
 
 - [`docs/adr/`](docs/adr/) — почему приняты ключевые решения.
+- [`docs/GOLDEN_SET.md`](docs/GOLDEN_SET.md) — состав, результаты и запуск Golden Set на 160 вопросов.
 - [`docs/MODULE_0_1_REPORT.md`](docs/MODULE_0_1_REPORT.md) — Модули 0–1.
 - [`docs/MODULE_2_REPORT.md`](docs/MODULE_2_REPORT.md) — ingestion.
 - [`docs/MODULE_3_REPORT.md`](docs/MODULE_3_REPORT.md) — RAG `/ask`.

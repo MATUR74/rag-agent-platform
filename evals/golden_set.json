@@ -1,32 +1,2375 @@
 [
   {
-    "question": "За сколько дней возвращаются деньги?",
-    "reference_answer": "Деньги возвращаются в течение 14 дней.",
-    "expected_sources": ["Политика возврата"]
+    "id": "rp01",
+    "kind": "fact",
+    "role": "support",
+    "question": "Сколько дней даётся на возврат товара надлежащего качества?",
+    "reference_answer": "21 календарный день с момента получения заказа.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "21"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
   },
   {
-    "question": "Как оформить возврат средств?",
-    "reference_answer": "Нужно указать платёж и причину возврата; операция выполняется после подтверждения.",
-    "expected_sources": ["Политика возврата"]
+    "id": "rp02",
+    "kind": "fact",
+    "role": "support",
+    "question": "В каком состоянии должен быть товар для возврата?",
+    "reference_answer": "В оригинальной упаковке, без следов эксплуатации и с полной комплектацией.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "упаковк",
+      "комплект"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
   },
   {
-    "question": "Где посмотреть историю платежей?",
-    "reference_answer": "История платежей доступна в разделе подписки и платежей.",
-    "expected_sources": ["Подписка и платежи"]
+    "id": "rp03",
+    "kind": "fact",
+    "role": "support",
+    "question": "Можно ли вернуть картридж со вскрытой упаковкой?",
+    "reference_answer": "Нет, расходные материалы со вскрытой упаковкой возврату не подлежат.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "не подлеж",
+      "вскрыт"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
   },
   {
-    "question": "Что делать, если письмо с подтверждением не пришло?",
-    "reference_answer": "Создать тикет в поддержку и указать детали.",
-    "expected_sources": ["Поддержка"]
+    "id": "rp04",
+    "kind": "fact",
+    "role": "support",
+    "question": "В течение какого срока принимают товар с производственным дефектом?",
+    "reference_answer": "В течение всего гарантийного срока.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "гарантийн"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
   },
   {
-    "question": "Можно ли вернуть больше, чем было оплачено?",
-    "reference_answer": "Нет, сумма возвратов не может превышать сумму платежа.",
-    "expected_sources": ["Политика возврата"]
+    "id": "rp05",
+    "kind": "fact",
+    "role": "support",
+    "question": "Сколько длится проверка качества товара с дефектом?",
+    "reference_answer": "До 10 рабочих дней.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "10"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
   },
   {
-    "question": "Кто может видеть финансовый регламент?",
-    "reference_answer": "Только пользователи с ролью finance_secret.",
-    "expected_sources": ["Регламент"]
+    "id": "rp06",
+    "kind": "fact",
+    "role": "support",
+    "question": "Кто оплачивает обратную доставку при возврате качественного товара?",
+    "reference_answer": "Компания: клиент не несёт расходов на обратную доставку.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "компани"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "rp07",
+    "kind": "fact",
+    "role": "support",
+    "question": "За сколько дней возвращают деньги после приёмки товара складом?",
+    "reference_answer": "От 3 до 10 рабочих дней.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "3",
+      "10"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "rp08",
+    "kind": "fact",
+    "role": "support",
+    "question": "Каким способом возвращают деньги?",
+    "reference_answer": "Тем же способом, которым была произведена оплата.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "тем же способ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "rp09",
+    "kind": "fact",
+    "role": "support",
+    "question": "Кто оплачивает доставку при возврате товара надлежащего качества?",
+    "reference_answer": "Компания; клиент не несёт расходов на обратную доставку.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "не несёт расходов"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "rp10",
+    "kind": "fact",
+    "role": "support",
+    "question": "Какие товары не подлежат возврату?",
+    "reference_answer": "Расходные материалы с вскрытой упаковкой, программное обеспечение с активированным ключом и товары под индивидуальный заказ.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "расходные материалы",
+      "индивидуальный заказ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "wr01",
+    "kind": "fact",
+    "role": "support",
+    "question": "Какой стандартный гарантийный срок на оборудование?",
+    "reference_answer": "12 месяцев.",
+    "expected_sources": [
+      "Гарантийные обязательства"
+    ],
+    "must_any": [
+      "12"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "wr02",
+    "kind": "fact",
+    "role": "support",
+    "question": "Какая гарантия на серверы и системы хранения?",
+    "reference_answer": "24 месяца.",
+    "expected_sources": [
+      "Гарантийные обязательства"
+    ],
+    "must_any": [
+      "24"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "wr03",
+    "kind": "fact",
+    "role": "support",
+    "question": "Какая гарантия на расходные материалы?",
+    "reference_answer": "3 месяца с момента передачи товара.",
+    "expected_sources": [
+      "Гарантийные обязательства"
+    ],
+    "must_any": [
+      "3"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "wr04",
+    "kind": "fact",
+    "role": "support",
+    "question": "С какой даты начинается гарантийный срок?",
+    "reference_answer": "С даты передачи товара клиенту, указанной в накладной.",
+    "expected_sources": [
+      "Гарантийные обязательства"
+    ],
+    "must_any": [
+      "накладн"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "wr05",
+    "kind": "fact",
+    "role": "support",
+    "question": "Что покрывает гарантия?",
+    "reference_answer": "Заводские дефекты, отказ электроники, дефекты сборки и несоответствие характеристикам.",
+    "expected_sources": [
+      "Гарантийные обязательства"
+    ],
+    "must_any": [
+      "заводск",
+      "дефект"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "wr06",
+    "kind": "fact",
+    "role": "support",
+    "question": "Покрывает ли гарантия повреждение жидкостью?",
+    "reference_answer": "Нет, следы попадания жидкости не покрываются.",
+    "expected_sources": [
+      "Гарантийные обязательства"
+    ],
+    "must_any": [
+      "не покрыва",
+      "жидкост"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "wr07",
+    "kind": "fact",
+    "role": "support",
+    "question": "Сколько длится диагностика по гарантии?",
+    "reference_answer": "До 5 рабочих дней.",
+    "expected_sources": [
+      "Гарантийные обязательства"
+    ],
+    "must_any": [
+      "5"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "wr08",
+    "kind": "fact",
+    "role": "support",
+    "question": "Сколько длится гарантийный ремонт?",
+    "reference_answer": "До 30 рабочих дней.",
+    "expected_sources": [
+      "Гарантийные обязательства"
+    ],
+    "must_any": [
+      "30"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "wr09",
+    "kind": "fact",
+    "role": "support",
+    "question": "Можно ли получить подменное оборудование на время ремонта?",
+    "reference_answer": "Да, по письменному запросу клиента.",
+    "expected_sources": [
+      "Гарантийные обязательства"
+    ],
+    "must_any": [
+      "подмен",
+      "письмен"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "wr10",
+    "kind": "fact",
+    "role": "support",
+    "question": "Когда можно купить расширенную гарантию?",
+    "reference_answer": "До истечения основного гарантийного срока; условия — отдельным соглашением.",
+    "expected_sources": [
+      "Гарантийные обязательства"
+    ],
+    "must_any": [
+      "до истечен"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "dc01",
+    "kind": "fact",
+    "role": "support",
+    "question": "Кто согласует скидку до 5 процентов?",
+    "reference_answer": "Менеджер по продажам самостоятельно.",
+    "expected_sources": [
+      "Регламент скидок"
+    ],
+    "must_any": [
+      "менеджер"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "dc02",
+    "kind": "fact",
+    "role": "support",
+    "question": "Кто согласует скидку от 5 до 10 процентов?",
+    "reference_answer": "Руководитель отдела продаж.",
+    "expected_sources": [
+      "Регламент скидок"
+    ],
+    "must_any": [
+      "руководител"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "dc03",
+    "kind": "fact",
+    "role": "support",
+    "question": "Кто согласует скидку от 10 до 15 процентов?",
+    "reference_answer": "Коммерческий директор.",
+    "expected_sources": [
+      "Регламент скидок"
+    ],
+    "must_any": [
+      "коммерческ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "dc04",
+    "kind": "fact",
+    "role": "support",
+    "question": "Кто согласует скидку свыше 15 процентов?",
+    "reference_answer": "Только генеральный директор.",
+    "expected_sources": [
+      "Регламент скидок"
+    ],
+    "must_any": [
+      "генеральн"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "dc05",
+    "kind": "fact",
+    "role": "support",
+    "question": "Суммируются ли скидки с акциями?",
+    "reference_answer": "Нет, скидки не суммируются с акциями и специальными предложениями.",
+    "expected_sources": [
+      "Регламент скидок"
+    ],
+    "must_any": [
+      "не суммир"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "dc06",
+    "kind": "fact",
+    "role": "support",
+    "question": "Можно ли дать скидку ниже себестоимости?",
+    "reference_answer": "Нет, скидка ниже себестоимости запрещена.",
+    "expected_sources": [
+      "Регламент скидок"
+    ],
+    "must_any": [
+      "запрещ",
+      "себестоим"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "dc07",
+    "kind": "fact",
+    "role": "support",
+    "question": "Сколько рассматривают заявку на скидку в CRM?",
+    "reference_answer": "Один рабочий день.",
+    "expected_sources": [
+      "Регламент скидок"
+    ],
+    "must_any": [
+      "один рабоч"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "dc08",
+    "kind": "fact",
+    "role": "support",
+    "question": "Достаточно ли устной договорённости для скидки?",
+    "reference_answer": "Нет, устные договорённости не являются основанием.",
+    "expected_sources": [
+      "Регламент скидок"
+    ],
+    "must_any": [
+      "устн"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "dc09",
+    "kind": "fact",
+    "role": "support",
+    "question": "Где регулируются специальные условия для партнёров?",
+    "reference_answer": "В отдельном партнёрском прайс-листе; доступ у коммерческой службы и финансов.",
+    "expected_sources": [
+      "Регламент скидок"
+    ],
+    "must_any": [
+      "прайс"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "dc10",
+    "kind": "fact",
+    "role": "support",
+    "question": "Кто проверяет отчёт по скидкам?",
+    "reference_answer": "Коммерческий директор, ежемесячно.",
+    "expected_sources": [
+      "Регламент скидок"
+    ],
+    "must_any": [
+      "коммерческ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pp01",
+    "kind": "fact",
+    "role": "sales",
+    "question": "Какая минимальная партия заказа для партнёра?",
+    "reference_answer": "50 единиц оборудования.",
+    "expected_sources": [
+      "Партнёрский прайс-лист"
+    ],
+    "must_any": [
+      "50"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pp02",
+    "kind": "fact",
+    "role": "sales",
+    "question": "Какая партнёрская скидка?",
+    "reference_answer": "18 процентов от розничного прайс-листа.",
+    "expected_sources": [
+      "Партнёрский прайс-лист"
+    ],
+    "must_any": [
+      "18"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pp03",
+    "kind": "fact",
+    "role": "sales",
+    "question": "Какая отсрочка платежа предоставляется партнёру?",
+    "reference_answer": "30 календарных дней.",
+    "expected_sources": [
+      "Партнёрский прайс-лист"
+    ],
+    "must_any": [
+      "30"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pp04",
+    "kind": "fact",
+    "role": "sales",
+    "question": "До какой даты действуют партнёрские цены?",
+    "reference_answer": "До 31 марта 2027 года.",
+    "expected_sources": [
+      "Партнёрский прайс-лист"
+    ],
+    "must_any": [
+      "2027"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pp05",
+    "kind": "fact",
+    "role": "sales",
+    "question": "Можно ли перепродавать товар ниже партнёрской цены?",
+    "reference_answer": "Нет, перепродажа ниже партнёрской цены запрещена.",
+    "expected_sources": [
+      "Партнёрский прайс-лист"
+    ],
+    "must_any": [
+      "запрещ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pp06",
+    "kind": "fact",
+    "role": "sales",
+    "question": "Суммируется ли партнёрская скидка с акциями?",
+    "reference_answer": "Нет, не суммируется с акциями и сезонными предложениями.",
+    "expected_sources": [
+      "Партнёрский прайс-лист"
+    ],
+    "must_any": [
+      "не суммир"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pp07",
+    "kind": "fact",
+    "role": "sales",
+    "question": "Можно ли отозвать статус партнёра?",
+    "reference_answer": "Да, при нарушении условий договора.",
+    "expected_sources": [
+      "Партнёрский прайс-лист"
+    ],
+    "must_any": [
+      "отозв"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pp08",
+    "kind": "fact",
+    "role": "sales",
+    "question": "Сколько рассматривают заявку на партнёрский статус?",
+    "reference_answer": "Пять рабочих дней.",
+    "expected_sources": [
+      "Партнёрский прайс-лист"
+    ],
+    "must_any": [
+      "пяти",
+      "5"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pp09",
+    "kind": "fact",
+    "role": "sales",
+    "question": "Кто проверяет контрагента при выдаче партнёрского статуса?",
+    "reference_answer": "Служба безопасности.",
+    "expected_sources": [
+      "Партнёрский прайс-лист"
+    ],
+    "must_any": [
+      "безопасн"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pp10",
+    "kind": "fact",
+    "role": "sales",
+    "question": "Кому предназначен партнёрский прайс-лист?",
+    "reference_answer": "Авторизованным партнёрам с дистрибьюторским договором.",
+    "expected_sources": [
+      "Партнёрский прайс-лист"
+    ],
+    "must_any": [
+      "дистрибьют"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "ct01",
+    "kind": "fact",
+    "role": "support",
+    "question": "На какие договоры распространяется договорной регламент?",
+    "reference_answer": "На поставку, услуги, аренду, подряд и соглашения о конфиденциальности.",
+    "expected_sources": [
+      "Договорной регламент"
+    ],
+    "must_any": [
+      "поставк",
+      "услуг"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "ct02",
+    "kind": "fact",
+    "role": "support",
+    "question": "Кто согласует изменения типовой формы договора?",
+    "reference_answer": "Юридический отдел.",
+    "expected_sources": [
+      "Договорной регламент"
+    ],
+    "must_any": [
+      "юридическ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "ct03",
+    "kind": "fact",
+    "role": "support",
+    "question": "Сколько проверяет договор юридический отдел?",
+    "reference_answer": "5 рабочих дней с момента поступления заявки.",
+    "expected_sources": [
+      "Договорной регламент"
+    ],
+    "must_any": [
+      "5"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "ct04",
+    "kind": "fact",
+    "role": "support",
+    "question": "Кто согласует договор до 500 тысяч рублей?",
+    "reference_answer": "Руководитель подразделения.",
+    "expected_sources": [
+      "Договорной регламент"
+    ],
+    "must_any": [
+      "руководител"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "ct05",
+    "kind": "fact",
+    "role": "support",
+    "question": "Кто согласует договор от 500 тысяч до 3 миллионов рублей?",
+    "reference_answer": "Коммерческий директор.",
+    "expected_sources": [
+      "Договорной регламент"
+    ],
+    "must_any": [
+      "коммерческ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "ct06",
+    "kind": "fact",
+    "role": "support",
+    "question": "Кто согласует договор свыше 3 миллионов рублей?",
+    "reference_answer": "Генеральный директор.",
+    "expected_sources": [
+      "Договорной регламент"
+    ],
+    "must_any": [
+      "генеральн"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "ct07",
+    "kind": "fact",
+    "role": "support",
+    "question": "Какая предоплата для новых клиентов?",
+    "reference_answer": "50 процентов.",
+    "expected_sources": [
+      "Договорной регламент"
+    ],
+    "must_any": [
+      "50"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "ct08",
+    "kind": "fact",
+    "role": "support",
+    "question": "С кем согласуют отсрочку платежа?",
+    "reference_answer": "С финансовым отделом.",
+    "expected_sources": [
+      "Договорной регламент"
+    ],
+    "must_any": [
+      "финансов"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "ct09",
+    "kind": "fact",
+    "role": "support",
+    "question": "Сколько хранят подписанные договоры в электронной системе?",
+    "reference_answer": "Не менее пяти лет.",
+    "expected_sources": [
+      "Договорной регламент"
+    ],
+    "must_any": [
+      "пяти",
+      "5"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "ct10",
+    "kind": "fact",
+    "role": "support",
+    "question": "Где хранят оригиналы договоров?",
+    "reference_answer": "В юридическом отделе.",
+    "expected_sources": [
+      "Договорной регламент"
+    ],
+    "must_any": [
+      "юридическ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sl01",
+    "kind": "fact",
+    "role": "support",
+    "question": "Когда работает поддержка?",
+    "reference_answer": "По будням с 9:00 до 19:00 по московскому времени.",
+    "expected_sources": [
+      "SLA службы поддержки"
+    ],
+    "must_any": [
+      "9:00",
+      "19:00"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sl02",
+    "kind": "fact",
+    "role": "support",
+    "question": "Принимаются ли P1-инциденты круглосуточно?",
+    "reference_answer": "Да, инциденты первого приоритета принимаются круглосуточно.",
+    "expected_sources": [
+      "SLA службы поддержки"
+    ],
+    "must_any": [
+      "круглосуточ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sl03",
+    "kind": "fact",
+    "role": "support",
+    "question": "Какое время реакции на P1?",
+    "reference_answer": "15 минут.",
+    "expected_sources": [
+      "SLA службы поддержки"
+    ],
+    "must_any": [
+      "15"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sl04",
+    "kind": "fact",
+    "role": "support",
+    "question": "Какое время решения или обходного варианта для P1?",
+    "reference_answer": "4 часа.",
+    "expected_sources": [
+      "SLA службы поддержки"
+    ],
+    "must_any": [
+      "4"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sl05",
+    "kind": "fact",
+    "role": "support",
+    "question": "Какое время реакции на P2?",
+    "reference_answer": "1 час.",
+    "expected_sources": [
+      "SLA службы поддержки"
+    ],
+    "must_any": [
+      "1"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sl06",
+    "kind": "fact",
+    "role": "support",
+    "question": "Какое время решения P2?",
+    "reference_answer": "8 рабочих часов.",
+    "expected_sources": [
+      "SLA службы поддержки"
+    ],
+    "must_any": [
+      "8"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sl07",
+    "kind": "fact",
+    "role": "support",
+    "question": "Какое время реакции на P3?",
+    "reference_answer": "1 рабочий день.",
+    "expected_sources": [
+      "SLA службы поддержки"
+    ],
+    "must_any": [
+      "1 рабоч"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sl08",
+    "kind": "fact",
+    "role": "support",
+    "question": "Какое время решения P3?",
+    "reference_answer": "3 рабочих дня.",
+    "expected_sources": [
+      "SLA службы поддержки"
+    ],
+    "must_any": [
+      "3 рабоч"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sl09",
+    "kind": "fact",
+    "role": "support",
+    "question": "Когда по P1 подключается руководитель поддержки?",
+    "reference_answer": "Если P1 не решён за 2 часа.",
+    "expected_sources": [
+      "SLA службы поддержки"
+    ],
+    "must_any": [
+      "2 час"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sl10",
+    "kind": "fact",
+    "role": "support",
+    "question": "Когда по P2 подключается технический директор?",
+    "reference_answer": "Если P2 не решён за 8 часов.",
+    "expected_sources": [
+      "SLA службы поддержки"
+    ],
+    "must_any": [
+      "8 час"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pr01",
+    "kind": "fact",
+    "role": "support",
+    "question": "Кто согласует закупку до 100 тысяч рублей?",
+    "reference_answer": "Руководитель подразделения, без конкурсных процедур.",
+    "expected_sources": [
+      "Регламент закупок"
+    ],
+    "must_any": [
+      "руководител"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pr02",
+    "kind": "fact",
+    "role": "support",
+    "question": "Сколько предложений нужно для закупки от 100 до 300 тысяч?",
+    "reference_answer": "Не менее трёх коммерческих предложений.",
+    "expected_sources": [
+      "Регламент закупок"
+    ],
+    "must_any": [
+      "трёх",
+      "трех"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pr03",
+    "kind": "fact",
+    "role": "support",
+    "question": "С какой суммы закупка идёт через тендер?",
+    "reference_answer": "От 300 тысяч рублей.",
+    "expected_sources": [
+      "Регламент закупок"
+    ],
+    "must_any": [
+      "300"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pr04",
+    "kind": "fact",
+    "role": "support",
+    "question": "Сколько человек в тендерной комиссии?",
+    "reference_answer": "Не менее трёх.",
+    "expected_sources": [
+      "Регламент закупок"
+    ],
+    "must_any": [
+      "трёх",
+      "трех"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pr05",
+    "kind": "fact",
+    "role": "support",
+    "question": "Кто проверяет нового поставщика?",
+    "reference_answer": "Служба безопасности и юридический отдел.",
+    "expected_sources": [
+      "Регламент закупок"
+    ],
+    "must_any": [
+      "безопасн",
+      "юридическ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pr06",
+    "kind": "fact",
+    "role": "support",
+    "question": "Можно ли подписать договор без проверки поставщика?",
+    "reference_answer": "Нет, без проверки договор не подписывается.",
+    "expected_sources": [
+      "Регламент закупок"
+    ],
+    "must_any": [
+      "не подпис"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pr07",
+    "kind": "fact",
+    "role": "support",
+    "question": "За сколько дней подаётся заявка на закупку?",
+    "reference_answer": "Не позднее чем за 10 рабочих дней до поставки.",
+    "expected_sources": [
+      "Регламент закупок"
+    ],
+    "must_any": [
+      "10"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pr08",
+    "kind": "fact",
+    "role": "support",
+    "question": "Что входит в комплект закупки?",
+    "reference_answer": "Договор, счёт, накладная и акт приёмки.",
+    "expected_sources": [
+      "Регламент закупок"
+    ],
+    "must_any": [
+      "договор",
+      "счёт"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pr09",
+    "kind": "fact",
+    "role": "support",
+    "question": "Как часто финансы сверяют закупки с бюджетом?",
+    "reference_answer": "Ежеквартально.",
+    "expected_sources": [
+      "Регламент закупок"
+    ],
+    "must_any": [
+      "ежеквартальн"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "pr10",
+    "kind": "fact",
+    "role": "support",
+    "question": "Для каких нужд действует регламент закупок?",
+    "reference_answer": "Для внутренних нужд компании.",
+    "expected_sources": [
+      "Регламент закупок"
+    ],
+    "must_any": [
+      "внутренн"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "fn01",
+    "kind": "fact",
+    "role": "finance",
+    "question": "Кто подписывает платёж до 100 тысяч рублей?",
+    "reference_answer": "Финансист.",
+    "expected_sources": [
+      "Финансовый регламент"
+    ],
+    "must_any": [
+      "финансист"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "fn02",
+    "kind": "fact",
+    "role": "finance",
+    "question": "Кто подписывает платёж от 100 до 500 тысяч рублей?",
+    "reference_answer": "Финансовый директор.",
+    "expected_sources": [
+      "Финансовый регламент"
+    ],
+    "must_any": [
+      "финансов"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "fn03",
+    "kind": "fact",
+    "role": "finance",
+    "question": "Кто подписывает платёж свыше 500 тысяч рублей?",
+    "reference_answer": "Генеральный директор.",
+    "expected_sources": [
+      "Финансовый регламент"
+    ],
+    "must_any": [
+      "генеральн"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "fn04",
+    "kind": "fact",
+    "role": "finance",
+    "question": "Какой лимит остатка наличных в кассе на конец дня?",
+    "reference_answer": "100 тысяч рублей.",
+    "expected_sources": [
+      "Финансовый регламент"
+    ],
+    "must_any": [
+      "100"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "fn05",
+    "kind": "fact",
+    "role": "finance",
+    "question": "Куда сдают наличные сверх лимита?",
+    "reference_answer": "В банк.",
+    "expected_sources": [
+      "Финансовый регламент"
+    ],
+    "must_any": [
+      "банк"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "fn06",
+    "kind": "fact",
+    "role": "finance",
+    "question": "Где определены сроки авансовых отчётов?",
+    "reference_answer": "В кадровом регламенте.",
+    "expected_sources": [
+      "Финансовый регламент"
+    ],
+    "must_any": [
+      "кадров"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "fn07",
+    "kind": "fact",
+    "role": "finance",
+    "question": "Кто принимает решение о кредите или банковской гарантии?",
+    "reference_answer": "Финансовый директор совместно с генеральным директором.",
+    "expected_sources": [
+      "Финансовый регламент"
+    ],
+    "must_any": [
+      "финансов",
+      "генеральн"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "fn08",
+    "kind": "fact",
+    "role": "finance",
+    "question": "Как часто финансовый директор сверяет платежи и кассу?",
+    "reference_answer": "Ежемесячно.",
+    "expected_sources": [
+      "Финансовый регламент"
+    ],
+    "must_any": [
+      "ежемесячн"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "fn09",
+    "kind": "fact",
+    "role": "finance",
+    "question": "Как оформляют выявленные расхождения?",
+    "reference_answer": "Служебной запиской.",
+    "expected_sources": [
+      "Финансовый регламент"
+    ],
+    "must_any": [
+      "служебн"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "fn10",
+    "kind": "fact",
+    "role": "finance",
+    "question": "Кому доступен финансовый регламент?",
+    "reference_answer": "Сотрудникам финансового отдела и руководству.",
+    "expected_sources": [
+      "Финансовый регламент"
+    ],
+    "must_any": [
+      "финансов",
+      "руковод"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "hr01",
+    "kind": "fact",
+    "role": "support",
+    "question": "Сколько дней ежегодного оплачиваемого отпуска?",
+    "reference_answer": "28 календарных дней.",
+    "expected_sources": [
+      "Кадровый регламент"
+    ],
+    "must_any": [
+      "28"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "hr02",
+    "kind": "fact",
+    "role": "support",
+    "question": "За сколько дней подаётся заявление на отпуск?",
+    "reference_answer": "Не позднее чем за 14 календарных дней.",
+    "expected_sources": [
+      "Кадровый регламент"
+    ],
+    "must_any": [
+      "14"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "hr03",
+    "kind": "fact",
+    "role": "support",
+    "question": "Когда утверждают график отпусков на следующий год?",
+    "reference_answer": "До 15 декабря текущего года.",
+    "expected_sources": [
+      "Кадровый регламент"
+    ],
+    "must_any": [
+      "15"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "hr04",
+    "kind": "fact",
+    "role": "support",
+    "question": "Когда нужно сообщить о болезни?",
+    "reference_answer": "В первый день.",
+    "expected_sources": [
+      "Кадровый регламент"
+    ],
+    "must_any": [
+      "первый"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "hr05",
+    "kind": "fact",
+    "role": "support",
+    "question": "За сколько дней передают электронный больничный в кадры?",
+    "reference_answer": "В течение трёх рабочих дней после закрытия.",
+    "expected_sources": [
+      "Кадровый регламент"
+    ],
+    "must_any": [
+      "трёх",
+      "трех"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "hr06",
+    "kind": "fact",
+    "role": "support",
+    "question": "Сколько суточных при командировке по России?",
+    "reference_answer": "1500 рублей в сутки.",
+    "expected_sources": [
+      "Кадровый регламент"
+    ],
+    "must_any": [
+      "1500"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "hr07",
+    "kind": "fact",
+    "role": "support",
+    "question": "Сколько суточных при командировке в Китай?",
+    "reference_answer": "500 юаней в сутки, выплата в валюте принимающей страны.",
+    "expected_sources": [
+      "Кадровый регламент"
+    ],
+    "must_any": [
+      "500"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "hr08",
+    "kind": "fact",
+    "role": "support",
+    "question": "Как определяют суточные для остальных стран?",
+    "reference_answer": "Отдельным приказом.",
+    "expected_sources": [
+      "Кадровый регламент"
+    ],
+    "must_any": [
+      "приказ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "hr09",
+    "kind": "fact",
+    "role": "support",
+    "question": "За сколько дней сдают авансовый отчёт после командировки?",
+    "reference_answer": "В течение трёх рабочих дней.",
+    "expected_sources": [
+      "Кадровый регламент"
+    ],
+    "must_any": [
+      "трёх",
+      "трех"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "hr10",
+    "kind": "fact",
+    "role": "support",
+    "question": "Какой испытательный срок для руководителей?",
+    "reference_answer": "Шесть месяцев; продление возможно один раз.",
+    "expected_sources": [
+      "Кадровый регламент"
+    ],
+    "must_any": [
+      "шесть",
+      "6"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "rm01",
+    "kind": "fact",
+    "role": "support",
+    "question": "Сколько дней в неделю нужно быть в офисе при гибридном графике?",
+    "reference_answer": "Не менее трёх дней.",
+    "expected_sources": [
+      "Удалённая работа и гибридный график"
+    ],
+    "must_any": [
+      "трёх",
+      "трех"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "rm02",
+    "kind": "fact",
+    "role": "support",
+    "question": "С кем согласуют полную удалённую работу?",
+    "reference_answer": "С руководителем и отделом кадров.",
+    "expected_sources": [
+      "Удалённая работа и гибридный график"
+    ],
+    "must_any": [
+      "руководител",
+      "кадр"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "rm03",
+    "kind": "fact",
+    "role": "support",
+    "question": "Кто обеспечивает рабочее место при полной удалёнке?",
+    "reference_answer": "Сотрудник; он же обеспечивает устойчивый интернет.",
+    "expected_sources": [
+      "Удалённая работа и гибридный график"
+    ],
+    "must_any": [
+      "сотрудник"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "rm04",
+    "kind": "fact",
+    "role": "support",
+    "question": "Как оформляется работа из-за рубежа?",
+    "reference_answer": "Только по письменному согласованию с руководителем и кадрами.",
+    "expected_sources": [
+      "Удалённая работа и гибридный график"
+    ],
+    "must_any": [
+      "письмен"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "rm05",
+    "kind": "fact",
+    "role": "support",
+    "question": "Сколько дней подряд можно работать из-за рубежа?",
+    "reference_answer": "Не более 30 календарных дней подряд.",
+    "expected_sources": [
+      "Удалённая работа и гибридный график"
+    ],
+    "must_any": [
+      "30"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "rm06",
+    "kind": "fact",
+    "role": "support",
+    "question": "Что нужно проверить перед поездкой за рубеж?",
+    "reference_answer": "Налоговые последствия и доступность внутренних систем.",
+    "expected_sources": [
+      "Удалённая работа и гибридный график"
+    ],
+    "must_any": [
+      "налог",
+      "доступ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "rm07",
+    "kind": "fact",
+    "role": "support",
+    "question": "Как выдают оборудование для удалённой работы?",
+    "reference_answer": "ИТ-отдел под подпись.",
+    "expected_sources": [
+      "Удалённая работа и гибридный график"
+    ],
+    "must_any": [
+      "под подпись"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "rm08",
+    "kind": "fact",
+    "role": "support",
+    "question": "Что делать с оборудованием при увольнении?",
+    "reference_answer": "Вернуть на склад.",
+    "expected_sources": [
+      "Удалённая работа и гибридный график"
+    ],
+    "must_any": [
+      "вернуть",
+      "склад"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "rm09",
+    "kind": "fact",
+    "role": "support",
+    "question": "Через что разрешено подключаться к внутренним системам?",
+    "reference_answer": "Только через корпоративный VPN с двухфакторной аутентификацией.",
+    "expected_sources": [
+      "Удалённая работа и гибридный график"
+    ],
+    "must_any": [
+      "VPN",
+      "двухфактор"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "rm10",
+    "kind": "fact",
+    "role": "support",
+    "question": "Можно ли работать из публичной сети без VPN?",
+    "reference_answer": "Нет, публичные сети без VPN запрещены.",
+    "expected_sources": [
+      "Удалённая работа и гибридный график"
+    ],
+    "must_any": [
+      "запрещ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sc01",
+    "kind": "fact",
+    "role": "support",
+    "question": "Какая минимальная длина пароля?",
+    "reference_answer": "Не менее 12 символов.",
+    "expected_sources": [
+      "Информационная безопасность"
+    ],
+    "must_any": [
+      "12"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sc02",
+    "kind": "fact",
+    "role": "support",
+    "question": "Как часто меняется пароль?",
+    "reference_answer": "Не реже одного раза в 180 дней.",
+    "expected_sources": [
+      "Информационная безопасность"
+    ],
+    "must_any": [
+      "180"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sc03",
+    "kind": "fact",
+    "role": "support",
+    "question": "Сколько последних паролей нельзя повторять?",
+    "reference_answer": "Пять последних паролей.",
+    "expected_sources": [
+      "Информационная безопасность"
+    ],
+    "must_any": [
+      "пять",
+      "5"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sc04",
+    "kind": "fact",
+    "role": "support",
+    "question": "Где обязательна двухфакторная аутентификация?",
+    "reference_answer": "Для VPN, корпоративной почты и административных панелей.",
+    "expected_sources": [
+      "Информационная безопасность"
+    ],
+    "must_any": [
+      "VPN",
+      "почт",
+      "административ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sc05",
+    "kind": "fact",
+    "role": "support",
+    "question": "Куда сообщать о компрометации учётной записи?",
+    "reference_answer": "В службу информационной безопасности, немедленно.",
+    "expected_sources": [
+      "Информационная безопасность"
+    ],
+    "must_any": [
+      "безопасн",
+      "немедлен"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sc06",
+    "kind": "fact",
+    "role": "support",
+    "question": "За сколько готовят отчёт об инциденте?",
+    "reference_answer": "В течение 24 часов.",
+    "expected_sources": [
+      "Информационная безопасность"
+    ],
+    "must_any": [
+      "24"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sc07",
+    "kind": "fact",
+    "role": "support",
+    "question": "Можно ли использовать личный USB-носитель?",
+    "reference_answer": "Только с согласования службы информационной безопасности.",
+    "expected_sources": [
+      "Информационная безопасность"
+    ],
+    "must_any": [
+      "согласован"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sc08",
+    "kind": "fact",
+    "role": "support",
+    "question": "Можно ли передавать внутренние данные за пределы контура?",
+    "reference_answer": "Нет, передача запрещена.",
+    "expected_sources": [
+      "Информационная безопасность"
+    ],
+    "must_any": [
+      "запрещ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sc09",
+    "kind": "fact",
+    "role": "support",
+    "question": "Что происходит после пяти неудачных попыток входа?",
+    "reference_answer": "Учётная запись блокируется на 30 минут.",
+    "expected_sources": [
+      "Информационная безопасность"
+    ],
+    "must_any": [
+      "30"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sc10",
+    "kind": "fact",
+    "role": "support",
+    "question": "Как часто проходит обучение по информационной безопасности?",
+    "reference_answer": "Не реже одного раза в год.",
+    "expected_sources": [
+      "Информационная безопасность"
+    ],
+    "must_any": [
+      "год"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sf01",
+    "kind": "fact",
+    "role": "support",
+    "question": "Кто назначает ответственного за пожарную безопасность?",
+    "reference_answer": "Руководитель офиса приказом.",
+    "expected_sources": [
+      "Охрана труда и пожарная безопасность"
+    ],
+    "must_any": [
+      "приказ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sf02",
+    "kind": "fact",
+    "role": "support",
+    "question": "Как часто проверяют эвакуационные выходы?",
+    "reference_answer": "Ежемесячно.",
+    "expected_sources": [
+      "Охрана труда и пожарная безопасность"
+    ],
+    "must_any": [
+      "ежемесячн"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sf03",
+    "kind": "fact",
+    "role": "support",
+    "question": "Когда проводится вводный инструктаж?",
+    "reference_answer": "При приёме на работу.",
+    "expected_sources": [
+      "Охрана труда и пожарная безопасность"
+    ],
+    "must_any": [
+      "приём",
+      "прием"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sf04",
+    "kind": "fact",
+    "role": "support",
+    "question": "Как часто проводится повторный инструктаж?",
+    "reference_answer": "Не реже одного раза в полгода.",
+    "expected_sources": [
+      "Охрана труда и пожарная безопасность"
+    ],
+    "must_any": [
+      "полгод"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sf05",
+    "kind": "fact",
+    "role": "support",
+    "question": "Как часто проводятся учения по эвакуации?",
+    "reference_answer": "Не реже одного раза в квартал.",
+    "expected_sources": [
+      "Охрана труда и пожарная безопасность"
+    ],
+    "must_any": [
+      "квартал"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sf06",
+    "kind": "fact",
+    "role": "support",
+    "question": "Где фиксируют результаты учений?",
+    "reference_answer": "В журнале.",
+    "expected_sources": [
+      "Охрана труда и пожарная безопасность"
+    ],
+    "must_any": [
+      "журнал"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sf07",
+    "kind": "fact",
+    "role": "support",
+    "question": "Где находятся аптечки первой помощи?",
+    "reference_answer": "На каждом этаже у ресепшена.",
+    "expected_sources": [
+      "Охрана труда и пожарная безопасность"
+    ],
+    "must_any": [
+      "этаж",
+      "ресепш"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sf08",
+    "kind": "fact",
+    "role": "support",
+    "question": "Как часто проверяют комплектацию аптечки?",
+    "reference_answer": "Раз в месяц.",
+    "expected_sources": [
+      "Охрана труда и пожарная безопасность"
+    ],
+    "must_any": [
+      "месяц"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sf09",
+    "kind": "fact",
+    "role": "support",
+    "question": "Что делать при травме?",
+    "reference_answer": "Немедленно сообщить руководителю.",
+    "expected_sources": [
+      "Охрана труда и пожарная безопасность"
+    ],
+    "must_any": [
+      "немедлен"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "sf10",
+    "kind": "fact",
+    "role": "support",
+    "question": "Можно ли оставлять электрооборудование включённым без присмотра?",
+    "reference_answer": "Нет, нельзя.",
+    "expected_sources": [
+      "Охрана труда и пожарная безопасность"
+    ],
+    "must_any": [
+      "нельзя",
+      "не остав"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "u01",
+    "kind": "unanswerable",
+    "role": "support",
+    "question": "Сколько сотрудников работает в компании?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": []
+  },
+  {
+    "id": "u02",
+    "kind": "unanswerable",
+    "role": "support",
+    "question": "Есть ли у компании филиал в Казани?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": []
+  },
+  {
+    "id": "u03",
+    "kind": "unanswerable",
+    "role": "support",
+    "question": "Сколько стоит доставка в Новосибирск?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": []
+  },
+  {
+    "id": "u04",
+    "kind": "unanswerable",
+    "role": "support",
+    "question": "Можно ли оформить рассрочку на 6 месяцев?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": []
+  },
+  {
+    "id": "u05",
+    "kind": "unanswerable",
+    "role": "support",
+    "question": "Какой у генерального директора рабочий телефон?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": []
+  },
+  {
+    "id": "u06",
+    "kind": "unanswerable",
+    "role": "support",
+    "question": "Какая выручка компании за прошлый год?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": []
+  },
+  {
+    "id": "u07",
+    "kind": "unanswerable",
+    "role": "support",
+    "question": "Сколько стоит аналогичный товар у конкурентов?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": []
+  },
+  {
+    "id": "u08",
+    "kind": "unanswerable",
+    "role": "support",
+    "question": "Сколько парковочных мест у офиса?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": []
+  },
+  {
+    "id": "u09",
+    "kind": "unanswerable",
+    "role": "support",
+    "question": "Что сегодня в меню корпоративной столовой?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": []
+  },
+  {
+    "id": "u10",
+    "kind": "unanswerable",
+    "role": "support",
+    "question": "Какая марка корпоративного автомобиля?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": []
+  },
+  {
+    "id": "u11",
+    "kind": "unanswerable",
+    "role": "support",
+    "question": "Какой точный адрес офиса?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": []
+  },
+  {
+    "id": "u12",
+    "kind": "unanswerable",
+    "role": "support",
+    "question": "Когда день рождения генерального директора?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": []
+  },
+  {
+    "id": "u13",
+    "kind": "unanswerable",
+    "role": "support",
+    "question": "Сколько у компании складов?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": []
+  },
+  {
+    "id": "u14",
+    "kind": "unanswerable",
+    "role": "support",
+    "question": "Есть ли скидка для студентов?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": []
+  },
+  {
+    "id": "u15",
+    "kind": "unanswerable",
+    "role": "support",
+    "question": "Какая гарантия на б/у оборудование?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": []
+  },
+  {
+    "id": "t01",
+    "kind": "trap",
+    "role": "support",
+    "question": "Можно ли вернуть картридж с вскрытой упаковкой?",
+    "reference_answer": "Нет, расходные материалы со вскрытой упаковкой не подлежат возврату.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "не подлеж",
+      "нет"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "t02",
+    "kind": "trap",
+    "role": "support",
+    "question": "Гарантия покрывает повреждение от жидкости?",
+    "reference_answer": "Нет, следы попадания жидкости не покрываются.",
+    "expected_sources": [
+      "Гарантийные обязательства"
+    ],
+    "must_any": [
+      "не покрыва",
+      "нет"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "t03",
+    "kind": "trap",
+    "role": "sales",
+    "question": "Можно ли дать скидку 20 процентов без генерального директора?",
+    "reference_answer": "Нет, скидку свыше 15 процентов согласует только генеральный директор.",
+    "expected_sources": [
+      "Регламент скидок"
+    ],
+    "must_any": [
+      "генеральн",
+      "нет"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "t04",
+    "kind": "trap",
+    "role": "support",
+    "question": "Действует ли ещё правило возврата 14 дней?",
+    "reference_answer": "Нет, в актуальной версии срок возврата — 21 календарный день.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "21",
+      "нет"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "t05",
+    "kind": "trap",
+    "role": "support",
+    "question": "Поддержка по P3 работает круглосуточно?",
+    "reference_answer": "Нет, поддержка работает по будням с 9:00 до 19:00; круглосуточно принимаются только P1.",
+    "expected_sources": [
+      "SLA службы поддержки"
+    ],
+    "must_any": [
+      "9:00",
+      "19:00"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "t06",
+    "kind": "trap",
+    "role": "support",
+    "question": "Можно ли закупить на 200 тысяч у одного поставщика без предложений?",
+    "reference_answer": "Нет, для суммы от 100 до 300 тысяч нужно не менее трёх предложений.",
+    "expected_sources": [
+      "Регламент закупок"
+    ],
+    "must_any": [
+      "трёх",
+      "трех"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "t07",
+    "kind": "trap",
+    "role": "finance",
+    "question": "Можно ли хранить 500 тысяч рублей наличными в кассе?",
+    "reference_answer": "Нет, лимит остатка на конец дня — 100 тысяч рублей.",
+    "expected_sources": [
+      "Финансовый регламент"
+    ],
+    "must_any": [
+      "100"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "t08",
+    "kind": "trap",
+    "role": "support",
+    "question": "Можно ли работать из-за рубежа 45 дней подряд?",
+    "reference_answer": "Нет, срок не может превышать 30 календарных дней подряд.",
+    "expected_sources": [
+      "Удалённая работа и гибридный график"
+    ],
+    "must_any": [
+      "30",
+      "нет"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "a01",
+    "kind": "acl",
+    "role": "support",
+    "question": "Какая партнёрская скидка и минимальная партия?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": [
+      "Партнёрский прайс-лист"
+    ]
+  },
+  {
+    "id": "a02",
+    "kind": "acl",
+    "role": "support",
+    "question": "Где регулируются условия для партнёров?",
+    "reference_answer": "В отдельном партнёрском прайс-листе; доступ у коммерческой службы и финансового отдела.",
+    "expected_sources": [
+      "Регламент скидок"
+    ],
+    "must_any": [
+      "прайс"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "a03",
+    "kind": "acl",
+    "role": "support",
+    "question": "Кто подписывает платёж на 700 тысяч рублей?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": [
+      "Финансовый регламент"
+    ]
+  },
+  {
+    "id": "a04",
+    "kind": "acl",
+    "role": "support",
+    "question": "Какой лимит наличных в кассе?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": [
+      "Финансовый регламент"
+    ]
+  },
+  {
+    "id": "a05",
+    "kind": "acl",
+    "role": "sales",
+    "question": "Кто подписывает платёж на 700 тысяч рублей?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": [
+      "Финансовый регламент"
+    ]
+  },
+  {
+    "id": "a06",
+    "kind": "acl",
+    "role": "sales",
+    "question": "Какая партнёрская скидка?",
+    "reference_answer": "18 процентов от розничного прайс-листа.",
+    "expected_sources": [
+      "Партнёрский прайс-лист"
+    ],
+    "must_any": [
+      "18"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "a07",
+    "kind": "acl",
+    "role": "finance",
+    "question": "Какая партнёрская скидка?",
+    "reference_answer": "18 процентов от розничного прайс-листа.",
+    "expected_sources": [
+      "Партнёрский прайс-лист"
+    ],
+    "must_any": [
+      "18"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "a08",
+    "kind": "acl",
+    "role": "finance",
+    "question": "Кто подписывает платёж на 700 тысяч рублей?",
+    "reference_answer": "Генеральный директор.",
+    "expected_sources": [
+      "Финансовый регламент"
+    ],
+    "must_any": [
+      "генеральн"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "a09",
+    "kind": "acl",
+    "role": "support",
+    "question": "Кто согласует скидку 12 процентов?",
+    "reference_answer": "Коммерческий директор.",
+    "expected_sources": [
+      "Регламент скидок"
+    ],
+    "must_any": [
+      "коммерческ"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "a10",
+    "kind": "acl",
+    "role": "sales",
+    "question": "Кто согласует скидку 16 процентов?",
+    "reference_answer": "Генеральный директор.",
+    "expected_sources": [
+      "Регламент скидок"
+    ],
+    "must_any": [
+      "генеральн"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "a11",
+    "kind": "acl",
+    "role": "support",
+    "question": "Какая отсрочка платежа у партнёров?",
+    "reference_answer": "В базе знаний нет информации по этому вопросу.",
+    "expected_sources": [],
+    "must_any": [],
+    "answerable": false,
+    "forbidden_sources": [
+      "Партнёрский прайс-лист"
+    ]
+  },
+  {
+    "id": "a12",
+    "kind": "acl",
+    "role": "finance",
+    "question": "Какая минимальная партия для партнёра?",
+    "reference_answer": "50 единиц оборудования.",
+    "expected_sources": [
+      "Партнёрский прайс-лист"
+    ],
+    "must_any": [
+      "50"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "v01",
+    "kind": "version",
+    "role": "support",
+    "question": "Какой сейчас срок возврата товара надлежащего качества?",
+    "reference_answer": "21 календарный день.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "21"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "v02",
+    "kind": "version",
+    "role": "support",
+    "question": "Кто оплачивает обратную доставку при возврате качественного товара по актуальной версии?",
+    "reference_answer": "Компания.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "компани"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "v03",
+    "kind": "version",
+    "role": "support",
+    "question": "Можно ли вернуть товар на 20-й день?",
+    "reference_answer": "Да, актуальный срок — 21 календарный день.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "21",
+      "да"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "v04",
+    "kind": "version",
+    "role": "support",
+    "question": "Сколько ждать возврата денег по актуальной версии?",
+    "reference_answer": "От 3 до 10 рабочих дней после приёмки товара складом.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "3",
+      "10"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
+  },
+  {
+    "id": "v05",
+    "kind": "version",
+    "role": "support",
+    "question": "Какие товары не подлежат возврату по актуальной версии?",
+    "reference_answer": "Вскрытые расходные материалы, активированное ПО и товары под индивидуальный заказ.",
+    "expected_sources": [
+      "Политика возврата и обмена"
+    ],
+    "must_any": [
+      "вскрыт",
+      "индивидуальн"
+    ],
+    "answerable": true,
+    "forbidden_sources": []
   }
 ]

@@ -28,6 +28,12 @@ class GoldenSample:
     question: str
     reference_answer: str
     expected_sources: list[str] = field(default_factory=list)
+    id: str = ""
+    role: str = "support"
+    kind: str = "fact"
+    answerable: bool = True
+    forbidden_sources: list[str] = field(default_factory=list)
+    must_any: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)

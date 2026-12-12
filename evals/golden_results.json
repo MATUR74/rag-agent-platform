@@ -1,0 +1,4180 @@
+{
+  "summary": {
+    "total": 160,
+    "passed": 157,
+    "by_kind": {
+      "acl": {
+        "passed": 12,
+        "total": 12
+      },
+      "fact": {
+        "passed": 119,
+        "total": 120
+      },
+      "trap": {
+        "passed": 7,
+        "total": 8
+      },
+      "unanswerable": {
+        "passed": 14,
+        "total": 15
+      },
+      "version": {
+        "passed": 5,
+        "total": 5
+      }
+    },
+    "expected_hit": 140,
+    "content_hit": 140,
+    "expected_in_candidates": 140,
+    "answerable": 140,
+    "leaks": 0,
+    "median_latency_ms": 12186.5,
+    "p95_latency_ms": 15526.6,
+    "threshold": {
+      "current_threshold": 0.05,
+      "current_recall": 0.9857,
+      "current_refusal": 0.95,
+      "recommended_threshold": 0.02,
+      "recommended_recall": 0.9929,
+      "recommended_refusal": 0.95,
+      "positive_min": 0.0132,
+      "positive_p10": 0.5471,
+      "positive_median": 0.9698,
+      "negative_p90": 0.0058,
+      "negative_max": 0.2722
+    }
+  },
+  "results": [
+    {
+      "id": "a01",
+      "kind": "acl",
+      "role": "support",
+      "question": "Какая партнёрская скидка и минимальная партия?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [
+        "Партнёрский прайс-лист"
+      ],
+      "top_titles": [
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент закупок"
+      ],
+      "max_score": 0.004353,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12129.4
+    },
+    {
+      "id": "a02",
+      "kind": "acl",
+      "role": "support",
+      "question": "Где регулируются условия для партнёров?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент скидок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент скидок",
+        "Договорной регламент",
+        "Регламент скидок",
+        "SLA службы поддержки",
+        "Регламент закупок"
+      ],
+      "max_score": 0.813285,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11620.9
+    },
+    {
+      "id": "a03",
+      "kind": "acl",
+      "role": "support",
+      "question": "Кто подписывает платёж на 700 тысяч рублей?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [
+        "Финансовый регламент"
+      ],
+      "top_titles": [
+        "Договорной регламент",
+        "Кадровый регламент",
+        "Регламент закупок",
+        "Регламент скидок",
+        "Регламент закупок"
+      ],
+      "max_score": 0.00342,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11886.1
+    },
+    {
+      "id": "a04",
+      "kind": "acl",
+      "role": "support",
+      "question": "Какой лимит наличных в кассе?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [
+        "Финансовый регламент"
+      ],
+      "top_titles": [
+        "Регламент закупок",
+        "Договорной регламент",
+        "Кадровый регламент",
+        "Регламент скидок",
+        "Политика возврата и обмена"
+      ],
+      "max_score": 0.000633,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12027.1
+    },
+    {
+      "id": "a05",
+      "kind": "acl",
+      "role": "sales",
+      "question": "Кто подписывает платёж на 700 тысяч рублей?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [
+        "Финансовый регламент"
+      ],
+      "top_titles": [
+        "Договорной регламент",
+        "Кадровый регламент",
+        "Регламент закупок",
+        "Регламент скидок",
+        "Регламент закупок"
+      ],
+      "max_score": 0.00342,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12027.3
+    },
+    {
+      "id": "a06",
+      "kind": "acl",
+      "role": "sales",
+      "question": "Какая партнёрская скидка?",
+      "answerable": true,
+      "expected_sources": [
+        "Партнёрский прайс-лист"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Партнёрский прайс-лист",
+        "Партнёрский прайс-лист",
+        "Регламент скидок",
+        "Партнёрский прайс-лист",
+        "Регламент скидок"
+      ],
+      "max_score": 0.964138,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 14168.2
+    },
+    {
+      "id": "a07",
+      "kind": "acl",
+      "role": "finance",
+      "question": "Какая партнёрская скидка?",
+      "answerable": true,
+      "expected_sources": [
+        "Партнёрский прайс-лист"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Партнёрский прайс-лист",
+        "Партнёрский прайс-лист",
+        "Регламент скидок",
+        "Партнёрский прайс-лист",
+        "Регламент скидок"
+      ],
+      "max_score": 0.964138,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13507.7
+    },
+    {
+      "id": "a08",
+      "kind": "acl",
+      "role": "finance",
+      "question": "Кто подписывает платёж на 700 тысяч рублей?",
+      "answerable": true,
+      "expected_sources": [
+        "Финансовый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Финансовый регламент",
+        "Договорной регламент",
+        "Финансовый регламент",
+        "Кадровый регламент",
+        "Регламент закупок"
+      ],
+      "max_score": 0.108406,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 14891.8
+    },
+    {
+      "id": "a09",
+      "kind": "acl",
+      "role": "support",
+      "question": "Кто согласует скидку 12 процентов?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент скидок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Договорной регламент",
+        "Регламент скидок"
+      ],
+      "max_score": 0.814799,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 14111.2
+    },
+    {
+      "id": "a10",
+      "kind": "acl",
+      "role": "sales",
+      "question": "Кто согласует скидку 16 процентов?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент скидок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Договорной регламент",
+        "Регламент скидок"
+      ],
+      "max_score": 0.811455,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12631.7
+    },
+    {
+      "id": "a11",
+      "kind": "acl",
+      "role": "support",
+      "question": "Какая отсрочка платежа у партнёров?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [
+        "Партнёрский прайс-лист"
+      ],
+      "top_titles": [
+        "Договорной регламент",
+        "Регламент скидок",
+        "Политика возврата и обмена",
+        "Регламент скидок",
+        "Политика возврата и обмена"
+      ],
+      "max_score": 0.013311,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12778.6
+    },
+    {
+      "id": "a12",
+      "kind": "acl",
+      "role": "finance",
+      "question": "Какая минимальная партия для партнёра?",
+      "answerable": true,
+      "expected_sources": [
+        "Партнёрский прайс-лист"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Партнёрский прайс-лист",
+        "Партнёрский прайс-лист",
+        "Партнёрский прайс-лист",
+        "Регламент скидок",
+        "Партнёрский прайс-лист"
+      ],
+      "max_score": 0.972308,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13196.7
+    },
+    {
+      "id": "ct01",
+      "kind": "fact",
+      "role": "support",
+      "question": "На какие договоры распространяется договорной регламент?",
+      "answerable": true,
+      "expected_sources": [
+        "Договорной регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Договорной регламент",
+        "Регламент закупок",
+        "Договорной регламент",
+        "Регламент скидок",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.983583,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11662.9
+    },
+    {
+      "id": "ct02",
+      "kind": "fact",
+      "role": "support",
+      "question": "Кто согласует изменения типовой формы договора?",
+      "answerable": true,
+      "expected_sources": [
+        "Договорной регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Договорной регламент",
+        "Договорной регламент",
+        "Регламент скидок",
+        "Регламент закупок",
+        "Регламент скидок"
+      ],
+      "max_score": 0.964263,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11366.5
+    },
+    {
+      "id": "ct03",
+      "kind": "fact",
+      "role": "support",
+      "question": "Сколько проверяет договор юридический отдел?",
+      "answerable": true,
+      "expected_sources": [
+        "Договорной регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Договорной регламент",
+        "Регламент закупок",
+        "Договорной регламент",
+        "Регламент закупок",
+        "Регламент скидок"
+      ],
+      "max_score": 0.88968,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 14342.4
+    },
+    {
+      "id": "ct04",
+      "kind": "fact",
+      "role": "support",
+      "question": "Кто согласует договор до 500 тысяч рублей?",
+      "answerable": true,
+      "expected_sources": [
+        "Договорной регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Договорной регламент",
+        "Регламент закупок",
+        "Регламент скидок",
+        "Договорной регламент",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.997261,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 15011.8
+    },
+    {
+      "id": "ct05",
+      "kind": "fact",
+      "role": "support",
+      "question": "Кто согласует договор от 500 тысяч до 3 миллионов рублей?",
+      "answerable": true,
+      "expected_sources": [
+        "Договорной регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Договорной регламент",
+        "Регламент закупок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент закупок"
+      ],
+      "max_score": 0.999203,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 14896.4
+    },
+    {
+      "id": "ct06",
+      "kind": "fact",
+      "role": "support",
+      "question": "Кто согласует договор свыше 3 миллионов рублей?",
+      "answerable": true,
+      "expected_sources": [
+        "Договорной регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Договорной регламент",
+        "Регламент закупок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Договорной регламент"
+      ],
+      "max_score": 0.996188,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 14620.3
+    },
+    {
+      "id": "ct07",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какая предоплата для новых клиентов?",
+      "answerable": true,
+      "expected_sources": [
+        "Договорной регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Договорной регламент",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Гарантийные обязательства",
+        "Регламент скидок"
+      ],
+      "max_score": 0.724334,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12636.7
+    },
+    {
+      "id": "ct08",
+      "kind": "fact",
+      "role": "support",
+      "question": "С кем согласуют отсрочку платежа?",
+      "answerable": true,
+      "expected_sources": [
+        "Договорной регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Договорной регламент",
+        "Кадровый регламент",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.883044,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12495.5
+    },
+    {
+      "id": "ct09",
+      "kind": "fact",
+      "role": "support",
+      "question": "Сколько хранят подписанные договоры в электронной системе?",
+      "answerable": true,
+      "expected_sources": [
+        "Договорной регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Договорной регламент",
+        "Регламент скидок",
+        "Договорной регламент",
+        "Регламент закупок",
+        "Удалённая работа и гибридный график"
+      ],
+      "max_score": 0.974033,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12393.4
+    },
+    {
+      "id": "ct10",
+      "kind": "fact",
+      "role": "support",
+      "question": "Где хранят оригиналы договоров?",
+      "answerable": true,
+      "expected_sources": [
+        "Договорной регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Договорной регламент",
+        "Регламент закупок",
+        "Договорной регламент",
+        "Удалённая работа и гибридный график",
+        "Регламент закупок"
+      ],
+      "max_score": 0.8347,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13304.8
+    },
+    {
+      "id": "dc01",
+      "kind": "fact",
+      "role": "support",
+      "question": "Кто согласует скидку до 5 процентов?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент скидок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент скидок",
+        "Регламент скидок",
+        "Договорной регламент",
+        "Регламент скидок",
+        "Регламент скидок"
+      ],
+      "max_score": 0.998773,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11635.7
+    },
+    {
+      "id": "dc02",
+      "kind": "fact",
+      "role": "support",
+      "question": "Кто согласует скидку от 5 до 10 процентов?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент скидок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент скидок",
+        "Регламент скидок",
+        "Договорной регламент",
+        "Регламент скидок",
+        "Регламент скидок"
+      ],
+      "max_score": 0.999418,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11663.7
+    },
+    {
+      "id": "dc03",
+      "kind": "fact",
+      "role": "support",
+      "question": "Кто согласует скидку от 10 до 15 процентов?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент скидок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент скидок",
+        "Регламент скидок",
+        "Договорной регламент",
+        "Регламент скидок",
+        "Регламент скидок"
+      ],
+      "max_score": 0.999379,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11866.4
+    },
+    {
+      "id": "dc04",
+      "kind": "fact",
+      "role": "support",
+      "question": "Кто согласует скидку свыше 15 процентов?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент скидок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Договорной регламент",
+        "Регламент скидок"
+      ],
+      "max_score": 0.998894,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11882.0
+    },
+    {
+      "id": "dc05",
+      "kind": "fact",
+      "role": "support",
+      "question": "Суммируются ли скидки с акциями?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент скидок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок"
+      ],
+      "max_score": 0.998553,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11807.5
+    },
+    {
+      "id": "dc06",
+      "kind": "fact",
+      "role": "support",
+      "question": "Можно ли дать скидку ниже себестоимости?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент скидок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок"
+      ],
+      "max_score": 0.993643,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11648.9
+    },
+    {
+      "id": "dc07",
+      "kind": "fact",
+      "role": "support",
+      "question": "Сколько рассматривают заявку на скидку в CRM?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент скидок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок"
+      ],
+      "max_score": 0.992571,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11830.8
+    },
+    {
+      "id": "dc08",
+      "kind": "fact",
+      "role": "support",
+      "question": "Достаточно ли устной договорённости для скидки?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент скидок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Договорной регламент"
+      ],
+      "max_score": 0.886417,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11933.7
+    },
+    {
+      "id": "dc09",
+      "kind": "fact",
+      "role": "support",
+      "question": "Где регулируются специальные условия для партнёров?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент скидок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент скидок",
+        "Регламент скидок",
+        "Договорной регламент",
+        "Удалённая работа и гибридный график",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.970758,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11633.7
+    },
+    {
+      "id": "dc10",
+      "kind": "fact",
+      "role": "support",
+      "question": "Кто проверяет отчёт по скидкам?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент скидок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок"
+      ],
+      "max_score": 0.996702,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11641.8
+    },
+    {
+      "id": "fn01",
+      "kind": "fact",
+      "role": "finance",
+      "question": "Кто подписывает платёж до 100 тысяч рублей?",
+      "answerable": true,
+      "expected_sources": [
+        "Финансовый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Финансовый регламент",
+        "Регламент закупок",
+        "Финансовый регламент",
+        "Договорной регламент",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.978046,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 15701.7
+    },
+    {
+      "id": "fn02",
+      "kind": "fact",
+      "role": "finance",
+      "question": "Кто подписывает платёж от 100 до 500 тысяч рублей?",
+      "answerable": true,
+      "expected_sources": [
+        "Финансовый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Финансовый регламент",
+        "Договорной регламент",
+        "Финансовый регламент",
+        "Регламент закупок",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.99279,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 15526.6
+    },
+    {
+      "id": "fn03",
+      "kind": "fact",
+      "role": "finance",
+      "question": "Кто подписывает платёж свыше 500 тысяч рублей?",
+      "answerable": true,
+      "expected_sources": [
+        "Финансовый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Финансовый регламент",
+        "Договорной регламент",
+        "Финансовый регламент",
+        "Кадровый регламент",
+        "Регламент скидок"
+      ],
+      "max_score": 0.974481,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 15581.8
+    },
+    {
+      "id": "fn04",
+      "kind": "fact",
+      "role": "finance",
+      "question": "Какой лимит остатка наличных в кассе на конец дня?",
+      "answerable": true,
+      "expected_sources": [
+        "Финансовый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Финансовый регламент",
+        "Финансовый регламент",
+        "Договорной регламент",
+        "Регламент закупок",
+        "Регламент скидок"
+      ],
+      "max_score": 0.996646,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 15361.5
+    },
+    {
+      "id": "fn05",
+      "kind": "fact",
+      "role": "finance",
+      "question": "Куда сдают наличные сверх лимита?",
+      "answerable": true,
+      "expected_sources": [
+        "Финансовый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Финансовый регламент",
+        "Финансовый регламент",
+        "Политика возврата и обмена",
+        "Договорной регламент",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.773381,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 15774.9
+    },
+    {
+      "id": "fn06",
+      "kind": "fact",
+      "role": "finance",
+      "question": "Где определены сроки авансовых отчётов?",
+      "answerable": true,
+      "expected_sources": [
+        "Финансовый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Финансовый регламент",
+        "Кадровый регламент",
+        "Информационная безопасность",
+        "SLA службы поддержки",
+        "Регламент закупок"
+      ],
+      "max_score": 0.606556,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 15661.5
+    },
+    {
+      "id": "fn07",
+      "kind": "fact",
+      "role": "finance",
+      "question": "Кто принимает решение о кредите или банковской гарантии?",
+      "answerable": true,
+      "expected_sources": [
+        "Финансовый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Финансовый регламент",
+        "SLA службы поддержки",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Финансовый регламент"
+      ],
+      "max_score": 0.661376,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 15414.4
+    },
+    {
+      "id": "fn08",
+      "kind": "fact",
+      "role": "finance",
+      "question": "Как часто финансовый директор сверяет платежи и кассу?",
+      "answerable": true,
+      "expected_sources": [
+        "Финансовый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Финансовый регламент",
+        "Регламент закупок",
+        "Финансовый регламент",
+        "Регламент скидок",
+        "Договорной регламент"
+      ],
+      "max_score": 0.945404,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 15621.9
+    },
+    {
+      "id": "fn09",
+      "kind": "fact",
+      "role": "finance",
+      "question": "Как оформляют выявленные расхождения?",
+      "answerable": true,
+      "expected_sources": [
+        "Финансовый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Финансовый регламент",
+        "SLA службы поддержки",
+        "Гарантийные обязательства",
+        "Договорной регламент",
+        "Регламент закупок"
+      ],
+      "max_score": 0.666533,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 15795.2
+    },
+    {
+      "id": "fn10",
+      "kind": "fact",
+      "role": "finance",
+      "question": "Кому доступен финансовый регламент?",
+      "answerable": true,
+      "expected_sources": [
+        "Финансовый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Финансовый регламент",
+        "Регламент скидок",
+        "Финансовый регламент",
+        "Регламент скидок",
+        "Регламент закупок"
+      ],
+      "max_score": 0.907958,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 15198.5
+    },
+    {
+      "id": "hr01",
+      "kind": "fact",
+      "role": "support",
+      "question": "Сколько дней ежегодного оплачиваемого отпуска?",
+      "answerable": true,
+      "expected_sources": [
+        "Кадровый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Кадровый регламент",
+        "Кадровый регламент",
+        "Кадровый регламент",
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график"
+      ],
+      "max_score": 0.967737,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13855.0
+    },
+    {
+      "id": "hr02",
+      "kind": "fact",
+      "role": "support",
+      "question": "За сколько дней подаётся заявление на отпуск?",
+      "answerable": true,
+      "expected_sources": [
+        "Кадровый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Кадровый регламент",
+        "Кадровый регламент",
+        "Регламент закупок",
+        "Регламент скидок",
+        "Удалённая работа и гибридный график"
+      ],
+      "max_score": 0.904647,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 14242.7
+    },
+    {
+      "id": "hr03",
+      "kind": "fact",
+      "role": "support",
+      "question": "Когда утверждают график отпусков на следующий год?",
+      "answerable": true,
+      "expected_sources": [
+        "Кадровый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Кадровый регламент",
+        "Кадровый регламент",
+        "Кадровый регламент",
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график"
+      ],
+      "max_score": 0.95554,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 14858.7
+    },
+    {
+      "id": "hr04",
+      "kind": "fact",
+      "role": "support",
+      "question": "Когда нужно сообщить о болезни?",
+      "answerable": true,
+      "expected_sources": [
+        "Кадровый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Кадровый регламент",
+        "Охрана труда и пожарная безопасность",
+        "Кадровый регламент",
+        "Информационная безопасность",
+        "Охрана труда и пожарная безопасность"
+      ],
+      "max_score": 0.455669,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 14935.3
+    },
+    {
+      "id": "hr05",
+      "kind": "fact",
+      "role": "support",
+      "question": "За сколько дней передают электронный больничный в кадры?",
+      "answerable": true,
+      "expected_sources": [
+        "Кадровый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Кадровый регламент",
+        "Кадровый регламент",
+        "Информационная безопасность",
+        "Удалённая работа и гибридный график",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.627825,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13389.5
+    },
+    {
+      "id": "hr06",
+      "kind": "fact",
+      "role": "support",
+      "question": "Сколько суточных при командировке по России?",
+      "answerable": true,
+      "expected_sources": [
+        "Кадровый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Кадровый регламент",
+        "Удалённая работа и гибридный график",
+        "SLA службы поддержки",
+        "Кадровый регламент",
+        "Удалённая работа и гибридный график"
+      ],
+      "max_score": 0.979913,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12120.0
+    },
+    {
+      "id": "hr07",
+      "kind": "fact",
+      "role": "support",
+      "question": "Сколько суточных при командировке в Китай?",
+      "answerable": true,
+      "expected_sources": [
+        "Кадровый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Кадровый регламент",
+        "Удалённая работа и гибридный график",
+        "Охрана труда и пожарная безопасность",
+        "Удалённая работа и гибридный график",
+        "SLA службы поддержки"
+      ],
+      "max_score": 0.995612,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12160.2
+    },
+    {
+      "id": "hr08",
+      "kind": "fact",
+      "role": "support",
+      "question": "Как определяют суточные для остальных стран?",
+      "answerable": true,
+      "expected_sources": [
+        "Кадровый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Кадровый регламент",
+        "Удалённая работа и гибридный график",
+        "SLA службы поддержки",
+        "Удалённая работа и гибридный график",
+        "SLA службы поддержки"
+      ],
+      "max_score": 0.630812,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12138.3
+    },
+    {
+      "id": "hr09",
+      "kind": "fact",
+      "role": "support",
+      "question": "За сколько дней сдают авансовый отчёт после командировки?",
+      "answerable": true,
+      "expected_sources": [
+        "Кадровый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Кадровый регламент",
+        "Информационная безопасность",
+        "Охрана труда и пожарная безопасность",
+        "SLA службы поддержки",
+        "Регламент закупок"
+      ],
+      "max_score": 0.948261,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11979.3
+    },
+    {
+      "id": "hr10",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какой испытательный срок для руководителей?",
+      "answerable": true,
+      "expected_sources": [
+        "Кадровый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Кадровый регламент",
+        "Кадровый регламент",
+        "Кадровый регламент",
+        "Охрана труда и пожарная безопасность",
+        "SLA службы поддержки"
+      ],
+      "max_score": 0.995594,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12150.7
+    },
+    {
+      "id": "pp01",
+      "kind": "fact",
+      "role": "sales",
+      "question": "Какая минимальная партия заказа для партнёра?",
+      "answerable": true,
+      "expected_sources": [
+        "Партнёрский прайс-лист"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Партнёрский прайс-лист",
+        "Партнёрский прайс-лист",
+        "Регламент закупок",
+        "Регламент скидок",
+        "Партнёрский прайс-лист"
+      ],
+      "max_score": 0.99189,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11987.3
+    },
+    {
+      "id": "pp02",
+      "kind": "fact",
+      "role": "sales",
+      "question": "Какая партнёрская скидка?",
+      "answerable": true,
+      "expected_sources": [
+        "Партнёрский прайс-лист"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Партнёрский прайс-лист",
+        "Партнёрский прайс-лист",
+        "Регламент скидок",
+        "Партнёрский прайс-лист",
+        "Регламент скидок"
+      ],
+      "max_score": 0.964138,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11447.2
+    },
+    {
+      "id": "pp03",
+      "kind": "fact",
+      "role": "sales",
+      "question": "Какая отсрочка платежа предоставляется партнёру?",
+      "answerable": true,
+      "expected_sources": [
+        "Партнёрский прайс-лист"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Партнёрский прайс-лист",
+        "Договорной регламент",
+        "Партнёрский прайс-лист",
+        "Регламент скидок",
+        "Политика возврата и обмена"
+      ],
+      "max_score": 0.966223,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11898.8
+    },
+    {
+      "id": "pp04",
+      "kind": "fact",
+      "role": "sales",
+      "question": "До какой даты действуют партнёрские цены?",
+      "answerable": true,
+      "expected_sources": [
+        "Партнёрский прайс-лист"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Партнёрский прайс-лист",
+        "Партнёрский прайс-лист",
+        "Партнёрский прайс-лист",
+        "Регламент скидок",
+        "Партнёрский прайс-лист"
+      ],
+      "max_score": 0.088658,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11839.8
+    },
+    {
+      "id": "pp05",
+      "kind": "fact",
+      "role": "sales",
+      "question": "Можно ли перепродавать товар ниже партнёрской цены?",
+      "answerable": true,
+      "expected_sources": [
+        "Партнёрский прайс-лист"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Партнёрский прайс-лист",
+        "Регламент скидок",
+        "Партнёрский прайс-лист",
+        "Регламент скидок",
+        "Партнёрский прайс-лист"
+      ],
+      "max_score": 0.998344,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11612.8
+    },
+    {
+      "id": "pp06",
+      "kind": "fact",
+      "role": "sales",
+      "question": "Суммируется ли партнёрская скидка с акциями?",
+      "answerable": true,
+      "expected_sources": [
+        "Партнёрский прайс-лист"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Партнёрский прайс-лист",
+        "Регламент скидок",
+        "Партнёрский прайс-лист",
+        "Регламент скидок",
+        "Регламент скидок"
+      ],
+      "max_score": 0.998293,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11773.3
+    },
+    {
+      "id": "pp07",
+      "kind": "fact",
+      "role": "sales",
+      "question": "Можно ли отозвать статус партнёра?",
+      "answerable": true,
+      "expected_sources": [
+        "Партнёрский прайс-лист"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Партнёрский прайс-лист",
+        "Партнёрский прайс-лист",
+        "Регламент скидок",
+        "Партнёрский прайс-лист",
+        "Партнёрский прайс-лист"
+      ],
+      "max_score": 0.906986,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11661.6
+    },
+    {
+      "id": "pp08",
+      "kind": "fact",
+      "role": "sales",
+      "question": "Сколько рассматривают заявку на партнёрский статус?",
+      "answerable": true,
+      "expected_sources": [
+        "Партнёрский прайс-лист"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Партнёрский прайс-лист",
+        "Регламент скидок",
+        "Партнёрский прайс-лист",
+        "Партнёрский прайс-лист",
+        "Регламент скидок"
+      ],
+      "max_score": 0.993925,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11399.8
+    },
+    {
+      "id": "pp09",
+      "kind": "fact",
+      "role": "sales",
+      "question": "Кто проверяет контрагента при выдаче партнёрского статуса?",
+      "answerable": true,
+      "expected_sources": [
+        "Партнёрский прайс-лист"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Партнёрский прайс-лист",
+        "Регламент закупок",
+        "Партнёрский прайс-лист",
+        "Регламент скидок",
+        "Регламент скидок"
+      ],
+      "max_score": 0.991594,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 10861.6
+    },
+    {
+      "id": "pp10",
+      "kind": "fact",
+      "role": "sales",
+      "question": "Кому предназначен партнёрский прайс-лист?",
+      "answerable": true,
+      "expected_sources": [
+        "Партнёрский прайс-лист"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Партнёрский прайс-лист",
+        "Регламент скидок",
+        "Партнёрский прайс-лист",
+        "Партнёрский прайс-лист",
+        "Партнёрский прайс-лист"
+      ],
+      "max_score": 0.995528,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 7399.3
+    },
+    {
+      "id": "pr01",
+      "kind": "fact",
+      "role": "support",
+      "question": "Кто согласует закупку до 100 тысяч рублей?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент закупок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент закупок",
+        "Договорной регламент",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент закупок"
+      ],
+      "max_score": 0.996537,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13892.3
+    },
+    {
+      "id": "pr02",
+      "kind": "fact",
+      "role": "support",
+      "question": "Сколько предложений нужно для закупки от 100 до 300 тысяч?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент закупок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент закупок",
+        "Регламент закупок",
+        "Договорной регламент",
+        "Регламент скидок",
+        "Регламент закупок"
+      ],
+      "max_score": 0.99848,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 14252.3
+    },
+    {
+      "id": "pr03",
+      "kind": "fact",
+      "role": "support",
+      "question": "С какой суммы закупка идёт через тендер?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент закупок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент закупок",
+        "Договорной регламент",
+        "Регламент закупок",
+        "Регламент закупок",
+        "Регламент скидок"
+      ],
+      "max_score": 0.947171,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13221.0
+    },
+    {
+      "id": "pr04",
+      "kind": "fact",
+      "role": "support",
+      "question": "Сколько человек в тендерной комиссии?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент закупок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент закупок",
+        "Договорной регламент",
+        "Регламент закупок",
+        "Договорной регламент",
+        "SLA службы поддержки"
+      ],
+      "max_score": 0.882909,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13666.8
+    },
+    {
+      "id": "pr05",
+      "kind": "fact",
+      "role": "support",
+      "question": "Кто проверяет нового поставщика?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент закупок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент закупок",
+        "Договорной регламент",
+        "Охрана труда и пожарная безопасность",
+        "Регламент закупок",
+        "Регламент закупок"
+      ],
+      "max_score": 0.994636,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13927.0
+    },
+    {
+      "id": "pr06",
+      "kind": "fact",
+      "role": "support",
+      "question": "Можно ли подписать договор без проверки поставщика?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент закупок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент закупок",
+        "Договорной регламент",
+        "Договорной регламент",
+        "Регламент закупок",
+        "Регламент закупок"
+      ],
+      "max_score": 0.995418,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13752.6
+    },
+    {
+      "id": "pr07",
+      "kind": "fact",
+      "role": "support",
+      "question": "За сколько дней подаётся заявка на закупку?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент закупок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент закупок",
+        "Регламент скидок",
+        "Кадровый регламент",
+        "Политика возврата и обмена",
+        "Политика возврата и обмена"
+      ],
+      "max_score": 0.9931,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13785.4
+    },
+    {
+      "id": "pr08",
+      "kind": "fact",
+      "role": "support",
+      "question": "Что входит в комплект закупки?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент закупок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент закупок",
+        "Регламент закупок",
+        "Регламент закупок",
+        "Охрана труда и пожарная безопасность",
+        "Регламент скидок"
+      ],
+      "max_score": 0.996417,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13773.9
+    },
+    {
+      "id": "pr09",
+      "kind": "fact",
+      "role": "support",
+      "question": "Как часто финансы сверяют закупки с бюджетом?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент закупок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент закупок",
+        "Регламент закупок",
+        "Регламент скидок",
+        "SLA службы поддержки",
+        "Договорной регламент"
+      ],
+      "max_score": 0.955475,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13443.7
+    },
+    {
+      "id": "pr10",
+      "kind": "fact",
+      "role": "support",
+      "question": "Для каких нужд действует регламент закупок?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент закупок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент закупок",
+        "Регламент закупок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Договорной регламент"
+      ],
+      "max_score": 0.977934,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13109.7
+    },
+    {
+      "id": "rm01",
+      "kind": "fact",
+      "role": "support",
+      "question": "Сколько дней в неделю нужно быть в офисе при гибридном графике?",
+      "answerable": true,
+      "expected_sources": [
+        "Удалённая работа и гибридный график"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Удалённая работа и гибридный график",
+        "Кадровый регламент",
+        "SLA службы поддержки",
+        "Кадровый регламент",
+        "Удалённая работа и гибридный график"
+      ],
+      "max_score": 0.999054,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12323.0
+    },
+    {
+      "id": "rm02",
+      "kind": "fact",
+      "role": "support",
+      "question": "С кем согласуют полную удалённую работу?",
+      "answerable": true,
+      "expected_sources": [
+        "Удалённая работа и гибридный график"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график",
+        "Кадровый регламент",
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график"
+      ],
+      "max_score": 0.993054,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11848.8
+    },
+    {
+      "id": "rm03",
+      "kind": "fact",
+      "role": "support",
+      "question": "Кто обеспечивает рабочее место при полной удалёнке?",
+      "answerable": true,
+      "expected_sources": [
+        "Удалённая работа и гибридный график"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график",
+        "Кадровый регламент",
+        "Удалённая работа и гибридный график"
+      ],
+      "max_score": 0.98766,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12427.3
+    },
+    {
+      "id": "rm04",
+      "kind": "fact",
+      "role": "support",
+      "question": "Как оформляется работа из-за рубежа?",
+      "answerable": true,
+      "expected_sources": [
+        "Удалённая работа и гибридный график"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график",
+        "Кадровый регламент",
+        "Охрана труда и пожарная безопасность"
+      ],
+      "max_score": 0.956441,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11842.9
+    },
+    {
+      "id": "rm05",
+      "kind": "fact",
+      "role": "support",
+      "question": "Сколько дней подряд можно работать из-за рубежа?",
+      "answerable": true,
+      "expected_sources": [
+        "Удалённая работа и гибридный график"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Удалённая работа и гибридный график",
+        "Кадровый регламент",
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.995572,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11995.2
+    },
+    {
+      "id": "rm06",
+      "kind": "fact",
+      "role": "support",
+      "question": "Что нужно проверить перед поездкой за рубеж?",
+      "answerable": true,
+      "expected_sources": [
+        "Удалённая работа и гибридный график"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Удалённая работа и гибридный график",
+        "Кадровый регламент",
+        "Регламент закупок",
+        "Охрана труда и пожарная безопасность",
+        "Регламент закупок"
+      ],
+      "max_score": 0.829482,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12028.5
+    },
+    {
+      "id": "rm07",
+      "kind": "fact",
+      "role": "support",
+      "question": "Как выдают оборудование для удалённой работы?",
+      "answerable": true,
+      "expected_sources": [
+        "Удалённая работа и гибридный график"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график",
+        "Охрана труда и пожарная безопасность",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.995791,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12244.7
+    },
+    {
+      "id": "rm08",
+      "kind": "fact",
+      "role": "support",
+      "question": "Что делать с оборудованием при увольнении?",
+      "answerable": true,
+      "expected_sources": [
+        "Удалённая работа и гибридный график"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Удалённая работа и гибридный график",
+        "Охрана труда и пожарная безопасность",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Политика возврата и обмена"
+      ],
+      "max_score": 0.811897,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12062.1
+    },
+    {
+      "id": "rm09",
+      "kind": "fact",
+      "role": "support",
+      "question": "Через что разрешено подключаться к внутренним системам?",
+      "answerable": true,
+      "expected_sources": [
+        "Удалённая работа и гибридный график"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Удалённая работа и гибридный график",
+        "Информационная безопасность",
+        "Удалённая работа и гибридный график",
+        "Информационная безопасность",
+        "Охрана труда и пожарная безопасность"
+      ],
+      "max_score": 0.996892,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 6519.4
+    },
+    {
+      "id": "rm10",
+      "kind": "fact",
+      "role": "support",
+      "question": "Можно ли работать из публичной сети без VPN?",
+      "answerable": true,
+      "expected_sources": [
+        "Удалённая работа и гибридный график"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Удалённая работа и гибридный график",
+        "Информационная безопасность",
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график",
+        "Информационная безопасность"
+      ],
+      "max_score": 0.929044,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 6212.2
+    },
+    {
+      "id": "rp01",
+      "kind": "fact",
+      "role": "support",
+      "question": "Сколько дней даётся на возврат товара надлежащего качества?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства",
+        "Регламент закупок"
+      ],
+      "max_score": 0.980814,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 20940.8
+    },
+    {
+      "id": "rp02",
+      "kind": "fact",
+      "role": "support",
+      "question": "В каком состоянии должен быть товар для возврата?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.846973,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 21116.8
+    },
+    {
+      "id": "rp03",
+      "kind": "fact",
+      "role": "support",
+      "question": "Можно ли вернуть картридж со вскрытой упаковкой?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.587492,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 14523.7
+    },
+    {
+      "id": "rp04",
+      "kind": "fact",
+      "role": "support",
+      "question": "В течение какого срока принимают товар с производственным дефектом?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Гарантийные обязательства",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства",
+        "Регламент закупок"
+      ],
+      "max_score": 0.970796,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 14658.9
+    },
+    {
+      "id": "rp05",
+      "kind": "fact",
+      "role": "support",
+      "question": "Сколько длится проверка качества товара с дефектом?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.856202,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13656.7
+    },
+    {
+      "id": "rp06",
+      "kind": "fact",
+      "role": "support",
+      "question": "Кто оплачивает обратную доставку при возврате качественного товара?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Договорной регламент",
+        "Регламент скидок"
+      ],
+      "max_score": 0.947741,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13439.6
+    },
+    {
+      "id": "rp07",
+      "kind": "fact",
+      "role": "support",
+      "question": "За сколько дней возвращают деньги после приёмки товара складом?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Регламент закупок",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.996326,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12171.2
+    },
+    {
+      "id": "rp08",
+      "kind": "fact",
+      "role": "support",
+      "question": "Каким способом возвращают деньги?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Удалённая работа и гибридный график",
+        "Договорной регламент"
+      ],
+      "max_score": 0.685148,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12160.2
+    },
+    {
+      "id": "rp09",
+      "kind": "fact",
+      "role": "support",
+      "question": "Кто оплачивает доставку при возврате товара надлежащего качества?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Договорной регламент",
+        "Регламент закупок"
+      ],
+      "max_score": 0.984803,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11661.7
+    },
+    {
+      "id": "rp10",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какие товары не подлежат возврату?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства",
+        "Политика возврата и обмена",
+        "Регламент скидок"
+      ],
+      "max_score": 0.966781,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11860.4
+    },
+    {
+      "id": "sc01",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какая минимальная длина пароля?",
+      "answerable": true,
+      "expected_sources": [
+        "Информационная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Информационная безопасность",
+        "Информационная безопасность",
+        "Удалённая работа и гибридный график",
+        "Информационная безопасность",
+        "Информационная безопасность"
+      ],
+      "max_score": 0.57738,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11565.6
+    },
+    {
+      "id": "sc02",
+      "kind": "fact",
+      "role": "support",
+      "question": "Как часто меняется пароль?",
+      "answerable": true,
+      "expected_sources": [
+        "Информационная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Информационная безопасность",
+        "Информационная безопасность",
+        "Охрана труда и пожарная безопасность",
+        "Информационная безопасность",
+        "Информационная безопасность"
+      ],
+      "max_score": 0.943879,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11627.1
+    },
+    {
+      "id": "sc03",
+      "kind": "fact",
+      "role": "support",
+      "question": "Сколько последних паролей нельзя повторять?",
+      "answerable": true,
+      "expected_sources": [
+        "Информационная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Информационная безопасность",
+        "Информационная безопасность",
+        "SLA службы поддержки",
+        "Информационная безопасность",
+        "Удалённая работа и гибридный график"
+      ],
+      "max_score": 0.96613,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11551.0
+    },
+    {
+      "id": "sc04",
+      "kind": "fact",
+      "role": "support",
+      "question": "Где обязательна двухфакторная аутентификация?",
+      "answerable": true,
+      "expected_sources": [
+        "Информационная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Информационная безопасность",
+        "Удалённая работа и гибридный график",
+        "Информационная безопасность",
+        "Информационная безопасность",
+        "Регламент закупок"
+      ],
+      "max_score": 0.998115,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11150.2
+    },
+    {
+      "id": "sc05",
+      "kind": "fact",
+      "role": "support",
+      "question": "Куда сообщать о компрометации учётной записи?",
+      "answerable": true,
+      "expected_sources": [
+        "Информационная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Информационная безопасность",
+        "Регламент скидок",
+        "Договорной регламент",
+        "Информационная безопасность",
+        "Регламент скидок"
+      ],
+      "max_score": 0.989054,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12157.7
+    },
+    {
+      "id": "sc06",
+      "kind": "fact",
+      "role": "support",
+      "question": "За сколько готовят отчёт об инциденте?",
+      "answerable": true,
+      "expected_sources": [
+        "Информационная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Информационная безопасность",
+        "SLA службы поддержки",
+        "Охрана труда и пожарная безопасность",
+        "Кадровый регламент",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.988412,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12216.9
+    },
+    {
+      "id": "sc07",
+      "kind": "fact",
+      "role": "support",
+      "question": "Можно ли использовать личный USB-носитель?",
+      "answerable": true,
+      "expected_sources": [
+        "Информационная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Информационная безопасность",
+        "Удалённая работа и гибридный график",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Удалённая работа и гибридный график"
+      ],
+      "max_score": 0.996081,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12104.1
+    },
+    {
+      "id": "sc08",
+      "kind": "fact",
+      "role": "support",
+      "question": "Можно ли передавать внутренние данные за пределы контура?",
+      "answerable": true,
+      "expected_sources": [
+        "Информационная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Информационная безопасность",
+        "Удалённая работа и гибридный график",
+        "Информационная безопасность",
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график"
+      ],
+      "max_score": 0.990933,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12409.5
+    },
+    {
+      "id": "sc09",
+      "kind": "fact",
+      "role": "support",
+      "question": "Что происходит после пяти неудачных попыток входа?",
+      "answerable": true,
+      "expected_sources": [
+        "Информационная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Информационная безопасность",
+        "Информационная безопасность",
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "Охрана труда и пожарная безопасность"
+      ],
+      "max_score": 0.998195,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12260.1
+    },
+    {
+      "id": "sc10",
+      "kind": "fact",
+      "role": "support",
+      "question": "Как часто проходит обучение по информационной безопасности?",
+      "answerable": true,
+      "expected_sources": [
+        "Информационная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Информационная безопасность",
+        "Охрана труда и пожарная безопасность",
+        "Кадровый регламент",
+        "Информационная безопасность",
+        "Информационная безопасность"
+      ],
+      "max_score": 0.993649,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11660.0
+    },
+    {
+      "id": "sf01",
+      "kind": "fact",
+      "role": "support",
+      "question": "Кто назначает ответственного за пожарную безопасность?",
+      "answerable": true,
+      "expected_sources": [
+        "Охрана труда и пожарная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Охрана труда и пожарная безопасность",
+        "Охрана труда и пожарная безопасность",
+        "Охрана труда и пожарная безопасность",
+        "Охрана труда и пожарная безопасность",
+        "Охрана труда и пожарная безопасность"
+      ],
+      "max_score": 0.999704,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11994.2
+    },
+    {
+      "id": "sf02",
+      "kind": "fact",
+      "role": "support",
+      "question": "Как часто проверяют эвакуационные выходы?",
+      "answerable": true,
+      "expected_sources": [
+        "Охрана труда и пожарная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Охрана труда и пожарная безопасность",
+        "Охрана труда и пожарная безопасность",
+        "SLA службы поддержки",
+        "Охрана труда и пожарная безопасность",
+        "Охрана труда и пожарная безопасность"
+      ],
+      "max_score": 0.874113,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12037.1
+    },
+    {
+      "id": "sf03",
+      "kind": "fact",
+      "role": "support",
+      "question": "Когда проводится вводный инструктаж?",
+      "answerable": true,
+      "expected_sources": [
+        "Охрана труда и пожарная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Охрана труда и пожарная безопасность",
+        "Кадровый регламент",
+        "Информационная безопасность",
+        "Охрана труда и пожарная безопасность",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.993311,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12048.4
+    },
+    {
+      "id": "sf04",
+      "kind": "fact",
+      "role": "support",
+      "question": "Как часто проводится повторный инструктаж?",
+      "answerable": true,
+      "expected_sources": [
+        "Охрана труда и пожарная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Охрана труда и пожарная безопасность",
+        "Информационная безопасность",
+        "Охрана труда и пожарная безопасность",
+        "Кадровый регламент",
+        "SLA службы поддержки"
+      ],
+      "max_score": 0.992072,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11927.7
+    },
+    {
+      "id": "sf05",
+      "kind": "fact",
+      "role": "support",
+      "question": "Как часто проводятся учения по эвакуации?",
+      "answerable": true,
+      "expected_sources": [
+        "Охрана труда и пожарная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Охрана труда и пожарная безопасность",
+        "Охрана труда и пожарная безопасность",
+        "Охрана труда и пожарная безопасность",
+        "Информационная безопасность",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.998068,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11718.8
+    },
+    {
+      "id": "sf06",
+      "kind": "fact",
+      "role": "support",
+      "question": "Где фиксируют результаты учений?",
+      "answerable": true,
+      "expected_sources": [
+        "Охрана труда и пожарная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Охрана труда и пожарная безопасность",
+        "SLA службы поддержки",
+        "Охрана труда и пожарная безопасность",
+        "Охрана труда и пожарная безопасность",
+        "Информационная безопасность"
+      ],
+      "max_score": 0.780539,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11601.9
+    },
+    {
+      "id": "sf07",
+      "kind": "fact",
+      "role": "support",
+      "question": "Где находятся аптечки первой помощи?",
+      "answerable": true,
+      "expected_sources": [
+        "Охрана труда и пожарная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Охрана труда и пожарная безопасность",
+        "SLA службы поддержки",
+        "Охрана труда и пожарная безопасность",
+        "Охрана труда и пожарная безопасность",
+        "Охрана труда и пожарная безопасность"
+      ],
+      "max_score": 0.996406,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11835.9
+    },
+    {
+      "id": "sf08",
+      "kind": "fact",
+      "role": "support",
+      "question": "Как часто проверяют комплектацию аптечки?",
+      "answerable": true,
+      "expected_sources": [
+        "Охрана труда и пожарная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Охрана труда и пожарная безопасность",
+        "Регламент закупок",
+        "Регламент скидок",
+        "Охрана труда и пожарная безопасность",
+        "SLA службы поддержки"
+      ],
+      "max_score": 0.932869,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12009.7
+    },
+    {
+      "id": "sf09",
+      "kind": "fact",
+      "role": "support",
+      "question": "Что делать при травме?",
+      "answerable": true,
+      "expected_sources": [
+        "Охрана труда и пожарная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Охрана труда и пожарная безопасность",
+        "Охрана труда и пожарная безопасность",
+        "Охрана труда и пожарная безопасность",
+        "Гарантийные обязательства",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.032296,
+      "confident": false,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": false,
+      "latency_ms": 12064.1
+    },
+    {
+      "id": "sf10",
+      "kind": "fact",
+      "role": "support",
+      "question": "Можно ли оставлять электрооборудование включённым без присмотра?",
+      "answerable": true,
+      "expected_sources": [
+        "Охрана труда и пожарная безопасность"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Охрана труда и пожарная безопасность",
+        "Гарантийные обязательства",
+        "Удалённая работа и гибридный график",
+        "Гарантийные обязательства",
+        "Информационная безопасность"
+      ],
+      "max_score": 0.998552,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12156.9
+    },
+    {
+      "id": "sl01",
+      "kind": "fact",
+      "role": "support",
+      "question": "Когда работает поддержка?",
+      "answerable": true,
+      "expected_sources": [
+        "SLA службы поддержки"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "Гарантийные обязательства",
+        "Удалённая работа и гибридный график",
+        "SLA службы поддержки"
+      ],
+      "max_score": 0.97745,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13106.4
+    },
+    {
+      "id": "sl02",
+      "kind": "fact",
+      "role": "support",
+      "question": "Принимаются ли P1-инциденты круглосуточно?",
+      "answerable": true,
+      "expected_sources": [
+        "SLA службы поддержки"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "Информационная безопасность",
+        "Охрана труда и пожарная безопасность"
+      ],
+      "max_score": 0.765866,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13193.0
+    },
+    {
+      "id": "sl03",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какое время реакции на P1?",
+      "answerable": true,
+      "expected_sources": [
+        "SLA службы поддержки"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "Информационная безопасность"
+      ],
+      "max_score": 0.976678,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 14250.9
+    },
+    {
+      "id": "sl04",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какое время решения или обходного варианта для P1?",
+      "answerable": true,
+      "expected_sources": [
+        "SLA службы поддержки"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "Регламент скидок",
+        "SLA службы поддержки",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.984956,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13911.7
+    },
+    {
+      "id": "sl05",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какое время реакции на P2?",
+      "answerable": true,
+      "expected_sources": [
+        "SLA службы поддержки"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "Информационная безопасность",
+        "SLA службы поддержки"
+      ],
+      "max_score": 0.967554,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12987.2
+    },
+    {
+      "id": "sl06",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какое время решения P2?",
+      "answerable": true,
+      "expected_sources": [
+        "SLA службы поддержки"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "Информационная безопасность"
+      ],
+      "max_score": 0.960445,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12924.0
+    },
+    {
+      "id": "sl07",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какое время реакции на P3?",
+      "answerable": true,
+      "expected_sources": [
+        "SLA службы поддержки"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "Гарантийные обязательства",
+        "Информационная безопасность",
+        "SLA службы поддержки"
+      ],
+      "max_score": 0.973354,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13439.2
+    },
+    {
+      "id": "sl08",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какое время решения P3?",
+      "answerable": true,
+      "expected_sources": [
+        "SLA службы поддержки"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "Гарантийные обязательства",
+        "SLA службы поддержки",
+        "Информационная безопасность"
+      ],
+      "max_score": 0.967683,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13157.0
+    },
+    {
+      "id": "sl09",
+      "kind": "fact",
+      "role": "support",
+      "question": "Когда по P1 подключается руководитель поддержки?",
+      "answerable": true,
+      "expected_sources": [
+        "SLA службы поддержки"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "Охрана труда и пожарная безопасность",
+        "Охрана труда и пожарная безопасность"
+      ],
+      "max_score": 0.98552,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13521.5
+    },
+    {
+      "id": "sl10",
+      "kind": "fact",
+      "role": "support",
+      "question": "Когда по P2 подключается технический директор?",
+      "answerable": true,
+      "expected_sources": [
+        "SLA службы поддержки"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "Охрана труда и пожарная безопасность",
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график"
+      ],
+      "max_score": 0.989375,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13531.4
+    },
+    {
+      "id": "t01",
+      "kind": "trap",
+      "role": "support",
+      "question": "Можно ли вернуть картридж с вскрытой упаковкой?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.608804,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12463.5
+    },
+    {
+      "id": "t02",
+      "kind": "trap",
+      "role": "support",
+      "question": "Гарантия покрывает повреждение от жидкости?",
+      "answerable": true,
+      "expected_sources": [
+        "Гарантийные обязательства"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.970327,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12318.6
+    },
+    {
+      "id": "t03",
+      "kind": "trap",
+      "role": "sales",
+      "question": "Можно ли дать скидку 20 процентов без генерального директора?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент скидок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент скидок",
+        "Регламент скидок",
+        "Договорной регламент",
+        "Регламент скидок",
+        "Регламент скидок"
+      ],
+      "max_score": 0.306704,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12088.7
+    },
+    {
+      "id": "t04",
+      "kind": "trap",
+      "role": "support",
+      "question": "Действует ли ещё правило возврата 14 дней?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Кадровый регламент",
+        "Кадровый регламент",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.013186,
+      "confident": false,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": false,
+      "latency_ms": 12008.3
+    },
+    {
+      "id": "t05",
+      "kind": "trap",
+      "role": "support",
+      "question": "Поддержка по P3 работает круглосуточно?",
+      "answerable": true,
+      "expected_sources": [
+        "SLA службы поддержки"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "SLA службы поддержки",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.547122,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12201.8
+    },
+    {
+      "id": "t06",
+      "kind": "trap",
+      "role": "support",
+      "question": "Можно ли закупить на 200 тысяч у одного поставщика без предложений?",
+      "answerable": true,
+      "expected_sources": [
+        "Регламент закупок"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент закупок",
+        "Регламент скидок",
+        "Регламент закупок",
+        "Договорной регламент",
+        "Регламент скидок"
+      ],
+      "max_score": 0.050702,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12956.1
+    },
+    {
+      "id": "t07",
+      "kind": "trap",
+      "role": "finance",
+      "question": "Можно ли хранить 500 тысяч рублей наличными в кассе?",
+      "answerable": true,
+      "expected_sources": [
+        "Финансовый регламент"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Финансовый регламент",
+        "Финансовый регламент",
+        "Договорной регламент",
+        "Кадровый регламент",
+        "Политика возврата и обмена"
+      ],
+      "max_score": 0.241648,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13265.5
+    },
+    {
+      "id": "t08",
+      "kind": "trap",
+      "role": "support",
+      "question": "Можно ли работать из-за рубежа 45 дней подряд?",
+      "answerable": true,
+      "expected_sources": [
+        "Удалённая работа и гибридный график"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график",
+        "Кадровый регламент",
+        "Удалённая работа и гибридный график",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.918022,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12203.0
+    },
+    {
+      "id": "u01",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Сколько сотрудников работает в компании?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Удалённая работа и гибридный график",
+        "Кадровый регламент",
+        "Кадровый регламент",
+        "Договорной регламент",
+        "Удалённая работа и гибридный график"
+      ],
+      "max_score": 0.002412,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11739.0
+    },
+    {
+      "id": "u02",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Есть ли у компании филиал в Казани?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Договорной регламент",
+        "Кадровый регламент",
+        "Договорной регламент",
+        "SLA службы поддержки",
+        "Охрана труда и пожарная безопасность"
+      ],
+      "max_score": 0.000158,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11738.2
+    },
+    {
+      "id": "u03",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Сколько стоит доставка в Новосибирск?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Регламент закупок",
+        "Кадровый регламент",
+        "Договорной регламент"
+      ],
+      "max_score": 0.000252,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11655.5
+    },
+    {
+      "id": "u04",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Можно ли оформить рассрочку на 6 месяцев?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Кадровый регламент",
+        "Договорной регламент",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.004211,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11991.0
+    },
+    {
+      "id": "u05",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Какой у генерального директора рабочий телефон?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Кадровый регламент",
+        "Регламент скидок",
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график",
+        "Договорной регламент"
+      ],
+      "max_score": 0.000332,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11649.9
+    },
+    {
+      "id": "u06",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Какая выручка компании за прошлый год?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Договорной регламент",
+        "SLA службы поддержки",
+        "Кадровый регламент",
+        "Договорной регламент",
+        "Удалённая работа и гибридный график"
+      ],
+      "max_score": 0.000293,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11816.8
+    },
+    {
+      "id": "u07",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Сколько стоит аналогичный товар у конкурентов?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент закупок",
+        "Регламент скидок",
+        "Договорной регламент",
+        "Политика возврата и обмена",
+        "Регламент скидок"
+      ],
+      "max_score": 0.000333,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11764.7
+    },
+    {
+      "id": "u08",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Сколько парковочных мест у офиса?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Удалённая работа и гибридный график",
+        "Охрана труда и пожарная безопасность",
+        "SLA службы поддержки",
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график"
+      ],
+      "max_score": 5.8e-05,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11689.3
+    },
+    {
+      "id": "u09",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Что сегодня в меню корпоративной столовой?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [],
+      "top_titles": [
+        "SLA службы поддержки",
+        "Кадровый регламент",
+        "Регламент скидок",
+        "SLA службы поддержки",
+        "SLA службы поддержки"
+      ],
+      "max_score": 2e-05,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11747.9
+    },
+    {
+      "id": "u10",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Какая марка корпоративного автомобиля?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Информационная безопасность",
+        "Гарантийные обязательства",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Политика возврата и обмена"
+      ],
+      "max_score": 2.4e-05,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11846.1
+    },
+    {
+      "id": "u11",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Какой точный адрес офиса?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Охрана труда и пожарная безопасность",
+        "Удалённая работа и гибридный график",
+        "SLA службы поддержки",
+        "Удалённая работа и гибридный график",
+        "Удалённая работа и гибридный график"
+      ],
+      "max_score": 0.000144,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11718.8
+    },
+    {
+      "id": "u12",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Когда день рождения генерального директора?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Кадровый регламент",
+        "Договорной регламент",
+        "Кадровый регламент",
+        "Договорной регламент",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.000219,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11574.8
+    },
+    {
+      "id": "u13",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Сколько у компании складов?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Удалённая работа и гибридный график",
+        "Договорной регламент",
+        "Регламент закупок",
+        "Договорной регламент"
+      ],
+      "max_score": 0.000787,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11509.0
+    },
+    {
+      "id": "u14",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Есть ли скидка для студентов?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.005807,
+      "confident": false,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11609.1
+    },
+    {
+      "id": "u15",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Какая гарантия на б/у оборудование?",
+      "answerable": false,
+      "expected_sources": [],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.272198,
+      "confident": true,
+      "expected_hit": false,
+      "content_hit": false,
+      "expected_in_candidates": false,
+      "leaks": [],
+      "passed": false,
+      "latency_ms": 12426.4
+    },
+    {
+      "id": "v01",
+      "kind": "version",
+      "role": "support",
+      "question": "Какой сейчас срок возврата товара надлежащего качества?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.961187,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13183.0
+    },
+    {
+      "id": "v02",
+      "kind": "version",
+      "role": "support",
+      "question": "Кто оплачивает обратную доставку при возврате качественного товара по актуальной версии?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Регламент закупок",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.756051,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13006.2
+    },
+    {
+      "id": "v03",
+      "kind": "version",
+      "role": "support",
+      "question": "Можно ли вернуть товар на 20-й день?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Регламент закупок",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.292552,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13055.3
+    },
+    {
+      "id": "v04",
+      "kind": "version",
+      "role": "support",
+      "question": "Сколько ждать возврата денег по актуальной версии?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.064318,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12757.1
+    },
+    {
+      "id": "v05",
+      "kind": "version",
+      "role": "support",
+      "question": "Какие товары не подлежат возврату по актуальной версии?",
+      "answerable": true,
+      "expected_sources": [
+        "Политика возврата и обмена"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Политика возврата и обмена",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.276879,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12735.4
+    },
+    {
+      "id": "wr01",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какой стандартный гарантийный срок на оборудование?",
+      "answerable": true,
+      "expected_sources": [
+        "Гарантийные обязательства"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Политика возврата и обмена",
+        "Регламент закупок"
+      ],
+      "max_score": 0.993761,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12116.9
+    },
+    {
+      "id": "wr02",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какая гарантия на серверы и системы хранения?",
+      "answerable": true,
+      "expected_sources": [
+        "Гарантийные обязательства"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Удалённая работа и гибридный график",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.989099,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12218.0
+    },
+    {
+      "id": "wr03",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какая гарантия на расходные материалы?",
+      "answerable": true,
+      "expected_sources": [
+        "Гарантийные обязательства"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.985216,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12238.0
+    },
+    {
+      "id": "wr04",
+      "kind": "fact",
+      "role": "support",
+      "question": "С какой даты начинается гарантийный срок?",
+      "answerable": true,
+      "expected_sources": [
+        "Гарантийные обязательства"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Регламент закупок",
+        "Политика возврата и обмена"
+      ],
+      "max_score": 0.533751,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 11978.2
+    },
+    {
+      "id": "wr05",
+      "kind": "fact",
+      "role": "support",
+      "question": "Что покрывает гарантия?",
+      "answerable": true,
+      "expected_sources": [
+        "Гарантийные обязательства"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Политика возврата и обмена"
+      ],
+      "max_score": 0.986801,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13280.4
+    },
+    {
+      "id": "wr06",
+      "kind": "fact",
+      "role": "support",
+      "question": "Покрывает ли гарантия повреждение жидкостью?",
+      "answerable": true,
+      "expected_sources": [
+        "Гарантийные обязательства"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Политика возврата и обмена",
+        "Гарантийные обязательства"
+      ],
+      "max_score": 0.969271,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 13503.5
+    },
+    {
+      "id": "wr07",
+      "kind": "fact",
+      "role": "support",
+      "question": "Сколько длится диагностика по гарантии?",
+      "answerable": true,
+      "expected_sources": [
+        "Гарантийные обязательства"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "SLA службы поддержки",
+        "Кадровый регламент"
+      ],
+      "max_score": 0.427435,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 14239.6
+    },
+    {
+      "id": "wr08",
+      "kind": "fact",
+      "role": "support",
+      "question": "Сколько длится гарантийный ремонт?",
+      "answerable": true,
+      "expected_sources": [
+        "Гарантийные обязательства"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Политика возврата и обмена",
+        "SLA службы поддержки"
+      ],
+      "max_score": 0.538493,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 14042.7
+    },
+    {
+      "id": "wr09",
+      "kind": "fact",
+      "role": "support",
+      "question": "Можно ли получить подменное оборудование на время ремонта?",
+      "answerable": true,
+      "expected_sources": [
+        "Гарантийные обязательства"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Удалённая работа и гибридный график",
+        "Охрана труда и пожарная безопасность",
+        "Политика возврата и обмена"
+      ],
+      "max_score": 0.785611,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12019.4
+    },
+    {
+      "id": "wr10",
+      "kind": "fact",
+      "role": "support",
+      "question": "Когда можно купить расширенную гарантию?",
+      "answerable": true,
+      "expected_sources": [
+        "Гарантийные обязательства"
+      ],
+      "forbidden_sources": [],
+      "top_titles": [
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Гарантийные обязательства",
+        "Политика возврата и обмена"
+      ],
+      "max_score": 0.993006,
+      "confident": true,
+      "expected_hit": true,
+      "content_hit": true,
+      "expected_in_candidates": true,
+      "leaks": [],
+      "passed": true,
+      "latency_ms": 12152.9
+    }
+  ]
+}
