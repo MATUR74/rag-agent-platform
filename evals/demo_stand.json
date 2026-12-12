@@ -1,0 +1,37 @@
+{
+  "tenant_id": "94f23ba0-b35a-415d-901a-71176145f376",
+  "users": {
+    "support": "27f372da-98cb-498c-b18e-dc4f4638962f",
+    "sales": "6e803fcc-fa0b-423c-a0a2-e348a1b15f1f",
+    "finance": "a6bc62aa-9039-4bf6-aabe-c54961f025cf"
+  },
+  "groups": {
+    "01_return_policy.pdf": "a1a72d65-69f6-4de6-84a0-855b6d5c03db",
+    "02_warranty.pdf": "02107955-52db-486e-aa03-1ff286632e4a",
+    "03_discounts.docx": "f3e18243-64c3-4549-a41a-82d2bc2e2b29",
+    "04_partner_price.docx": "1387500f-cf85-42ee-9b2d-a0af7f4dbcc7",
+    "05_contracts.pdf": "e3063004-c8a4-4a00-b2fe-ecc9f51ef262",
+    "06_sla.docx": "98e8235a-9206-45cd-94fa-e8cb67388307",
+    "07_procurement.docx": "03629204-b3dd-4c96-8003-5a21c292dc94",
+    "08_finance.pdf": "cf313cfa-20c2-40f2-bb39-3f8ae1f285bc",
+    "09_hr.pdf": "b455fdcb-0e7b-4cec-b192-212ac89ea7ab",
+    "10_remote_work.txt": "412178c7-a2e8-44e0-b81c-cf7b938271ad",
+    "11_security.txt": "f87de702-3d47-4db9-8001-4a18582a9bfe",
+    "12_safety.docx": "be63f359-96ff-4e6f-a85b-7c8ed7764fa4"
+  },
+  "documents": {
+    "01_return_policy.pdf": "6aef8c62-0922-497a-aa60-fbde0f7ded0b",
+    "02_warranty.pdf": "a2f159ec-97a9-46a4-af7d-031c085eca29",
+    "03_discounts.docx": "ef3ee79c-2592-41e0-8a89-12cea4722e1d",
+    "04_partner_price.docx": "0257247d-51de-4df6-9a31-bebc770cc293",
+    "05_contracts.pdf": "9fb4c3fa-539a-4cb5-b40b-b2af5b53a7db",
+    "06_sla.docx": "e3bac3f1-a2ac-49e9-9ee2-75a83e581b38",
+    "07_procurement.docx": "0ba5cebc-591f-4af5-bda2-1b1badba3dd0",
+    "08_finance.pdf": "619c9f12-3b8f-42d1-9cdb-0e857be7eb25",
+    "09_hr.pdf": "2e8d46fc-d3b0-4932-9e60-d621bb1fbc86",
+    "10_remote_work.txt": "689df763-19b5-40ed-b7f8-9f1d27b51af0",
+    "11_security.txt": "665320e2-d870-4cb7-996d-1d45880e14fa",
+    "12_safety.docx": "fc803cd6-e94f-478c-9b68-aa0e84c0aff4",
+    "01_return_policy_v2.pdf": "a80be134-0a2c-42bf-83c7-62d4d3b33834"
+  }
+}

@@ -1,13 +1,18 @@
-"""Embedding pipeline: SHA-256, deduplication and batched Gemini calls.
+"""Embedding pipeline: SHA-256, deduplication and batched provider calls.
 
 Deduplication is ACL-independent: a vector depends only on the text and the
 model, so a chunk already embedded in any document of the tenant can be reused.
+
+Two providers implement :class:`EmbeddingProvider`: a remote API one and a
+local ONNX one. The choice is configuration (``EMBEDDING_PROVIDER``), so the
+same pipeline runs with or without an external key.
 """
 
 from __future__ import annotations
 
 import asyncio
 import hashlib
+from collections.abc import Callable
 from typing import Protocol
 from uuid import UUID
 
@@ -42,8 +47,8 @@ def content_hashes(drafts: list[ChunkDraft]) -> list[str]:
     return [content_hash(draft.content) for draft in drafts]
 
 
-class GeminiEmbeddingProvider:
-    """Gemini Embeddings with bounded retries on rate limits and 5xx."""
+class RemoteEmbeddingProvider:
+    """Remote embeddings API with bounded retries on rate limits and 5xx."""
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
@@ -110,6 +115,86 @@ class GeminiEmbeddingProvider:
                     raise EmbeddingError("Embedding dimension does not match EMBEDDING_DIM")
             return vectors
         raise EmbeddingError("Embedding request failed") from last_error
+
+
+ModelFactory = Callable[[], object]
+
+
+class LocalEmbeddingProvider:
+    """Local ONNX embeddings: no API key, no torch, works fully offline.
+
+    The model is loaded on first use (a few hundred milliseconds) and then kept
+    in memory. Encoding runs in a worker thread so the event loop is not
+    blocked while a batch of chunks is embedded.
+    """
+
+    def __init__(self, settings: Settings, model_factory: ModelFactory | None = None) -> None:
+        self._settings = settings
+        self._model_factory = model_factory
+        self._model: object | None = None
+        self._load_lock = asyncio.Lock()
+
+    async def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return await self._embed(texts, prefix=self._settings.local_embedding_passage_prefix)
+
+    async def embed_query(self, text: str) -> list[float]:
+        vectors = await self._embed([text], prefix=self._settings.local_embedding_query_prefix)
+        return vectors[0]
+
+    async def _embed(self, texts: list[str], *, prefix: str) -> list[list[float]]:
+        if not texts:
+            return []
+        model = await self._ensure_model()
+        prepared = [f"{prefix}{text}" if prefix else text for text in texts]
+        vectors = await asyncio.to_thread(self._encode, model, prepared)
+        if len(vectors) != len(texts):
+            raise EmbeddingError("Local embedding model returned a different number of vectors")
+        dim = self._settings.embedding_dim
+        for vector in vectors:
+            if len(vector) != dim:
+                raise EmbeddingError("Embedding dimension does not match EMBEDDING_DIM")
+        return vectors
+
+    async def _ensure_model(self) -> object:
+        if self._model is not None:
+            return self._model
+        async with self._load_lock:
+            if self._model is None:
+                if self._model_factory is not None:
+                    self._model = self._model_factory()
+                else:
+                    self._model = await asyncio.to_thread(self._load_model)
+        return self._model
+
+    def _load_model(self) -> object:
+        try:
+            from fastembed import TextEmbedding
+        except ImportError as exc:
+            raise EmbeddingError(
+                "fastembed is not installed; install the 'local-embeddings' extra"
+            ) from exc
+        cache_dir = self._settings.local_embedding_cache_dir or None
+        try:
+            return TextEmbedding(
+                model_name=self._settings.local_embedding_model,
+                cache_dir=cache_dir,
+            )
+        except Exception as exc:  # noqa: BLE001 - onnxruntime errors vary
+            raise EmbeddingError("Local embedding model failed to load") from exc
+
+    @staticmethod
+    def _encode(model: object, texts: list[str]) -> list[list[float]]:
+        encode = getattr(model, "embed", None)
+        if encode is None:
+            raise EmbeddingError("Local embedding model has no embed() method")
+        return [[float(value) for value in vector] for vector in encode(texts)]
+
+
+def build_embedding_provider(settings: Settings) -> EmbeddingProvider:
+    """Return the provider selected by ``EMBEDDING_PROVIDER``."""
+    if settings.embedding_provider == "local":
+        return LocalEmbeddingProvider(settings)
+    return RemoteEmbeddingProvider(settings)
 
 
 async def load_cached_embeddings(

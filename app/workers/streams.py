@@ -7,6 +7,7 @@ from typing import Any
 
 from redis.asyncio import Redis
 from redis.exceptions import ResponseError
+from redis.exceptions import TimeoutError as RedisTimeoutError
 
 from app.schemas.contracts import IngestionStreamEvent
 
@@ -62,13 +63,18 @@ async def read_events(
     count: int,
     block_ms: int,
 ) -> list[StreamMessage]:
-    raw = await redis.xreadgroup(
-        groupname=group,
-        consumername=consumer,
-        streams={stream: ">"},
-        count=count,
-        block=block_ms,
-    )
+    try:
+        raw = await redis.xreadgroup(
+            groupname=group,
+            consumername=consumer,
+            streams={stream: ">"},
+            count=count,
+            block=block_ms,
+        )
+    except RedisTimeoutError:
+        # A blocked XREADGROUP may outlive the socket timeout. No entry was
+        # delivered in that case, so an empty batch is the correct answer.
+        return []
     return _to_messages(raw)
 
 

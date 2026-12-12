@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import text
@@ -54,6 +55,16 @@ class RAGService:
             return
         async with self.telemetry.span(name, trace_id=trace_id, metadata=dict(metadata)) as span:
             yield span
+
+    @staticmethod
+    def _update_span(span: Any, **metadata: object) -> None:
+        """Attach outcome metadata to the root span; never fail the request."""
+        if span is None:
+            return
+        try:
+            span.update(metadata=metadata)
+        except Exception as exc:  # noqa: BLE001 - tracing is optional
+            logger.debug("span_update_failed", extra={"error": type(exc).__name__})
 
     async def retrieve_and_rerank(
         self,
@@ -128,6 +139,35 @@ class RAGService:
         trace_id: UUID,
         use_cache: bool = True,
     ) -> AsyncIterator[SSEStreamEvent]:
+        """Stream an answer inside one root span so the trace reads as a tree."""
+        async with self._span(
+            "rag.answer",
+            trace_id,
+            tenant_id=str(tenant_id),
+            cache_enabled=bool(use_cache),
+        ) as span:
+            async for event in self._ask_stream_inner(
+                tenant_id=tenant_id,
+                user_id=user_id,
+                user_roles=user_roles,
+                query=query,
+                trace_id=trace_id,
+                use_cache=use_cache,
+                span=span,
+            ):
+                yield event
+
+    async def _ask_stream_inner(
+        self,
+        *,
+        tenant_id: UUID,
+        user_id: UUID,
+        user_roles: list[str],
+        query: str,
+        trace_id: UUID,
+        use_cache: bool,
+        span: Any,
+    ) -> AsyncIterator[SSEStreamEvent]:
         kb_version = await self.cache.kb_version(tenant_id)
         async with self._span("rag.embed", trace_id, tenant_id=str(tenant_id)):
             embedding = await self.embedder.embed_query(query)
@@ -140,6 +180,12 @@ class RAGService:
                 embedding=embedding,
             )
             if cached is not None:
+                self._update_span(
+                    span,
+                    cached=True,
+                    grounded=cached.grounded,
+                    chunks=len(cached.citations),
+                )
                 for piece in _split_for_stream(cached.answer):
                     yield SSEStreamEvent(event="token", data=piece)
                 yield SSEStreamEvent(event="citations", data=cached.citations)
@@ -163,6 +209,12 @@ class RAGService:
             trace_id=trace_id,
         )
         if not retrieval.is_confident:
+            self._update_span(
+                span,
+                refused=True,
+                reason="below_threshold",
+                max_score=retrieval.max_score,
+            )
             response = AskResponse(
                 answer=REFUSAL_TEXT,
                 citations=[],
@@ -199,6 +251,7 @@ class RAGService:
         )
         if not bundle.chunks:
             # Nothing survived the context budget: treat as "no information".
+            self._update_span(span, refused=True, reason="empty_context")
             yield SSEStreamEvent(event="token", data=REFUSAL_TEXT)
             yield SSEStreamEvent(event="done", data=None)
             return
@@ -227,6 +280,15 @@ class RAGService:
 
         answer = "".join(parts).strip()
         citations = build_citations(answer, bundle.chunks)
+        self._update_span(
+            span,
+            refused=False,
+            grounded=True,
+            chunks=len(bundle.chunks),
+            cited=len(citations),
+            max_score=retrieval.max_score,
+            pii_masked=bundle.pii_masked,
+        )
         response = AskResponse(
             answer=answer,
             citations=citations,

@@ -13,6 +13,7 @@ from app.api.v1 import health
 from app.api.v1 import router as api_v1_router
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
+from app.core.llm import close_shared_http_client
 from app.core.logging import configure_logging, get_logger
 from app.core.middleware import TraceMiddleware
 from app.core.rate_limiter import DailyQuota, RateLimiter
@@ -22,15 +23,15 @@ from app.db.session import database_ping, dispose_engine, get_session_factory
 from app.services.agent.checkpointer import open_checkpointer
 from app.services.agent.graph import (
     AgentRuntime,
-    GeminiAgentBrain,
+    PromptAgentBrain,
     build_agent_graph,
 )
 from app.services.agent.pii_guard import AgentPiiGuard
-from app.services.ingestion.embedder import GeminiEmbeddingProvider
+from app.services.ingestion.embedder import build_embedding_provider
 from app.services.ingestion.storage import ObjectStorage
 from app.services.pii_guard import PiiMasker
 from app.services.rag.cache import SemanticCache
-from app.services.rag.generator import GeminiAnswerGenerator
+from app.services.rag.generator import StreamingAnswerGenerator
 from app.services.rag.reranker import CrossEncoderReranker
 from app.services.rag.retriever import RAGRetriever
 from app.services.rag.service import RAGService
@@ -67,9 +68,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     rag_service = RAGService(
         retriever=RAGRetriever(session_factory, settings),
         reranker=CrossEncoderReranker(settings),
-        generator=GeminiAnswerGenerator(settings),
+        generator=StreamingAnswerGenerator(settings),
         cache=cache,
-        embedder=GeminiEmbeddingProvider(settings),
+        embedder=build_embedding_provider(settings),
         masker=PiiMasker(redis_client, secret=settings.jwt_secret),
         settings=settings,
         session_factory=session_factory,
@@ -86,7 +87,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     agent_pii = AgentPiiGuard(redis_client, secret=settings.jwt_secret)
     agent_graph = build_agent_graph(
-        brain=GeminiAgentBrain(settings),
+        brain=PromptAgentBrain(settings),
         session_factory=session_factory,
         rag_service=rag_service,
         pii=agent_pii,
@@ -118,6 +119,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     )
     yield
     await exit_stack.aclose()
+    await close_shared_http_client()
     telemetry.shutdown()
     await redis_manager.close()
     await dispose_engine()

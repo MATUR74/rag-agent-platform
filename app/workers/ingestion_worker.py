@@ -43,7 +43,7 @@ from app.services.ingestion.chunker import chunk_blocks
 from app.services.ingestion.embedder import (
     EmbeddingError,
     EmbeddingProvider,
-    GeminiEmbeddingProvider,
+    build_embedding_provider,
     embed_chunks,
     load_cached_embeddings,
 )
@@ -420,7 +420,7 @@ async def _main() -> None:
         redis=redis,
         session_factory=get_session_factory(),
         storage=storage,
-        provider=GeminiEmbeddingProvider(settings),
+        provider=build_embedding_provider(settings),
         settings=settings,
     )
     _install_stop_handlers(worker)

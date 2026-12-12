@@ -14,7 +14,6 @@ htmlcov/
 .env
 .env.*
 !.env.example
-!.env.example
 
 # IDE
 .idea/
@@ -26,4 +25,5 @@ Thumbs.db
 
 # Local data
 .data/
+.cache/
 *.log

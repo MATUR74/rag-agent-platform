@@ -10,6 +10,7 @@ from __future__ import annotations
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from contextvars import ContextVar
 from typing import Any
 from uuid import UUID
 
@@ -17,6 +18,13 @@ from app.core.config import Settings
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)
+
+# Langfuse trace id of the span that is currently open in this task. Used to
+# nest child spans without asking the SDK for the active context (which logs an
+# error when no span is open).
+_active_langfuse_trace: ContextVar[str | None] = ContextVar(
+    "active_langfuse_trace", default=None
+)
 
 
 class _NoopSpan:
@@ -56,15 +64,22 @@ class Telemetry:
     ) -> AsyncIterator[Any]:
         started = time.perf_counter()
         context_manager = None
+        langfuse_trace_id: str | None = None
+        token = None
         if self._client is not None:
             try:
                 langfuse_trace_id = self._client.create_trace_id(seed=str(trace_id))
-                context_manager = self._client.start_as_current_observation(
-                    name=name,
-                    as_type="span",
-                    trace_context={"trace_id": langfuse_trace_id},
-                    metadata=metadata or {},
-                )
+                kwargs: dict[str, Any] = {
+                    "name": name,
+                    "as_type": "span",
+                    "metadata": metadata or {},
+                }
+                # Reuse the active span as the parent when it belongs to this
+                # trace. Passing trace_context again would attach a random
+                # phantom parent and break the tree.
+                if _active_langfuse_trace.get() != langfuse_trace_id:
+                    kwargs["trace_context"] = {"trace_id": langfuse_trace_id}
+                context_manager = self._client.start_as_current_observation(**kwargs)
             except Exception as exc:  # noqa: BLE001 - tracing is optional
                 logger.warning("langfuse_span_failed", extra={"error": type(exc).__name__})
                 context_manager = None
@@ -73,6 +88,8 @@ class Telemetry:
         if context_manager is not None:
             try:
                 span = context_manager.__enter__()
+                if langfuse_trace_id is not None:
+                    token = _active_langfuse_trace.set(langfuse_trace_id)
             except Exception as exc:  # noqa: BLE001 - tracing is optional
                 logger.warning("langfuse_span_failed", extra={"error": type(exc).__name__})
                 context_manager = None
@@ -88,6 +105,8 @@ class Telemetry:
                         "langfuse_span_close_failed",
                         extra={"error": type(exc).__name__},
                     )
+            if token is not None:
+                _active_langfuse_trace.reset(token)
             duration_ms = round((time.perf_counter() - started) * 1000, 2)
             logger.debug(
                 "span_finished",

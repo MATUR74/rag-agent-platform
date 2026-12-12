@@ -8,11 +8,14 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import json
 import random
 import re
 import time
 from collections.abc import AsyncIterator
 from typing import Protocol
+
+import httpx
 
 from app.core.config import Settings
 from app.core.logging import get_logger, trace_id_ctx
@@ -22,6 +25,18 @@ logger = get_logger(__name__)
 
 class LLMError(Exception):
     """All models failed or the provider returned an unrecoverable error."""
+
+
+class ProviderError(LLMError):
+    """The provider answered with an HTTP error status.
+
+    The status code is kept as an attribute so the retry policy can tell a
+    rate limit from a malformed request without parsing the message.
+    """
+
+    def __init__(self, status_code: int, body: str) -> None:
+        super().__init__(f"provider returned {status_code}: {body[:300]}")
+        self.status_code = status_code
 
 
 class LLMTransport(Protocol):
@@ -79,6 +94,118 @@ class GeminiTransport:
             text = getattr(chunk, "text", None)
             if text:
                 yield str(text)
+
+
+async def _iter_sse_text(response: httpx.Response) -> AsyncIterator[str]:
+    """Yield text deltas from an OpenAI-style ``text/event-stream`` body."""
+    async for line in response.aiter_lines():
+        line = line.strip()
+        if not line or line.startswith(":") or not line.startswith("data:"):
+            continue
+        data = line[len("data:") :].strip()
+        if data == "[DONE]":
+            return
+        try:
+            parsed = json.loads(data)
+        except json.JSONDecodeError:
+            logger.warning("llm_sse_chunk_skipped")
+            continue
+        if isinstance(parsed.get("error"), dict):
+            message = str(parsed["error"].get("message", "provider error"))
+            raise LLMError(message)
+        choices = parsed.get("choices") or []
+        if not choices:
+            continue
+        choice = choices[0]
+        delta = choice.get("delta") or {}
+        text = delta.get("content") or (choice.get("message") or {}).get("content")
+        if text:
+            yield str(text)
+
+
+_shared_client: httpx.AsyncClient | None = None
+_shared_base_url: str | None = None
+
+
+def _shared_http_client(settings: Settings) -> httpx.AsyncClient:
+    """One connection pool per process: TLS handshakes are not free on TTFT."""
+    global _shared_client, _shared_base_url
+    base_url = settings.llm_base_url.strip().rstrip("/")
+    if _shared_client is None or _shared_base_url != base_url:
+        if not base_url:
+            raise LLMError("LLM_BASE_URL is empty")
+        _shared_client = httpx.AsyncClient(
+            base_url=f"{base_url}/",
+            timeout=httpx.Timeout(
+                connect=settings.llm_connect_timeout_seconds,
+                read=settings.llm_read_timeout_seconds,
+                write=30.0,
+                pool=10.0,
+            ),
+            limits=httpx.Limits(max_connections=64, max_keepalive_connections=16),
+        )
+        _shared_base_url = base_url
+    return _shared_client
+
+
+async def close_shared_http_client() -> None:
+    """Release the shared pool on shutdown."""
+    global _shared_client, _shared_base_url
+    if _shared_client is not None:
+        await _shared_client.aclose()
+    _shared_client = None
+    _shared_base_url = None
+
+
+class OpenAICompatTransport:
+    """Streaming transport for OpenAI-compatible ``/chat/completions`` APIs.
+
+    Works with hosted gateways as well as self-hosted inference servers: the
+    endpoint and model are configuration, not code.
+    """
+
+    def __init__(self, settings: Settings, client: httpx.AsyncClient | None = None) -> None:
+        self._settings = settings
+        self._client = client
+
+    def _ensure_client(self) -> httpx.AsyncClient:
+        if self._client is not None:
+            return self._client
+        return _shared_http_client(self._settings)
+
+    async def stream(
+        self,
+        *,
+        model: str,
+        prompt: str,
+        system: str,
+        temperature: float,
+        response_mime_type: str | None = None,
+    ) -> AsyncIterator[str]:
+        payload: dict[str, object] = {
+            "model": model,
+            "stream": True,
+            "temperature": temperature,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": prompt},
+            ],
+        }
+        if response_mime_type:
+            payload["response_format"] = {"type": "json_object"}
+        client = self._ensure_client()
+        headers = {
+            "Authorization": f"Bearer {self._settings.llm_api_key}",
+            "Accept": "text/event-stream",
+        }
+        async with client.stream(
+            "POST", "chat/completions", json=payload, headers=headers
+        ) as response:
+            if response.status_code >= 400:
+                body = (await response.aread()).decode("utf-8", "replace")
+                raise ProviderError(response.status_code, body)
+            async for text in _iter_sse_text(response):
+                yield text
 
 
 class CircuitBreaker:
@@ -209,12 +336,19 @@ class ResilientLLM:
         return "".join(chunks)
 
 
+def build_llm_transport(settings: Settings) -> LLMTransport:
+    """Pick the transport from configuration; the rest of the stack is unaware."""
+    if settings.llm_provider == "openai_compatible":
+        return OpenAICompatTransport(settings)
+    return GeminiTransport(settings)
+
+
 def build_default_llm(settings: Settings) -> ResilientLLM:
     models = [settings.llm_primary]
     if settings.llm_fallback != settings.llm_primary:
         models.append(settings.llm_fallback)
     return ResilientLLM(
-        GeminiTransport(settings),
+        build_llm_transport(settings),
         models=models,
         max_retries=settings.llm_max_retries,
         base_delay=settings.llm_retry_base_seconds,

@@ -142,7 +142,7 @@ def build_citations(answer: str, chunks: list[RetrievedChunk]) -> list[CitationI
     return citations
 
 
-class GeminiAnswerGenerator:
+class StreamingAnswerGenerator:
     """Streaming generator backed by the resilient LLM client."""
 
     def __init__(self, settings: Settings, llm: ResilientLLM | None = None) -> None:

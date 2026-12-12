@@ -23,19 +23,29 @@ class FakeLangfuse:
         self.fail = fail
         self.spans: list[dict] = []
         self.flushed = False
+        self.current_trace_id: str | None = None
 
     def create_trace_id(self, *, seed: str | None = None) -> str:
         return f"lf-{seed}"
+
+    def get_current_trace_id(self) -> str | None:
+        return self.current_trace_id
+
+    def flush(self) -> None:
+        self.flushed = True
 
     @contextmanager
     def start_as_current_observation(self, **kwargs):
         if self.fail:
             raise RuntimeError("langfuse down")
         self.spans.append(kwargs)
-        yield FakeObservation()
-
-    def flush(self) -> None:
-        self.flushed = True
+        previous = self.current_trace_id
+        incoming = kwargs.get("trace_context") or {}
+        self.current_trace_id = incoming.get("trace_id", previous)
+        try:
+            yield FakeObservation()
+        finally:
+            self.current_trace_id = previous
 
 
 def _settings(**overrides) -> Settings:
@@ -54,6 +64,22 @@ async def test_spans_use_the_request_trace_id() -> None:
     assert span["name"] == "rag.search"
     assert span["trace_context"]["trace_id"] == f"lf-{trace_id}"
     assert span["metadata"] == {"tenant_id": "t"}
+
+
+@pytest.mark.asyncio
+async def test_nested_spans_reuse_the_active_trace_context() -> None:
+    client = FakeLangfuse()
+    telemetry = Telemetry(_settings(), client=client)  # type: ignore[arg-type]
+    trace_id = uuid4()
+    async with telemetry.span("rag.answer", trace_id=trace_id):
+        async with telemetry.span("rag.search", trace_id=trace_id):
+            pass
+        async with telemetry.span("rag.generate", trace_id=trace_id):
+            pass
+    root, search, generate = client.spans
+    assert root["trace_context"]["trace_id"] == f"lf-{trace_id}"
+    assert "trace_context" not in search
+    assert "trace_context" not in generate
 
 
 @pytest.mark.asyncio

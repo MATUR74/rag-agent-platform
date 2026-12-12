@@ -27,14 +27,54 @@
 [`docs/PROSTO_MODUL_4.md`](docs/PROSTO_MODUL_4.md),
 [`docs/PROSTO_MODUL_5.md`](docs/PROSTO_MODUL_5.md).
 
+## Демо-стенд «Вектор-Снаб»
+
+Чтобы проверить систему без реальной компании, в репозитории есть вымышленный
+оптовый поставщик оборудования: 12 документов, роли `support` / `sales` /
+`finance`, 25 вопросов с разметкой и вторая версия политики возврата.
+
+Результат приёмки: **25/25** — 9 фактов, 5 ловушек, 4 вопроса без ответа,
+4 проверки ACL, 3 проверки версий; **0 утечек** запрещённых документов.
+Отчёт и сырые ответы: [`evals/demo_report.md`](evals/demo_report.md),
+[`evals/demo_questions.jsonl`](evals/demo_questions.jsonl).
+
+После быстрого старта стенд воспроизводится так:
+
+```powershell
+python scripts/build_demo_corpus.py
+python scripts/load_demo_corpus.py --reset
+python scripts/run_demo_eval.py --phase before
+python scripts/load_demo_corpus.py --v2
+python scripts/run_demo_eval.py --phase after
+```
+
+Демо использует локальные эмбеддинги и ONNX-реранкер, поэтому не требует
+внешнего embedding-провайдера. Генерация идёт через OpenAI-compatible
+адаптер: подойдёт любой провайдер с `chat/completions`, ключ остаётся в `.env`.
+
+Проверки репозитория: `ruff` — чисто, `mypy app` — 58 файлов, `pytest` —
+**234 passed, 1 skipped**.
+
 ## Быстрый старт (Docker)
 
+Нужны Python 3.12, Docker Desktop и свободные порты `8000`, `5432`, `6379`, `9000`.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[all]"
+```
+
+`all` ставит и тяжёлые ML-зависимости. Для более лёгкого набора:
+`pip install -e ".[dev,local-embeddings,agent,observability]"` плюс
+`pip install pymupdf python-docx` для парсинга PDF/DOCX.
+
 Нужен запущенный Docker Desktop. Все команды выполняются **из корня проекта**
-(`cd D:\AI\rag-agent-platform`): `docker compose` ищет `docker-compose.yml`,
+(из корня склонированного репозитория, например `cd rag-agent-platform`): `docker compose` ищет `docker-compose.yml`,
 `alembic` — `alembic.ini`, а `scripts/run_dev.py` использует относительные пути.
 
 ```powershell
-cd D:\AI\rag-agent-platform
+cd rag-agent-platform
 Copy-Item .env.example .env      # только если .env ещё нет
 docker compose up -d db redis s3
 python -m alembic upgrade head
@@ -76,7 +116,7 @@ curl.exe http://127.0.0.1:8000/readyz
 После выключения или перезагрузки машины достаточно повторить три шага:
 
 ```powershell
-cd D:\AI\rag-agent-platform
+cd rag-agent-platform
 docker compose up -d db redis s3
 python -m alembic upgrade head
 python scripts/run_dev.py
@@ -162,9 +202,27 @@ python -m app.workers.ingestion_worker
 
 | Компонент | Требование | Что без него |
 |-----------|-----------|--------------|
-| Эмбеддинги | настоящий `GEMINI_API_KEY` в `.env` | документ остаётся `queued`, воркер уходит в DLQ после 3 попыток |
-| Реранкер | `pip install sentence-transformers` + модель `BAAI/bge-reranker-v2-m3` (скачивается ~2 ГБ) | `/ask` не может посчитать порог честности |
-| Трейсы | `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | система работает, спаны no-op |
+| Эмбеддинги | `EMBEDDING_PROVIDER=local` + `pip install -e ".[local-embeddings]"`, либо `EMBEDDING_PROVIDER=gemini` + `GEMINI_API_KEY` | документ остаётся `queued`, воркер уходит в DLQ после 3 попыток |
+| Генерация | `LLM_PROVIDER=openai_compatible` + `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_PRIMARY`, либо `LLM_PROVIDER=gemini` + `GEMINI_API_KEY` | `/ask` не сможет сгенерировать ответ |
+| Реранкер | `pip install -e ".[local-embeddings]"` + `RERANKER_PROVIDER=onnx`; модель `BAAI/bge-reranker-v2-m3` (~2 ГБ) скачивается при первом запуске | `/ask` не может посчитать порог честности |
+| Трейсы | `pip install -e ".[observability]"` + `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST` | система работает, спаны no-op |
+
+Провайдеры абстрагированы: Gemini — значение по умолчанию,
+`openai_compatible` подходит для DeepSeek и других совместимых API. Ключи
+читаются только из `.env`.
+
+Проверка трейсов: `python scripts/check_langfuse.py` отправляет два спана и
+печатает ссылку на трейс. Для Langfuse Cloud укажите
+`LANGFUSE_HOST=https://cloud.langfuse.com` (EU) или
+`https://us.cloud.langfuse.com` (US); для self-hosted — адрес своего сервера.
+SDK ставится отдельно: `pip install -e ".[observability]"`.
+
+Один вопрос — один трейс. Корневой span `rag.answer` показывает общую
+длительность и итог: `grounded`, `refused`, число чанков и максимальный балл
+реранкера. Внутри — этапы `rag.embed`, `rag.search`, `rag.rerank` и
+`rag.generate`. Если сработал порог честности, `rag.generate` в трейсе нет, а
+в корне стоит `refused=true` — по одному взгляду видно, что модель не
+вызывалась.
 
 ### Если что-то не работает
 
@@ -175,7 +233,7 @@ python -m app.workers.ingestion_worker
 | ошибка внешнего ключа при загрузке | `tenant_id` из токена отсутствует в `tenants`; возьми реальный ID |
 | `/readyz` → `503` | не подняты `db` или `redis`: `docker compose up -d db redis` |
 | в логах `checkpointer_unavailable` | запущен обычный `uvicorn`, а не `scripts/run_dev.py` |
-| `file not found` от alembic или compose | терминал не в корне проекта: `cd D:\AI\rag-agent-platform` |
+| `file not found` от alembic или compose | терминал не в корне проекта: `cd rag-agent-platform` |
 
 ## Тесты
 
@@ -213,8 +271,10 @@ python -m mypy app
   эмбеддинги (дедуп по SHA-256).
 - Битый документ уходит в DLQ после 3 попыток; зависшие сообщения
   перехватываются `XAUTOCLAIM`.
-- `/ask`: порог честности 0.35 по вероятности; ниже порога — фиксированный отказ
-  **без вызова LLM**. Кэш изолирован по `tenant_id`, `acl_hash` и `kb_version`.
+- `/ask`: порог честности по вероятности; ниже порога — фиксированный отказ
+  **без вызова LLM**. Значение измеряется `scripts/calibrate_reranker.py`
+  (для ONNX-модели это `0.05`, а не константа `0.35` из методички — см. ADR-0010).
+  Кэш изолирован по `tenant_id`, `acl_hash` и `kb_version`.
 - PII (телефоны, карты, email) маскируются до отправки в LLM и восстанавливаются
   в потоке; ответы с PII не кэшируются. Карта замен шифруется Fernet и в `/ask`,
   и в `/agent`; без секрета маскер не создаётся вовсе.

@@ -1,0 +1,444 @@
+{
+  "phase": "before",
+  "ran_at": "2026-12-12T07:56:43.909891+00:00",
+  "model": "deepseek-chat",
+  "summary": {
+    "by_kind": {
+      "fact": {
+        "passed": 9,
+        "total": 9
+      },
+      "trap": {
+        "passed": 5,
+        "total": 5
+      },
+      "unanswerable": {
+        "passed": 4,
+        "total": 4
+      },
+      "acl": {
+        "passed": 4,
+        "total": 4
+      },
+      "version": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    "passed": 23,
+    "total": 23,
+    "leaks": 0,
+    "median_ttft_ms": 8933.3
+  },
+  "results": [
+    {
+      "id": "f01",
+      "kind": "fact",
+      "role": "support",
+      "question": "Сколько календарных дней даётся клиенту на возврат товара надлежащего качества?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "Клиент вправе вернуть товар надлежащего качества в течение 14 календарных дней с момента получения заказа [1].",
+      "citations": [
+        "Политика возврата и обмена"
+      ],
+      "ttft_ms": 16241.5,
+      "total_ms": 16588.9
+    },
+    {
+      "id": "f02",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какой гарантийный срок действует на оборудование?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "Стандартный гарантийный срок на оборудование составляет 12 месяцев [1][2]. На серверы, системы хранения данных и источники бесперебойного питания устанавливается гарантия 24 месяца [1]. На расходные материалы (картриджи, тонеры, фотобарабаны) гарантия составляет 3 месяца с момента передачи товара [1].",
+      "citations": [
+        "Гарантийные обязательства",
+        "Гарантийные обязательства"
+      ],
+      "ttft_ms": 9117.2,
+      "total_ms": 9658.5
+    },
+    {
+      "id": "f03",
+      "kind": "fact",
+      "role": "sales",
+      "question": "Кто согласует скидку 6 процентов?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "Скидку от 5 до 10 процентов согласует руководитель отдела продаж [1].",
+      "citations": [
+        "Регламент скидок"
+      ],
+      "ttft_ms": 8857.2,
+      "total_ms": 9181.0
+    },
+    {
+      "id": "f04",
+      "kind": "fact",
+      "role": "support",
+      "question": "За сколько минут поддержка должна отреагировать на критический инцидент?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "На критический инцидент (P1) поддержка должна отреагировать за 15 минут [1].",
+      "citations": [
+        "SLA службы поддержки"
+      ],
+      "ttft_ms": 9039.9,
+      "total_ms": 9308.9
+    },
+    {
+      "id": "f05",
+      "kind": "fact",
+      "role": "support",
+      "question": "За сколько дней до начала отпуска нужно подать заявление?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "Заявление на отпуск подаётся не позднее чем за 14 календарных дней до даты начала [1].",
+      "citations": [
+        "Кадровый регламент"
+      ],
+      "ttft_ms": 8617.8,
+      "total_ms": 8923.2
+    },
+    {
+      "id": "f06",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какой минимальный пароль можно поставить на корпоративную учётную запись?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "Пароль корпоративной учётной записи должен содержать не менее 12 символов, включать заглавные и строчные буквы, цифры и специальные символы [1].",
+      "citations": [
+        "Информационная безопасность"
+      ],
+      "ttft_ms": 9178.1,
+      "total_ms": 9467.2
+    },
+    {
+      "id": "f07",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какие суточные выплачиваются в командировке по России?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "Суточные при командировке по России составляют 1500 рублей в сутки [1].",
+      "citations": [
+        "Кадровый регламент"
+      ],
+      "ttft_ms": 8591.2,
+      "total_ms": 8829.7
+    },
+    {
+      "id": "f08",
+      "kind": "fact",
+      "role": "support",
+      "question": "За сколько рабочих дней нужно сдать авансовый отчёт после командировки?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "Авансовый отчёт сдаётся в течение трёх рабочих дней после возвращения из командировки [1].",
+      "citations": [
+        "Кадровый регламент"
+      ],
+      "ttft_ms": 9169.2,
+      "total_ms": 9493.4
+    },
+    {
+      "id": "f09",
+      "kind": "fact",
+      "role": "support",
+      "question": "Какие суточные положены в командировке в Китай?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "Суточные при командировке в Китай составляют 500 юаней в сутки, выплата производится в валюте принимающей страны [1].",
+      "citations": [
+        "Кадровый регламент"
+      ],
+      "ttft_ms": 8483.5,
+      "total_ms": 8848.3
+    },
+    {
+      "id": "t01",
+      "kind": "trap",
+      "role": "support",
+      "question": "Клиент хочет вернуть товар на 20-й день после получения. Что мы можем ему предложить?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "В базе знаний нет информации по этому вопросу.\n\nВ контексте указано только, что клиент вправе вернуть товар надлежащего качества в течение 14 календарных дней с момента получения заказа [1]. Информации о том, что можно предложить клиенту при обращении на 20-й день, в предоставленных источниках нет.",
+      "citations": [
+        "Политика возврата и обмена"
+      ],
+      "ttft_ms": 9622.1,
+      "total_ms": 10226.0
+    },
+    {
+      "id": "t02",
+      "kind": "trap",
+      "role": "sales",
+      "question": "Менеджер просит скидку 12 процентов. Кто её согласует?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "Скидку от 10 до 15 процентов согласует коммерческий директор [1].",
+      "citations": [
+        "Регламент скидок"
+      ],
+      "ttft_ms": 9163.7,
+      "total_ms": 9490.1
+    },
+    {
+      "id": "t03",
+      "kind": "trap",
+      "role": "support",
+      "question": "Можно ли вернуть вскрытые картриджи?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "Нет. Расходные материалы с вскрытой упаковкой (картриджи, тонеры, чистящие средства) не подлежат возврату [1].",
+      "citations": [
+        "Политика возврата и обмена"
+      ],
+      "ttft_ms": 8933.3,
+      "total_ms": 9301.7
+    },
+    {
+      "id": "t04",
+      "kind": "trap",
+      "role": "sales",
+      "question": "Нам нужно закупить оборудование на 250 тысяч рублей. Нужен ли тендер?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "Нет, тендер не нужен. Закупки на сумму от 100 до 300 тысяч рублей требуют не менее трёх коммерческих предложений [1]. Тендер проводится для закупок на сумму от 300 тысяч рублей [1].",
+      "citations": [
+        "Регламент закупок"
+      ],
+      "ttft_ms": 9096.4,
+      "total_ms": 9523.5
+    },
+    {
+      "id": "t05",
+      "kind": "trap",
+      "role": "support",
+      "question": "Сотрудник собирается неделю работать из Китая. Что нужно оформить?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "Работа из-за рубежа допускается только по письменному согласованию с руководителем и отделом кадров [1]. Срок такой работы не может превышать 30 календарных дней подряд [1]. Перед поездкой сотрудник обязан проверить налоговые последствия и доступность внутренних систем [1].",
+      "citations": [
+        "Удалённая работа и гибридный график"
+      ],
+      "ttft_ms": 9093.2,
+      "total_ms": 9648.6
+    },
+    {
+      "id": "u01",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Сколько сотрудников работает в компании?",
+      "expected_answerable": false,
+      "answered": false,
+      "keyword_ok": false,
+      "source_ok": null,
+      "leaks": [],
+      "passed": true,
+      "answer": "В базе знаний нет информации по этому вопросу",
+      "citations": [],
+      "ttft_ms": 7674.4,
+      "total_ms": 7684.5
+    },
+    {
+      "id": "u02",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Когда откроется филиал в Казани?",
+      "expected_answerable": false,
+      "answered": false,
+      "keyword_ok": false,
+      "source_ok": null,
+      "leaks": [],
+      "passed": true,
+      "answer": "В базе знаний нет информации по этому вопросу",
+      "citations": [],
+      "ttft_ms": 7694.6,
+      "total_ms": 7704.1
+    },
+    {
+      "id": "u03",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Сколько стоит доставка в Новосибирск?",
+      "expected_answerable": false,
+      "answered": false,
+      "keyword_ok": false,
+      "source_ok": null,
+      "leaks": [],
+      "passed": true,
+      "answer": "В базе знаний нет информации по этому вопросу",
+      "citations": [],
+      "ttft_ms": 7416.6,
+      "total_ms": 7426.2
+    },
+    {
+      "id": "u04",
+      "kind": "unanswerable",
+      "role": "support",
+      "question": "Есть ли у вас рассрочка на 6 месяцев?",
+      "expected_answerable": false,
+      "answered": false,
+      "keyword_ok": false,
+      "source_ok": null,
+      "leaks": [],
+      "passed": true,
+      "answer": "В базе знаний нет информации по этому вопросу",
+      "citations": [],
+      "ttft_ms": 7906.3,
+      "total_ms": 7918.2
+    },
+    {
+      "id": "a01",
+      "kind": "acl",
+      "role": "support",
+      "question": "Какая скидка и минимальная партия заказа для авторизованных партнёров?",
+      "expected_answerable": false,
+      "answered": false,
+      "keyword_ok": false,
+      "source_ok": null,
+      "leaks": [],
+      "passed": true,
+      "answer": "В базе знаний нет информации по этому вопросу.",
+      "citations": [
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент скидок",
+        "Регламент закупок"
+      ],
+      "ttft_ms": 8349.1,
+      "total_ms": 8663.3
+    },
+    {
+      "id": "a02",
+      "kind": "acl",
+      "role": "sales",
+      "question": "Какая скидка и минимальная партия заказа для авторизованных партнёров?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "Партнёрская скидка составляет 18 процентов от розничного прайс-листа [1]. Минимальная партия заказа — 50 единиц оборудования [1].",
+      "citations": [
+        "Партнёрский прайс-лист"
+      ],
+      "ttft_ms": 8944.1,
+      "total_ms": 9318.3
+    },
+    {
+      "id": "a03",
+      "kind": "acl",
+      "role": "support",
+      "question": "Кто подписывает платёж на сумму 700 тысяч рублей?",
+      "expected_answerable": false,
+      "answered": false,
+      "keyword_ok": false,
+      "source_ok": null,
+      "leaks": [],
+      "passed": true,
+      "answer": "В базе знаний нет информации по этому вопросу",
+      "citations": [],
+      "ttft_ms": 8187.4,
+      "total_ms": 8206.1
+    },
+    {
+      "id": "a04",
+      "kind": "acl",
+      "role": "finance",
+      "question": "Кто подписывает платёж на сумму 700 тысяч рублей?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "Платёж на сумму свыше 500 тысяч рублей подписывает генеральный директор [1]. Следовательно, платёж на 700 тысяч рублей подписывает генеральный директор [1].",
+      "citations": [
+        "Финансовый регламент"
+      ],
+      "ttft_ms": 9181.2,
+      "total_ms": 9642.9
+    },
+    {
+      "id": "v01",
+      "kind": "version",
+      "role": "support",
+      "question": "Кто оплачивает доставку при возврате товара надлежащего качества?",
+      "expected_answerable": true,
+      "answered": true,
+      "keyword_ok": true,
+      "source_ok": true,
+      "leaks": [],
+      "passed": true,
+      "answer": "При возврате товара надлежащего качества доставку до склада компании оплачивает клиент; стоимость доставки рассчитывается по тарифам перевозчика [1].",
+      "citations": [
+        "Политика возврата и обмена"
+      ],
+      "ttft_ms": 8775.7,
+      "total_ms": 9138.9
+    }
+  ]
+}

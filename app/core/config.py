@@ -71,16 +71,42 @@ class Settings(BaseSettings):
     s3_bucket: str = Field(default="rag-documents", min_length=3)
     s3_region: str = "us-east-1"
 
-    # AI
+    # AI. Model names live only in the environment: code, logs and documents
+    # stay provider-neutral, so a provider swap never touches the codebase.
+    llm_provider: Literal["gemini", "openai_compatible"] = "gemini"
+    llm_base_url: str = ""
+    llm_api_key: str = ""
+    llm_connect_timeout_seconds: float = Field(default=10.0, gt=0.0, le=60.0)
+    llm_read_timeout_seconds: float = Field(default=90.0, gt=0.0, le=600.0)
+    embedding_provider: Literal["gemini", "local"] = "gemini"
     gemini_api_key: str = "change-me"
     embedding_model: str = "text-embedding-004"
     embedding_dim: int = Field(default=768, ge=1)
+    # Local (ONNX) embeddings: no API key, no torch, works offline.
+    # 768 dims keeps the schema (vector(768)) unchanged. e5-family models expect
+    # "query: "/"passage: " prefixes; symmetric models (the default) need none.
+    # The cache path is relative to the working directory on purpose: the default
+    # fastembed location lives in %TEMP%, where Windows may delete a 1 GB model.
+    local_embedding_model: str = "sentence-transformers/paraphrase-multilingual-mpnet-base-v2"
+    local_embedding_cache_dir: str = ".cache/fastembed"
+    local_embedding_query_prefix: str = ""
+    local_embedding_passage_prefix: str = ""
     llm_primary: str = "gemini-2.5-pro"
     llm_fallback: str = "gemini-2.5-flash"
+    # Reranker: "onnx" (onnxruntime, no torch, default) or "sentence_transformers".
+    # The threshold is a property of the model, not of the architecture: it must
+    # be re-measured with scripts/calibrate_reranker.py after a model change.
+    reranker_provider: Literal["sentence_transformers", "onnx"] = "onnx"
     reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    reranker_cache_dir: str = ".cache/fastembed"
+    reranker_calibrated_model: str = ""
 
     # Limits
-    reranker_threshold: float = Field(default=0.35, gt=0.0, lt=1.0)
+    # Measured, not assumed: scripts/calibrate_reranker.py on the default model
+    # puts relevant passages at p>=0.11 and irrelevant ones at p<=0.001, so 0.05
+    # sits inside the empty band. Re-measure after any model change; the playbook
+    # constant 0.35 was calibrated for a different score scale.
+    reranker_threshold: float = Field(default=0.05, gt=0.0, lt=1.0)
     recursion_limit: int = Field(default=8, ge=2, le=64)
     daily_token_limit: int = Field(default=1_000_000, ge=0)
     max_upload_mb: int = Field(default=50, ge=1, le=1024)
@@ -91,7 +117,7 @@ class Settings(BaseSettings):
     ingestion_dlq_stream: str = "stream:ingestion:dlq"
     ingestion_consumer_group: str = "ingestion-workers"
     ingestion_batch_size: int = Field(default=10, ge=1, le=1000)
-    ingestion_block_ms: int = Field(default=5000, ge=0, le=60_000)
+    ingestion_block_ms: int = Field(default=1500, ge=0, le=60_000)
     ingestion_claim_idle_ms: int = Field(default=60_000, ge=1000)
     ingestion_max_attempts: int = Field(default=3, ge=1, le=20)
 
@@ -132,7 +158,7 @@ class Settings(BaseSettings):
     @classmethod
     def _validate_embedding_dim(cls, value: int) -> int:
         if value != 768:
-            raise ValueError("EMBEDDING_DIM must be 768 for the pinned text-embedding-004 model")
+            raise ValueError("EMBEDDING_DIM must be 768 to match vector(768) in the schema")
         return value
 
     @field_validator("jwt_algorithm")
@@ -142,6 +168,24 @@ class Settings(BaseSettings):
         if value not in allowed:
             raise ValueError(f"JWT_ALGORITHM must be one of {sorted(allowed)}")
         return value
+
+    @model_validator(mode="after")
+    def _validate_providers(self) -> Settings:
+        """Fail fast when the selected provider has no address or no key."""
+        if self.llm_provider == "openai_compatible":
+            if not self.llm_base_url.strip():
+                raise ValueError(
+                    "LLM_BASE_URL is required when LLM_PROVIDER=openai_compatible"
+                )
+            if not self.llm_api_key.strip():
+                raise ValueError(
+                    "LLM_API_KEY is required when LLM_PROVIDER=openai_compatible"
+                )
+            if not self.llm_base_url.startswith(("http://", "https://")):
+                raise ValueError("LLM_BASE_URL must start with http:// or https://")
+        if self.embedding_provider == "local" and not self.local_embedding_model.strip():
+            raise ValueError("LOCAL_EMBEDDING_MODEL must not be empty")
+        return self
 
     @model_validator(mode="after")
     def _validate_production_secrets(self) -> Settings:
@@ -159,7 +203,7 @@ class Settings(BaseSettings):
             raise ValueError("POSTGRES_PASSWORD must be changed in production")
         if self.postgres_owner_password == "change-me-owner":
             raise ValueError("POSTGRES_OWNER_PASSWORD must be changed in production")
-        if self.gemini_api_key == "change-me":
+        if self.llm_provider == "gemini" and self.gemini_api_key == "change-me":
             raise ValueError("GEMINI_API_KEY must be set in production")
         return self
 

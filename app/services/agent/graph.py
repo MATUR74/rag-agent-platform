@@ -127,7 +127,7 @@ def parse_decision(text: str, tools: tuple[ToolSpec, ...]) -> AgentDecision:
     raise AgentBrainError("Unknown decision action")
 
 
-class GeminiAgentBrain:
+class PromptAgentBrain:
     """Prompt-based tool selection with a JSON contract and fallback model."""
 
     def __init__(self, settings: Settings, llm: ResilientLLM | None = None) -> None:
@@ -506,7 +506,7 @@ __all__ = [
     "AgentDecision",
     "AgentRuntime",
     "AgentState",
-    "GeminiAgentBrain",
+    "PromptAgentBrain",
     "build_agent_graph",
     "parse_decision",
 ]
