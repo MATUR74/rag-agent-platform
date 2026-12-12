@@ -8,6 +8,9 @@ A corporate **RAG + AI agent** platform: multi-tenancy and ACL, document
 ingestion, hybrid retrieval, answers with citations, PII masking, human-in-the-loop
 for risky operations, and end-to-end tracing.
 
+[Evidence page](https://matur74.github.io/rag-agent-platform/) — the measured
+numbers, the architecture on one page, and the failures that are still open.
+
 ## Status
 
 | Module | Status |
