@@ -13,7 +13,7 @@
 
 ## Статус
 
-| Модуль | Статус |
+| Этап | Статус |
 |--------|--------|
 | 0. Bootstrap & Auth | ✅ |
 | 1. DB & Infra | ✅ |
@@ -23,16 +23,16 @@
 | 5. LLMOps & QA | ✅ |
 | 6. Security audit | ✅ 2 HIGH исправлены, 3 риска приняты |
 
-Подробности: [`docs/MODULE_0_1_REPORT.md`](docs/MODULE_0_1_REPORT.md),
-[`docs/MODULE_2_REPORT.md`](docs/MODULE_2_REPORT.md),
-[`docs/MODULE_3_REPORT.md`](docs/MODULE_3_REPORT.md),
-[`docs/MODULE_4_REPORT.md`](docs/MODULE_4_REPORT.md),
-[`docs/MODULE_5_REPORT.md`](docs/MODULE_5_REPORT.md).
-Объяснение простым языком: [`docs/PROSTO_MODUL_0_1.md`](docs/PROSTO_MODUL_0_1.md),
-[`docs/PROSTO_MODUL_2.md`](docs/PROSTO_MODUL_2.md),
-[`docs/PROSTO_MODUL_3.md`](docs/PROSTO_MODUL_3.md),
-[`docs/PROSTO_MODUL_4.md`](docs/PROSTO_MODUL_4.md),
-[`docs/PROSTO_MODUL_5.md`](docs/PROSTO_MODUL_5.md).
+Подробности: [`docs/reports/01-platform-and-auth.md`](docs/reports/01-platform-and-auth.md),
+[`docs/reports/02-ingestion.md`](docs/reports/02-ingestion.md),
+[`docs/reports/03-rag-ask.md`](docs/reports/03-rag-ask.md),
+[`docs/reports/04-agent-and-hitl.md`](docs/reports/04-agent-and-hitl.md),
+[`docs/reports/05-llmops-and-evals.md`](docs/reports/05-llmops-and-evals.md).
+Объяснение простым языком: [`docs/reports/plain-platform-and-auth.md`](docs/reports/plain-platform-and-auth.md),
+[`docs/reports/plain-ingestion.md`](docs/reports/plain-ingestion.md),
+[`docs/reports/plain-rag-ask.md`](docs/reports/plain-rag-ask.md),
+[`docs/reports/plain-agent.md`](docs/reports/plain-agent.md),
+[`docs/reports/plain-llmops.md`](docs/reports/plain-llmops.md).
 
 ## Демо-стенд «Вектор-Снаб»
 
@@ -388,18 +388,18 @@ tests/            unit + integration
 
 - [`docs/adr/`](docs/adr/) — почему приняты ключевые решения.
 - [`docs/GOLDEN_SET.md`](docs/GOLDEN_SET.md) — состав, результаты и запуск Golden Set на 160 вопросов.
-- [`docs/MODULE_0_1_REPORT.md`](docs/MODULE_0_1_REPORT.md) — Модули 0–1.
-- [`docs/MODULE_2_REPORT.md`](docs/MODULE_2_REPORT.md) — ingestion.
-- [`docs/MODULE_3_REPORT.md`](docs/MODULE_3_REPORT.md) — RAG `/ask`.
-- [`docs/MODULE_4_REPORT.md`](docs/MODULE_4_REPORT.md) — агент и HITL.
-- [`docs/MODULE_5_REPORT.md`](docs/MODULE_5_REPORT.md) — LLMOps/QA.
-- [`docs/SECURITY_AUDIT_0_1.md`](docs/SECURITY_AUDIT_0_1.md) — самопроверка по
+- [`docs/reports/01-platform-and-auth.md`](docs/reports/01-platform-and-auth.md) — Этапы 0–1.
+- [`docs/reports/02-ingestion.md`](docs/reports/02-ingestion.md) — ingestion.
+- [`docs/reports/03-rag-ask.md`](docs/reports/03-rag-ask.md) — RAG `/ask`.
+- [`docs/reports/04-agent-and-hitl.md`](docs/reports/04-agent-and-hitl.md) — агент и HITL.
+- [`docs/reports/05-llmops-and-evals.md`](docs/reports/05-llmops-and-evals.md) — LLMOps/QA.
+- [`docs/reports/06-security-review.md`](docs/reports/06-security-review.md) — самопроверка по
   чек-листу аудитора.
-- [`docs/AUDIT_BRIEF.md`](docs/AUDIT_BRIEF.md) — бриф и формат независимого
-  аудита модулей 0–5.
-- [`docs/AUDIT_MODULES_0_5.md`](docs/AUDIT_MODULES_0_5.md) — отчёт независимого
+- [`docs/reports/audit-brief.md`](docs/reports/audit-brief.md) — бриф и формат независимого
+  аудита этапов 0–5.
+- [`docs/reports/audit-report.md`](docs/reports/audit-report.md) — отчёт независимого
   аудитора (2 HIGH, 4 MEDIUM, 1 LOW).
-- [`docs/AUDIT_RESULT_MODULES_0_5.md`](docs/AUDIT_RESULT_MODULES_0_5.md) — что
+- [`docs/reports/audit-fixes.md`](docs/reports/audit-fixes.md) — что
   исправлено, чем подтверждено и какие риски приняты.
 
 ## Лицензия

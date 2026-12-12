@@ -100,7 +100,7 @@ async def hybrid_search(
             page_number=row["page_number"],
             section_title=row["section_title"],
             rrf_score=float(row["rrf_score"]),
-            # The reranker runs in Module 3 and overwrites this value.
+            # The reranker recomputes this value during retrieval.
             rerank_score=0.0,
         )
         for row in rows

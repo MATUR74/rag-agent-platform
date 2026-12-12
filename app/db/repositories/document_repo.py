@@ -80,7 +80,7 @@ async def next_version(
 ) -> int:
     """Return the next version number for a logical document.
 
-    ``tenant_id`` is optional for compatibility with the module contract; when
+    ``tenant_id`` is optional for compatibility with the ingestion contract; when
     provided it adds an explicit tenant filter on top of RLS.
 
     A transaction-scoped advisory lock serializes concurrent uploads of the same

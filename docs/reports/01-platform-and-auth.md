@@ -1,10 +1,10 @@
-# Отчёт по Модулям 0–1
+# Отчёт по этапам 0–1
 
-Дата: 2026-12-08. Проект: `D:\AI\rag-agent-platform`.
+Дата: 2026-12-08. Проект: `rag-agent-platform`.
 
 ## Что сделано
 
-### Модуль 0 — Bootstrap & Auth
+### Этап 0 — Bootstrap & Auth
 
 - Каркас пакетов `app/core`, `app/api`, `app/schemas`, `app/db`.
 - `Settings` (pydantic-settings) с валидацией: `EMBEDDING_DIM == 768`, порог
@@ -23,7 +23,7 @@
 - `Dockerfile` (multi-stage, non-root, healthcheck), `.env.example`, `.gitignore`,
   `.gitattributes`.
 
-### Модуль 1 — DB & Infra
+### Этап 1 — DB & Infra
 
 - `docker-compose.yml`: `pgvector/pgvector:pg16`, `redis:7-alpine`, MinIO +
   `minio-init`, сеть `ragnet`, healthcheck, volume, профиль `app`.
@@ -85,7 +85,7 @@
 
 ## Самопроверка безопасности
 
-Полный разбор — [`SECURITY_AUDIT_0_1.md`](SECURITY_AUDIT_0_1.md). Кратко:
+Полный разбор — [`reports/06-security-review.md`](06-security-review.md). Кратко:
 найдено и исправлено 10 дефектов (3 CRITICAL, 6 HIGH, 1 MEDIUM), открытых
 CRITICAL/HIGH нет.
 
@@ -119,14 +119,14 @@ CRITICAL/HIGH нет.
 4. **JWT без `iss`/`aud`/rotation.** Для production добавить проверку issuer и
    audience, ключи и отзыв — от внешнего IdP.
 5. **Сессия БД и SSE.** `get_db` держит одну транзакцию на запрос; для
-   стриминга в Модуле 3 понадобится отдельный скоуп сессии.
-6. **Redis/MinIO.** Код готов, но живая проверка будет в Модуле 2 (очередь и
+   стриминга в Этапе 3 понадобится отдельный скоуп сессии.
+6. **Redis/MinIO.** Код готов, но живая проверка будет в Этапе 2 (очередь и
    загрузка файлов).
 7. **`audit_logs` ACL.** Политика tenant есть; отдельного разграничения по ролям
-   чтения аудита пока нет — это задача Модуля 5/6.
+   чтения аудита пока нет — это задача Этапа 5/6.
 
 ## Следующий шаг
 
-Модуль 2 — Ingestion: загрузка PDF в MinIO, Redis Streams, парсинг, чанкинг,
+Этап 2 — Ingestion: загрузка PDF в MinIO, Redis Streams, парсинг, чанкинг,
 эмбеддинги, Blue/Green, `XAUTOCLAIM`, DLQ. Перед началом — независимый аудит
-Модулей 0–1 по `08_MODULE_6_SECURITY_AUDITOR.md`.
+этапов 0–1 по чек-листу аудита.

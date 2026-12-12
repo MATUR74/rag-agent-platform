@@ -18,7 +18,7 @@
    - `app/services/` — бизнес-логика без `Request`/`HTTPException`.
    - `app/db/` — модели, репозитории, миграции.
    - `app/workers/` — консьюмеры Redis Streams.
-3. `app/schemas/contracts.py` — единственный источник DTO. Ни один модуль не
+3. `app/schemas/contracts.py` — единственный источник DTO. Ни один этап не
    объявляет свои `BaseModel` для тех же данных.
 4. Деньги — `Decimal`, не `float`.
 

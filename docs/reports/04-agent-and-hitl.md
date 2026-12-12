@@ -1,6 +1,6 @@
-# Отчёт по Модулю 4 — агент, инструменты, HITL
+# Отчёт по Этапу 4 — агент, инструменты, HITL
 
-Дата: 2026-12-08. Проект: `D:\AI\rag-agent-platform`.
+Дата: 2026-12-08. Проект: `rag-agent-platform`.
 
 ## Что сделано
 
@@ -51,7 +51,7 @@ key = uuid5(NAMESPACE_URL,
 
 ## PII
 
-- Маскируются: телефоны, карты, email (общий модуль), ФИО (regex).
+- Маскируются: телефоны, карты, email (общий этап), ФИО (regex).
 - Карта замен: `pii_map:agent:{thread_id}`, значение — Fernet-шифротекст,
   ключ = SHA-256(`JWT_SECRET`), TTL 1 час.
 - В LLM уходят только маски и `tool_result`, очищенный от блока `citations`
@@ -116,5 +116,5 @@ key = uuid5(NAMESPACE_URL,
 
 ## Следующий шаг
 
-Модуль 5 — LLMOps/QA: квоты с резервом, rate limit, метрики, Golden Set,
+Этап 5 — LLMOps/QA: квоты с резервом, rate limit, метрики, Golden Set,
 RAGAS/LLM-as-a-Judge, release gate, Langfuse-трейсы.

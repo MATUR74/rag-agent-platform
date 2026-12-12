@@ -13,7 +13,7 @@ from app.schemas.contracts import RetrievedChunk
 
 
 class RAGRetriever:
-    """Runs the Module 1 hybrid search under a tenant-scoped transaction."""
+    """Runs the hybrid search under a tenant-scoped transaction."""
 
     def __init__(
         self,

@@ -104,7 +104,7 @@ class Settings(BaseSettings):
     # Limits
     # Measured, not assumed: scripts/calibrate_reranker.py on the default model
     # puts relevant passages at p>=0.11 and irrelevant ones at p<=0.001, so 0.05
-    # sits inside the empty band. Re-measure after any model change; the playbook
+    # sits inside the empty band. Re-measure after any model change; the 0.35
     # constant 0.35 was calibrated for a different score scale.
     reranker_threshold: float = Field(default=0.05, gt=0.0, lt=1.0)
     recursion_limit: int = Field(default=8, ge=2, le=64)

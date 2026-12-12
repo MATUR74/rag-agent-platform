@@ -13,7 +13,7 @@ numbers, the architecture on one page, and the failures that are still open.
 
 ## Status
 
-| Module | Status |
+| Stage | Status |
 |--------|--------|
 | 0. Bootstrap & Auth | ✅ |
 | 1. DB & Infra | ✅ |
@@ -23,11 +23,11 @@ numbers, the architecture on one page, and the failures that are still open.
 | 5. LLMOps & QA | ✅ |
 | 6. Security audit | ✅ 2 HIGH fixed, 3 risks accepted |
 
-Reports: [`docs/MODULE_0_1_REPORT.md`](docs/MODULE_0_1_REPORT.md),
-[`docs/MODULE_2_REPORT.md`](docs/MODULE_2_REPORT.md),
-[`docs/MODULE_3_REPORT.md`](docs/MODULE_3_REPORT.md),
-[`docs/MODULE_4_REPORT.md`](docs/MODULE_4_REPORT.md),
-[`docs/MODULE_5_REPORT.md`](docs/MODULE_5_REPORT.md).
+Reports: [`docs/reports/01-platform-and-auth.md`](docs/reports/01-platform-and-auth.md),
+[`docs/reports/02-ingestion.md`](docs/reports/02-ingestion.md),
+[`docs/reports/03-rag-ask.md`](docs/reports/03-rag-ask.md),
+[`docs/reports/04-agent-and-hitl.md`](docs/reports/04-agent-and-hitl.md),
+[`docs/reports/05-llmops-and-evals.md`](docs/reports/05-llmops-and-evals.md).
 
 ## Demo stand: Vektor-Snab
 
@@ -236,7 +236,7 @@ honesty threshold fires, `rag.generate` is absent and the root says
 - `/ask`: the honesty threshold is based on reranker probability; below it, a
   fixed refusal is returned **without calling the LLM**. The value is measured by
   `scripts/calibrate_reranker.py` (`0.05` for the ONNX model, not the `0.35`
-  constant from the playbook — see ADR-0010). The cache is isolated by
+  constant from an earlier spec — see ADR-0010). The cache is isolated by
   `tenant_id`, `acl_hash` and `kb_version`.
 - PII (phones, cards, email) is masked before the LLM call and restored in the
   stream; answers with PII are not cached. The replacement map is Fernet-encrypted
@@ -339,18 +339,18 @@ and one false answer the threshold cannot separate (`u15`, 0.2722 — see ADR-00
 - [`docs/adr/`](docs/adr/) — why the key decisions were made.
 - [`docs/GOLDEN_SET.md`](docs/GOLDEN_SET.md) — composition, results and how to
   run the 160-question Golden Set.
-- [`docs/MODULE_0_1_REPORT.md`](docs/MODULE_0_1_REPORT.md) — modules 0–1.
-- [`docs/MODULE_2_REPORT.md`](docs/MODULE_2_REPORT.md) — ingestion.
-- [`docs/MODULE_3_REPORT.md`](docs/MODULE_3_REPORT.md) — RAG `/ask`.
-- [`docs/MODULE_4_REPORT.md`](docs/MODULE_4_REPORT.md) — agent and HITL.
-- [`docs/MODULE_5_REPORT.md`](docs/MODULE_5_REPORT.md) — LLMOps/QA.
-- [`docs/SECURITY_AUDIT_0_1.md`](docs/SECURITY_AUDIT_0_1.md) — self-audit against
+- [`docs/reports/01-platform-and-auth.md`](docs/reports/01-platform-and-auth.md) — stages 0–1.
+- [`docs/reports/02-ingestion.md`](docs/reports/02-ingestion.md) — ingestion.
+- [`docs/reports/03-rag-ask.md`](docs/reports/03-rag-ask.md) — RAG `/ask`.
+- [`docs/reports/04-agent-and-hitl.md`](docs/reports/04-agent-and-hitl.md) — agent and HITL.
+- [`docs/reports/05-llmops-and-evals.md`](docs/reports/05-llmops-and-evals.md) — LLMOps/QA.
+- [`docs/reports/06-security-review.md`](docs/reports/06-security-review.md) — self-audit against
   the auditor checklist.
-- [`docs/AUDIT_BRIEF.md`](docs/AUDIT_BRIEF.md) — independent audit brief for
-  modules 0–5.
-- [`docs/AUDIT_MODULES_0_5.md`](docs/AUDIT_MODULES_0_5.md) — independent audit
+- [`docs/reports/audit-brief.md`](docs/reports/audit-brief.md) — independent audit brief for
+  stages 0–5.
+- [`docs/reports/audit-report.md`](docs/reports/audit-report.md) — independent audit
   report (2 HIGH, 4 MEDIUM, 1 LOW).
-- [`docs/AUDIT_RESULT_MODULES_0_5.md`](docs/AUDIT_RESULT_MODULES_0_5.md) — what
+- [`docs/reports/audit-fixes.md`](docs/reports/audit-fixes.md) — what
   was fixed, how it was verified, and which risks were accepted.
 
 ## License

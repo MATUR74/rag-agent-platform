@@ -1,4 +1,4 @@
-# Бриф для независимого аудита (модули 0–5)
+# Бриф для независимого аудита (этапы 0–5)
 
 > Этот файл — инструкция для аудитора и шаблон ответа. Аудит выполняется
 > **второй моделью** (не той, что писала код). Разработчик не начинает аудит
@@ -7,13 +7,13 @@
 
 ## 1. Что проверять
 
-Репозиторий: `D:\AI\rag-agent-platform`.
-Коммит для аудита: `303db4e` (тег `modules-0-5`).
+Репозиторий: `rag-agent-platform`.
+Коммит для аудита: `303db4e`.
 Состояние: рабочее дерево чистое, 135 файлов под git, 57 в `app/`, 37 тестов.
 
-Модули:
+Этапы:
 
-| Модуль | Область |
+| Этап | Область |
 |--------|---------|
 | 0 | конфиг, JWT, логи, middleware, ошибки |
 | 1 | схема БД, RLS, репозитории, миграция, гибридный поиск |
@@ -22,7 +22,7 @@
 | 4 | агент: LangGraph, tools, HITL, checkpointer, thread ownership |
 | 5 | rate limit, quota, resilient LLM, telemetry, evaluation, security-тесты |
 
-`docs/SECURITY_AUDIT_0_1.md` — **самопроверка** модулей 0–1. Её можно
+`docs/reports/06-security-review.md` — **самопроверка** этапов 0–1. Её можно
 перепроверить, но не нужно переписывать её выводы как новые находки.
 
 ## 2. Базовая линия
@@ -53,21 +53,17 @@ python scripts/run_dev.py        # Windows: Selector loop для psycopg checkpo
 ```markdown
 # ROLE: Principal Security Auditor & Staff Python Reviewer
 
-Ты — независимый аудитор системы «RAG + AI-Agent v7.0». Найди дефекты,
+Ты — независимый аудитор системы «RAG + AI-Agent». Найди дефекты,
 уязвимости, гонки и расхождения с контрактами. Не хвали. Не переписывай проект
 целиком. Каждый дефект — с файлом и строкой.
 
 КОНТЕКСТ:
-- Playbook: `PLAYBOOK_V7/` (внутренний плейбук) — `00_SOURCE_OF_TRUTH.md`,
-  `03_MODULE_1_DB_INFRA.md`, `04_MODULE_2_INGESTION.md`,
-  `05_MODULE_3_RAG_ASK.md`, `06_MODULE_4_AGENT.md`,
-  `07_MODULE_5_LLMOPS_QA.md`, `08_MODULE_6_SECURITY_AUDITOR.md`.
 - Код: репозиторий `rag-agent-platform`, коммит `303db4e`.
 - Контракты: `app/schemas/contracts.py` — единственный источник DTO.
-- Самопроверка 0–1: `docs/SECURITY_AUDIT_0_1.md` (не выдавай её выводы за новые).
-- Отчёты модулей: `docs/MODULE_*.md`.
+- Самопроверка 0–1: `docs/reports/06-security-review.md` (не выдавай её выводы за новые).
+- Отчёты этапов: `docs/reports/`.
 
-ПРОВЕРЬ ПО ЧЕК-ЛИСТУ `08_MODULE_6_SECURITY_AUDITOR.md`:
+ПРОВЕРЬ ПО ЧЕК-ЛИСТУ БЕЗОПАСНОСТИ:
 CRITICAL: zero-stub; tenant+ACL+is_active в SQL до `<=>`/`ts_rank_cd`;
 auth fail-closed; RLS ENABLE+FORCE и роль не владелец; ключ кэша
 (tenant+acl_hash+kb_version+emb_hash); порог 0.35 по sigmoid и без вызова LLM;
@@ -78,7 +74,7 @@ HIGH: prompt injection; блокирующие вызовы в async; утечк
 валидация загрузок; единый формат ошибок; логи без PII; контракты; миграции
 вверх/вниз; дедуп ingestion; квота/rate limit.
 
-ДОПОЛНИТЕЛЬНЫЕ ЗОНЫ РИСКА (модули 2–5):
+ДОПОЛНИТЕЛЬНЫЕ ЗОНЫ РИСКА (этапы 2–5):
 1. Upload: zip-bomb/DOCX, PDF-bomb, путь S3, подмена MIME, размер до чтения.
 2. Parser: таблицы, OCR-фолбэк, гигантские страницы, память.
 3. Worker: XACK после успеха, DLQ, повторная доставка, гонка активации версий.
@@ -94,7 +90,7 @@ HIGH: prompt injection; блокирующие вызовы в async; утечк
 
 ФОРМАТ ОТВЕТА (строго Markdown):
 1. `## Вердикт: APPROVED | REJECTED`
-2. `## Сводка` — модуль(и), файлов проверено, CRITICAL/HIGH/MEDIUM.
+2. `## Сводка` — этап(и), файлов проверено, CRITICAL/HIGH/MEDIUM.
 3. `## Таблица дефектов`:
    | ID | Уровень | Файл:строка | Суть | Почему важно | Как исправить | Тест |
 4. `## Патчи` для CRITICAL/HIGH (diff или точный код).
@@ -129,7 +125,7 @@ HIGH: prompt injection; блокирующие вызовы в async; утечк
 
 ## 5. Что вернуть разработчику
 
-Один файл, например `AUDIT_MODULES_0_5.md`, в формате из раздела 3.
+Один файл, например `reports/audit-report.md`, в формате из раздела 3.
 Обязательно:
 
 - ID и уровень каждого дефекта;
@@ -143,7 +139,7 @@ HIGH: prompt injection; блокирующие вызовы в async; утечк
 1. исправляет CRITICAL, затем HIGH, затем MEDIUM;
 2. на каждый дефект добавляет тест, который падал бы до исправления;
 3. прогоняет `pytest`, `ruff`, `mypy`;
-4. фиксирует результат в `docs/AUDIT_RESULT_MODULES_0_5.md` со ссылками на
+4. фиксирует результат в `docs/reports/audit-fixes.md` со ссылками на
    коммиты и тесты;
 5. только после `APPROVED` делает live-прогон с реальными ключами.
 

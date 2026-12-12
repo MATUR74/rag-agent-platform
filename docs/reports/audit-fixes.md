@@ -1,6 +1,6 @@
-# Результат аудита модулей 0–5
+# Результат аудита этапов 0–5
 
-**Отчёт аудитора:** [`AUDIT_MODULES_0_5.md`](AUDIT_MODULES_0_5.md)
+**Отчёт аудитора:** [`reports/audit-report.md`](audit-report.md)
 (коммит `303db4e`, вердикт **REJECTED**: 0 CRITICAL, 2 HIGH).
 **Ветка исправлений:** `fix/audit-0-5`.
 **Проверка после исправлений:** `187 passed, 1 skipped`; `ruff check`,
@@ -38,7 +38,7 @@ hotfix.
 Было: `json.dumps(mapping)` открытым текстом в `pii_map:{trace_id}`, то есть
 телефоны и карты попадали в Redis и в append-only файл.
 
-Стало: общий модуль `app/core/crypto.py` (`build_fernet`, ключ = SHA-256 от
+Стало: общий этап `app/core/crypto.py` (`build_fernet`, ключ = SHA-256 от
 `JWT_SECRET`) используется обоими путями; в Redis лежит Fernet-токен. Дублирование
 вывода ключа между `PiiMasker` и `AgentPiiGuard` убрано. Запись и удаление карты
 теперь не роняют запрос при сбое Redis: карта — резервная копия, а не источник
