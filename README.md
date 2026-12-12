@@ -288,6 +288,14 @@ Russian, the code and reports are in English):
 - [`docs/diagrams/RAG_Platform_Plain.pdf`](docs/diagrams/RAG_Platform_Plain.pdf)
   — the same system in plain language.
 
+One A3 landscape page answers a different question — where a path leads and who
+owns the outcome:
+
+- [`docs/diagrams/RAG_Platform_Flow.pdf`](docs/diagrams/RAG_Platform_Flow.pdf) —
+  inputs, five steps, six outcomes, responsibilities and failure scenarios;
+- [`flow.html`](docs/diagrams/flow.html) / [`flow-en.html`](docs/diagrams/flow-en.html) —
+  the same page as HTML with a RU/EN switch.
+
 <a href="docs/diagrams/RAG_Platform_Technical.pdf"><img src="docs/diagrams/preview_technical.png" width="620" alt="Technical architecture"></a>
 <a href="docs/diagrams/RAG_Platform_Plain.pdf"><img src="docs/diagrams/preview_plain.png" width="620" alt="Plain-language architecture"></a>
 

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Куда ведёт вопрос и кто отвечает — A3, альбомный</title>
+<link rel="stylesheet" href="flow.css">
+</head>
+<body>
+<nav class="lang"><a class="on" href="flow.html">RU</a><a href="flow-en.html">EN</a></nav>
+
+<div class="poster">
+
+  <header class="head">
+    <div>
+      <div class="eyebrow">Проект 05 · RAG-платформа для регламентов</div>
+      <h1>Куда ведёт вопрос и кто отвечает</h1>
+      <p class="lede">
+        Один путь от вопроса сотрудника до исхода: где система отвечает сама, где честно
+        отказывается, где останавливается и зовёт человека. Ниже — <b>кто отвечает за каждый
+        исход</b> и что уже закрыто кодом, а что остаётся за людьми.
+      </p>
+    </div>
+    <div class="stamp">
+      <div class="big">05</div>
+      <div class="small">RAG-платформа<br>ACL · версии</div>
+    </div>
+  </header>
+
+  <div class="flowwrap">
+
+    <section class="column">
+      <div class="section-label"><span class="step-no">1 ·</span> Кто входит</div>
+      <div class="entries">
+
+      <div class="entry">
+        <div class="name">Сотрудник</div>
+        <div class="desc">Спрашивает обычными словами: про возврат, скидку, командировку.
+          Структуру базы не знает и знать не должен.</div>
+      </div>
+
+      <div class="entry">
+        <div class="name">Владелец документа</div>
+        <div class="desc">Публикует новую версию регламента. Старая продолжает работать,
+          пока новая не включена целиком.</div>
+      </div>
+
+      <div class="entry">
+        <div class="name">Агент</div>
+        <div class="desc">Вызывает инструменты: история платежей, подписка, возврат.
+          Действия, меняющие деньги, — только с подтверждением человека.</div>
+      </div>
+    </section>
+
+    <section class="column">
+      <div class="section-label"><span class="step-no">2 ·</span> Что происходит</div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="n">01</div>
+          <div>
+            <div class="t">Права</div>
+            <div class="d">Отбор по тенанту, ролям и активности — до расчёта близости, а не после.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n">02</div>
+          <div>
+            <div class="t">Поиск</div>
+            <div class="d">Смысл и точные слова вместе: не теряется ни перефраз, ни номер договора.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n">03</div>
+          <div>
+            <div class="t">Реранк</div>
+            <div class="d">Модель проверяет, действительно ли фрагмент отвечает на вопрос.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n">04</div>
+          <div>
+            <div class="t">Порог</div>
+            <div class="d">Слабый балл — отказ. Генеративная модель не вызывается вообще.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n">05</div>
+          <div>
+            <div class="t">Ответ</div>
+            <div class="d">Текст только по найденным фрагментам, со ссылкой на документ и страницу.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="column">
+      <div class="section-label"><span class="step-no">3 ·</span> Куда это ведёт</div>
+      <div class="outs">
+
+      <div class="out">
+        <div class="to">Ответ с цитатами</div>
+        <div class="then">Сотрудник открывает источник и проверяет сам — решение принимает по документу.</div>
+      </div>
+
+      <div class="out">
+        <div class="to">«В базе нет информации»</div>
+        <div class="then">Честный отказ: модель не звали, деньги не потрачены, выдумки нет.</div>
+      </div>
+
+      <div class="out quiet">
+        <div class="to">«Нет доступа»</div>
+        <div class="then">Это права, а не ошибка поиска: документ не попадает даже в кандидаты.</div>
+      </div>
+
+      <div class="out warn">
+        <div class="to">Возврат или заявка</div>
+        <div class="then">Останавливается и ждёт подтверждения человеком. Повторное «да» не создаёт второй возврат.</div>
+      </div>
+
+      <div class="out warn">
+        <div class="to">Документ не разобрался</div>
+        <div class="then">Три попытки, затем очередь ошибок — сигнал владельцу документа, а не тишина.</div>
+      </div>
+
+      <div class="out">
+        <div class="to">Любой исход</div>
+        <div class="then">Трейс в Langfuse: шаги, задержки, был это ответ или отказ.</div>
+      </div>
+      </div>
+    </section>
+
+  </div>
+
+  <section class="examples">
+    <div class="example">
+      <div class="tag">Пример</div>
+      <div class="q">«Сколько хранят подписанные договоры?» — права поддержки → поиск → реранк <b>0.97</b> → ответ с цитатой</div>
+      <div class="res">«Договорной регламент», стр. 1</div>
+    </div>
+    <div class="example miss">
+      <div class="tag">Провал</div>
+      <div class="q">«Какая гарантия на б/у оборудование?» — балл <b>0.27</b> → ответ, хотя факта в базе нет</div>
+      <div class="res">Известное ограничение: нужен фильтр по сущности</div>
+    </div>
+  </section>
+
+  <section class="resp">
+    <div class="section-label">Кто за что отвечает</div>
+    <div class="resp-grid">
+      <div class="resp-card">
+        <b>Сотрудник</b>
+        <p>Формулирует вопрос и проверяет цитату. Отвечает за решение, принятое по документу.</p>
+      </div>
+      <div class="resp-card">
+        <b>Владелец документа</b>
+        <p>Актуальность и версии. Публикует новую версию и подтверждает приёмку.</p>
+      </div>
+      <div class="resp-card">
+        <b>Поддержка</b>
+        <p>Первая линия: объясняет отказ и собирает вопросы, на которые база не отвечает.</p>
+      </div>
+      <div class="resp-card">
+        <b>Безопасность</b>
+        <p>Доступы, персональные данные, аудит. Следит, чтобы чужие разделы не были видны.</p>
+      </div>
+      <div class="resp-card">
+        <b>Владелец системы</b>
+        <p>Порог, качество поиска, Golden Set. Решает, когда менять модель.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="fails">
+    <div class="fail"><b>Нет прав</b>Документ не виден в выдаче. Это не сбой, а настройка доступа — ищут в правах.</div>
+    <div class="fail"><b>Парсер упал</b>Ретраи, затем DLQ. Владелец документа получает сигнал, а не «пустой» корпус.</div>
+    <div class="fail"><b>Redis недоступен</b>Отказ или работа без кэша. Ответ не подменяется выдумкой.</div>
+  </div>
+
+  <div class="border-strip">
+    <div class="label">ПОД КАПОТОМ</div>
+    <p>ACL и активность — в <b>WHERE до косинуса</b> · версия включается целиком, <b>blue/green</b> ·
+      ниже порога <b>0.05</b> модель не вызывается · <b>0 утечек</b> на 160 вопросах</p>
+  </div>
+
+  <div class="footline">
+    <div class="metrics">
+      <span class="metric">157/160 Golden Set</span>
+      <span class="metric">25/25 приёмки</span>
+      <span class="metric">0 утечек</span>
+      <span class="metric">237 тестов · CI</span>
+      <span class="metric">MIT</span>
+    </div>
+    <div class="foot">
+      <span>Демо-стенд «Вектор-Снаб» · 12 документов + версия 2</span>
+      <span class="c">github.com/MATUR74/rag-agent-platform</span>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

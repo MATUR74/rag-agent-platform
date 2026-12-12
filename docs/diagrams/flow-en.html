@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Where a question leads and who owns the outcome — A3, landscape</title>
+<link rel="stylesheet" href="flow.css">
+</head>
+<body>
+<nav class="lang"><a class="on" href="flow-en.html">EN</a><a href="flow.html">RU</a></nav>
+
+<div class="poster">
+
+  <header class="head">
+    <div>
+      <div class="eyebrow">Project 05 · RAG platform for policy documents</div>
+      <h1>Where a question leads and who owns the outcome</h1>
+      <p class="lede">
+        One path from an employee's question to an outcome: where the system answers on its own,
+        where it refuses honestly, and where it stops and calls a person. Below —
+        <b>who owns each outcome</b>, and what is already covered by code.
+      </p>
+    </div>
+    <div class="stamp">
+      <div class="big">05</div>
+      <div class="small">RAG PLATFORM<br>ACL · VERSIONS</div>
+    </div>
+  </header>
+
+  <div class="flowwrap">
+
+    <section class="column">
+      <div class="section-label"><span class="step-no">1 ·</span> Who comes in</div>
+      <div class="entries">
+
+      <div class="entry">
+        <div class="name">Employee</div>
+        <div class="desc">Asks in plain words: refunds, discounts, travel. Does not know the
+          schema and should not have to.</div>
+      </div>
+
+      <div class="entry">
+        <div class="name">Document owner</div>
+        <div class="desc">Publishes a new version of a policy. The old one keeps working until
+          the new one is switched in full.</div>
+      </div>
+
+      <div class="entry">
+        <div class="name">Agent</div>
+        <div class="desc">Calls tools: payment history, subscription, refund. Money-changing
+          actions only with human approval.</div>
+      </div>
+      </div>
+    </section>
+
+    <section class="column">
+      <div class="section-label"><span class="step-no">2 ·</span> What happens</div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="n">01</div>
+          <div>
+            <div class="t">Rights</div>
+            <div class="d">Filtered by tenant, roles and activity before similarity is computed — not after.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n">02</div>
+          <div>
+            <div class="t">Search</div>
+            <div class="d">Meaning and exact words together: neither a paraphrase nor a contract number is lost.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n">03</div>
+          <div>
+            <div class="t">Rerank</div>
+            <div class="d">The model checks whether the fragment actually answers the question.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n">04</div>
+          <div>
+            <div class="t">Threshold</div>
+            <div class="d">A weak score means refusal. The generative model is not called at all.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n">05</div>
+          <div>
+            <div class="t">Answer</div>
+            <div class="d">Text only from retrieved fragments, with a link to the document and page.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="column">
+      <div class="section-label"><span class="step-no">3 ·</span> Where it leads</div>
+      <div class="outs">
+
+      <div class="out">
+        <div class="to">Answer with citations</div>
+        <div class="then">The employee opens the source and checks it — the decision is made on the document.</div>
+      </div>
+
+      <div class="out">
+        <div class="to">"No information in the base"</div>
+        <div class="then">An honest refusal: the model was not called, nothing was spent, nothing invented.</div>
+      </div>
+
+      <div class="out quiet">
+        <div class="to">"No access"</div>
+        <div class="then">This is permissions, not a search bug: the document does not even reach the candidates.</div>
+      </div>
+
+      <div class="out warn">
+        <div class="to">Refund or ticket</div>
+        <div class="then">Stops and waits for human approval. A second "yes" does not create a second refund.</div>
+      </div>
+
+      <div class="out warn">
+        <div class="to">Document failed to parse</div>
+        <div class="then">Three attempts, then the failure queue — a signal to the owner, not silence.</div>
+      </div>
+
+      <div class="out">
+        <div class="to">Any outcome</div>
+        <div class="then">A trace in Langfuse: steps, latency, whether it was an answer or a refusal.</div>
+      </div>
+      </div>
+    </section>
+
+  </div>
+
+  <section class="examples">
+    <div class="example">
+      <div class="tag">Example</div>
+      <div class="q">"How long are signed contracts kept?" — support rights → search → rerank <b>0.97</b> → answer with a citation</div>
+      <div class="res">"Contract policy", page 1</div>
+    </div>
+    <div class="example miss">
+      <div class="tag">Miss</div>
+      <div class="q">"What warranty applies to used equipment?" — score <b>0.27</b> → answered, although the base has no such fact</div>
+      <div class="res">Known limitation: needs an entity check</div>
+    </div>
+  </section>
+
+  <section class="resp">
+    <div class="section-label">Who owns what</div>
+    <div class="resp-grid">
+      <div class="resp-card">
+        <b>Employee</b>
+        <p>Asks the question and checks the citation. Owns the decision made on the document.</p>
+      </div>
+      <div class="resp-card">
+        <b>Document owner</b>
+        <p>Accuracy and versions. Publishes the new version and signs off acceptance.</p>
+      </div>
+      <div class="resp-card">
+        <b>Support</b>
+        <p>First line: explains refusals and collects the questions the base cannot answer.</p>
+      </div>
+      <div class="resp-card">
+        <b>Security</b>
+        <p>Access, personal data, audit. Keeps other departments' sections out of sight.</p>
+      </div>
+      <div class="resp-card">
+        <b>System owner</b>
+        <p>Threshold, retrieval quality, Golden Set. Decides when the model changes.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="fails">
+    <div class="fail"><b>No permissions</b>The document is not retrieved. Not a bug but an access setting — start with permissions.</div>
+    <div class="fail"><b>Parser failed</b>Retries, then DLQ. The document owner gets a signal instead of an empty corpus.</div>
+    <div class="fail"><b>Redis is down</b>Refusal or cache-less operation. The answer is never replaced by a guess.</div>
+  </div>
+
+  <div class="border-strip">
+    <div class="label">UNDER THE HOOD</div>
+    <p>ACL and activity in <b>WHERE before cosine distance</b> · a version switches as a whole,
+      <b>blue/green</b> · below <b>0.05</b> the model is not called · <b>0 leaks</b> across 160 questions</p>
+  </div>
+
+  <div class="footline">
+    <div class="metrics">
+      <span class="metric">157/160 Golden Set</span>
+      <span class="metric">25/25 acceptance</span>
+      <span class="metric">0 leaks</span>
+      <span class="metric">237 tests · CI</span>
+      <span class="metric">MIT</span>
+    </div>
+    <div class="foot">
+      <span>Demo stand "Vektor-Snab" · 12 documents + version 2</span>
+      <span class="c">github.com/MATUR74/rag-agent-platform</span>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

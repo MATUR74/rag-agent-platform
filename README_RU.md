@@ -378,6 +378,13 @@ tests/            unit + integration
 - [`docs/diagrams/RAG_Platform_Plain.pdf`](docs/diagrams/RAG_Platform_Plain.pdf)
   — та же система простыми словами, без терминов.
 
+Отдельный лист A3 отвечает на другой вопрос — куда ведёт путь и кто отвечает за исход:
+
+- [`docs/diagrams/RAG_Platform_Flow.pdf`](docs/diagrams/RAG_Platform_Flow.pdf) —
+  входы, пять шагов, шесть исходов, ответственность и сценарии сбоя;
+- [`flow.html`](docs/diagrams/flow.html) / [`flow-en.html`](docs/diagrams/flow-en.html) —
+  тот же лист в HTML с переключателем RU/EN.
+
 <a href="docs/diagrams/RAG_Platform_Technical.pdf"><img src="docs/diagrams/preview_technical.png" width="620" alt="Техническая схема"></a>
 <a href="docs/diagrams/RAG_Platform_Plain.pdf"><img src="docs/diagrams/preview_plain.png" width="620" alt="Схема простыми словами"></a>
 
