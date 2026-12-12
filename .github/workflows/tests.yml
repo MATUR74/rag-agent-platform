@@ -1,0 +1,43 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[local-embeddings,agent,observability]"
+          pip install pytest pytest-asyncio ruff mypy pymupdf python-docx
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Types
+        run: mypy app
+
+      - name: Unit and security tests
+        run: pytest --ignore=tests/integration --tb=short -q
