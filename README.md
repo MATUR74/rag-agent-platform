@@ -1,6 +1,6 @@
 **English** | [Русский](README_RU.md)
 
-# RAG + AI-Agent Platform (v7 reference architecture)
+# RAG + AI-Agent Platform
 
 [![tests](https://github.com/MATUR74/rag-agent-platform/actions/workflows/tests.yml/badge.svg)](https://github.com/MATUR74/rag-agent-platform/actions/workflows/tests.yml)
 
