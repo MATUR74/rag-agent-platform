@@ -27,16 +27,14 @@ def _settings(*, ocr: bool = False, **overrides) -> Settings:
 def _text_pdf() -> bytes:
     import pymupdf as fitz
 
-    font_path = "C:/Windows/Fonts/arial.ttf"
     document = fitz.open()
     page = document.new_page()
-    page.insert_font(fontname="arial", fontfile=font_path)
-    page.insert_text((72, 72), "Политика возврата", fontsize=20, fontname="arial")
+    page.insert_text((72, 72), "Return policy", fontsize=20, fontname="helv")
     page.insert_text(
         (72, 120),
-        "Деньги возвращаются в течение 14 дней.",
+        "Money is returned within 14 days.",
         fontsize=10,
-        fontname="arial",
+        fontname="helv",
     )
     data = document.tobytes()
     document.close()
@@ -57,7 +55,7 @@ def test_pdf_extracts_pages_and_headings() -> None:
     blocks = parse_document(_text_pdf(), filename="policy.pdf", settings=_settings())
     assert blocks
     assert any(block.block_type is BlockType.HEADING for block in blocks)
-    assert any("14 дней" in block.text for block in blocks)
+    assert any("14 days" in block.text for block in blocks)
     assert all(block.page_number == 1 for block in blocks)
 
 
