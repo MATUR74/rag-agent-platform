@@ -280,7 +280,8 @@ tests/            unit + integration
 
 ## Diagrams
 
-Two one-page A4 diagrams (vector PDF, printable and zoomable):
+Two one-page A4 diagrams (vector PDF, printable and zoomable; the drawings are in
+Russian, the code and reports are in English):
 
 - [`docs/diagrams/RAG_Platform_Technical.pdf`](docs/diagrams/RAG_Platform_Technical.pdf)
   — technical architecture: document path, question path, agent, storage.
