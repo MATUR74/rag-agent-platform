@@ -37,6 +37,26 @@ Acceptance result: **25/25** — 9 facts, 5 traps, 4 unanswerable questions,
 See [`evals/demo_report.md`](evals/demo_report.md) and
 [`evals/demo_questions.jsonl`](evals/demo_questions.jsonl).
 
+### What an answer looks like
+
+Real response from the running stand, `support` role (the model answers only
+from retrieved chunks and cites them):
+
+> Подписанные договоры хранятся в системе электронного документооборота не
+> менее пяти лет; оригиналы — в юридическом отделе [1].
+
+Citation: «Договорной регламент», page 1.
+
+The same endpoint on a question the corpus does not cover — no model call, no
+citations, a fixed refusal:
+
+> В базе знаний нет информации по этому вопросу
+
+![OpenAPI](docs/screenshots/api-docs.png)
+
+The same stand exposes OpenAPI 3.1: `/ask`, `/agent`, `/documents` behind JWT,
+health checks separate from liveness. Screenshot taken from `/docs`.
+
 ```powershell
 python scripts/build_demo_corpus.py
 python scripts/load_demo_corpus.py --reset
