@@ -20,3 +20,4 @@
 | [0013](0013-rate-limit-vs-daily-quota.md) | Rate limit и дневная квота — разные механизмы |
 | [0014](0014-resilient-llm.md) | Retry, fallback и circuit breaker |
 | [0015](0015-checkpointer-least-privilege.md) | Чекпоинтер под least-privilege ролью |
+| [0016](0016-chunks-hash-partitioning.md) | `chunks` партиционирован по тенанту, у партиции свой HNSW |

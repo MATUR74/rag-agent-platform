@@ -162,13 +162,13 @@
         <div class="v-arrow">↓</div>
         <div class="step"><div class="n">2</div><div class="t">Эмбеддинг запроса — Gemini. Вектор нужен и для поиска, и для ключа кэша.</div></div>
         <div class="v-arrow">↓</div>
-        <div class="step"><div class="n">3</div><div class="t">Гибридный SQL: <b><span class="mono">tenant_id</span> + <span class="mono">acl &amp;&amp; roles</span> + <span class="mono">is_active</span> — в WHERE, до расчёта расстояния.</b></div></div>
+        <div class="step"><div class="n">3</div><div class="t">Гибридный SQL: <b><span class="mono">tenant_id</span> + <span class="mono">acl &amp;&amp; roles</span> + <span class="mono">is_active</span> — в WHERE, до расчёта расстояния.</b> <span class="mono">chunks</span> партиционирован по <span class="mono">tenant_id</span> — граф не содержит чужих строк.</div></div>
         <div class="v-arrow">↓</div>
         <div class="step"><div class="n">4</div><div class="t"><span class="mono">embedding &lt;=&gt; q</span> + <span class="mono">ts_rank_cd</span> (russian) → слияние <b>RRF, k=60</b>. Никакой пост-фильтрации в Python.</div></div>
         <div class="v-arrow">↓</div>
         <div class="step"><div class="n">5</div><div class="t">Cross-Encoder <span class="mono">bge-reranker-v2-m3</span> → sigmoid → вероятность релевантности.</div></div>
         <div class="v-arrow">↓</div>
-        <div class="step block"><div class="n">≤</div><div class="t">max &lt; <b>0.35</b> → отказ «В базе знаний нет информации по этому вопросу». <b>LLM не вызывается.</b></div></div>
+        <div class="step block"><div class="n">≤</div><div class="t">max &lt; <b>0.05</b> (вероятность после sigmoid, измерена на 160 вопросах) → отказ «В базе знаний нет информации по этому вопросу». <b>LLM не вызывается.</b></div></div>
         <div class="v-arrow">↓</div>
         <div class="step ok"><div class="n">6</div><div class="t">Кэш <span class="mono">rag_cache:{tenant}:{acl}:{kb_version}:{hash}</span> → Gemini stream → размаска → <b>SSE</b> <span class="mono">token / citations / done</span>.</div></div>
       </div>
@@ -188,7 +188,7 @@
   <div class="stores">
     <div class="store pg">
       <h5>PostgreSQL 16 + pgvector — источник истины</h5>
-      <p><b>tenants, users, documents, chunks</b> (vector + tsvector, RLS FORCE) · <b>audit_logs</b> (append-only) · <b>payments, refunds, subscriptions, support_tickets</b> (деньги в Decimal) · <b>thread_owners</b> · <b>checkpoints, checkpoint_writes, checkpoint_blobs</b></p>
+      <p><b>tenants, users, documents, chunks</b> (vector + tsvector, RLS FORCE, HASH-партиции по tenant) · <b>audit_logs</b> (append-only) · <b>payments, refunds, subscriptions, support_tickets</b> (деньги в Decimal) · <b>thread_owners</b> · <b>checkpoints, checkpoint_writes, checkpoint_blobs</b></p>
     </div>
     <div class="store rd">
       <h5>Redis 7 — скорость, не истина</h5>
@@ -206,6 +206,7 @@
       <ul>
         <li>RLS <b>ENABLE + FORCE</b> на всех мультитенантных таблицах</li>
         <li>ACL и <span class="mono">is_active</span> — в WHERE, до расстояния</li>
+        <li>Векторный граф не содержит чужих тенантов: <span class="mono">chunks</span> разбит на HASH-партиции</li>
         <li>PII маскируется после БД и до внешней LLM</li>
         <li>Чанки обёрнуты в <span class="mono">&lt;retrieved_context&gt;</span> — защита от инъекций</li>
         <li>Квота: <b>reserve → вызов → settle</b>, а не «проверить → списать»</li>
@@ -219,8 +220,8 @@
   </div>
 
   <div class="stamp">
-    <span>commit c58530f · 187 тестов, 1 skipped · ruff + mypy чисто</span>
-    <span>rag-agent-platform · 8 декабря 2026</span>
+    <span>main · 251 тест, 1 skipped · ruff + mypy чисто</span>
+    <span>rag-agent-platform · 13 декабря 2026</span>
   </div>
 
 </div>

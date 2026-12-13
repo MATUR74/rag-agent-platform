@@ -67,7 +67,7 @@ Redis когда-то не сработал, кэш всё равно не от�
 | Файл | Роль |
 |------|------|
 | `app/services/rag/cache.py` | ключ кэша, TTL, проверка версии |
-| `app/services/rag/retriever.py` | гибридный поиск под tenant-контекстом, `hnsw.ef_search=40` |
+| `app/services/rag/retriever.py` | гибридный поиск под tenant-контекстом, HNSW-настройки из `Settings` |
 | `app/services/rag/reranker.py` | sigmoid, порог, ленивая загрузка модели |
 | `app/services/rag/generator.py` | контекст, защита маркеров, Gemini-стриминг, цитаты |
 | `app/services/rag/service.py` | `retrieve_and_rerank` и `ask_stream` |

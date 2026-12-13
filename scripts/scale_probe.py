@@ -18,6 +18,7 @@ all: ``--vectors uniform`` reproduces that and is kept as a negative control.
     python scripts/scale_probe.py
     python scripts/scale_probe.py --sizes 10000,50000 --queries 10 --keep
     python scripts/scale_probe.py --vectors uniform --sizes 100000
+    python scripts/scale_probe.py --partitions 32 --sizes 100000
     python scripts/scale_probe.py --json evals/scale_probe.json
 
 The table lives next to the real one (``scale_probe_chunks``) and is dropped at
@@ -66,7 +67,9 @@ CLUSTERS = 500
 NOISE = 0.15
 
 # The synthetic generator keys tenants by ``md5(index)`` with
-# ``index = mod(g, tenants)``, so tenant 0 exists for any corpus size.
+# ``index = mod(g, tenants)``, so tenant N exists whenever ``tenants > N``.
+# Which tenant is queried matters: with hash partitioning two tenants may share
+# a bucket, so the probe can measure an isolated tenant and a colliding one.
 TENANT_ID = uuid.UUID(hashlib.md5(b"0").hexdigest())
 
 DDL = f"""
@@ -80,6 +83,31 @@ CREATE TABLE {TABLE} (
     tsv tsvector GENERATED ALWAYS AS (to_tsvector('russian', content)) STORED
 )
 """
+
+# Hash partitioning by tenant: a tenant's rows land in one bucket, so the query
+# prunes to one partition and its HNSW graph contains no foreign tenants. The
+# primary key must include the partition key, as PostgreSQL requires.
+PARTITIONED_DDL = f"""
+CREATE TABLE {TABLE} (
+    id uuid NOT NULL DEFAULT gen_random_uuid(),
+    tenant_id uuid NOT NULL,
+    is_active boolean NOT NULL DEFAULT FALSE,
+    content text NOT NULL,
+    acl text[] NOT NULL,
+    embedding vector({EMBED_DIM}) NOT NULL,
+    tsv tsvector GENERATED ALWAYS AS (to_tsvector('russian', content)) STORED,
+    PRIMARY KEY (tenant_id, id)
+) PARTITION BY HASH (tenant_id)
+"""
+
+
+def partition_statements(partitions: int) -> list[str]:
+    return [
+        f"CREATE TABLE {TABLE}_p{index:02d} PARTITION OF {TABLE} "
+        f"FOR VALUES WITH (MODULUS {partitions}, REMAINDER {index})"
+        for index in range(partitions)
+    ]
+
 
 # Mirrors idx_chunks_emb / idx_chunks_acl / idx_chunks_tsv from migration 0001.
 INDEXES = [
@@ -192,6 +220,9 @@ class Measurement:
     exact_p95_ms: float = 0.0
     iterative: bool = False
     vectors: str = ""
+    partitions: int = 0
+    query_tenant: int = 0
+    query_source: str = "center"
     returned_mean: float = 0.0
     returned_min: int = 0
 
@@ -213,9 +244,14 @@ def query_vector(rng: np.random.Generator, centers: np.ndarray | None = None) ->
     return (center + NOISE * rng.normal(size=EMBED_DIM)).astype(np.float32).tolist()
 
 
-async def prepare(session: AsyncSession, *, clustered: bool) -> None:
+async def prepare(session: AsyncSession, *, clustered: bool, partitions: int = 0) -> None:
     await session.execute(text(f"DROP TABLE IF EXISTS {TABLE}"))
-    await session.execute(text(DDL))
+    if partitions:
+        await session.execute(text(PARTITIONED_DDL))
+        for statement in partition_statements(partitions):
+            await session.execute(text(statement))
+    else:
+        await session.execute(text(DDL))
     if clustered:
         await session.execute(text(f"DROP TABLE IF EXISTS {CENTERS}"))
         await session.execute(text(CENTERS_DDL))
@@ -239,6 +275,32 @@ async def load_centers(factory: async_sessionmaker[AsyncSession]) -> np.ndarray:
     return np.vstack(centers)
 
 
+async def load_query_vectors(
+    factory: async_sessionmaker[AsyncSession], count: int
+) -> list[list[float]]:
+    """Real corpus rows as queries: the standard ANN benchmark.
+
+    A user's question is not a chunk, but this control separates index quality
+    from the synthetic "centroid plus noise" query, whose true neighbours are
+    often near-ties.
+    """
+    async with factory() as session:
+        rows = (
+            await session.execute(
+                text(
+                    f"SELECT embedding::text FROM {TABLE} "
+                    "WHERE tenant_id = CAST(:tid AS uuid) AND is_active = TRUE "
+                    "ORDER BY random() LIMIT :n"
+                ),
+                {"tid": str(TENANT_ID), "n": count},
+            )
+        ).scalars().all()
+    return [
+        [float(value) for value in row.strip("[]").split(",")]
+        for row in rows
+    ]
+
+
 async def fill(
     session: AsyncSession,
     *,
@@ -247,6 +309,7 @@ async def fill(
     batch: int,
     tenants: int,
     clustered: bool,
+    clusters: int = CLUSTERS,
 ) -> None:
     statement = INSERT_CLUSTERED if clustered else INSERT_UNIFORM
     cursor = start
@@ -259,7 +322,7 @@ async def fill(
                 "stop": chunk_end,
                 "tenants": tenants,
                 "active_share": ACTIVE_SHARE,
-                "clusters": CLUSTERS,
+                "clusters": clusters,
                 "noise": NOISE,
             },
         )
@@ -363,9 +426,7 @@ async def measure(
     *,
     chunks: int,
     case: Case,
-    queries: int,
-    rng: np.random.Generator,
-    centers: np.ndarray | None = None,
+    vectors: list[list[float]],
 ) -> Measurement:
     params_base = {"tid": str(TENANT_ID), "roles": case.roles}
     async with factory() as session:
@@ -373,7 +434,7 @@ async def measure(
 
     plan = await plan_of(
         factory,
-        {**params_base, "emb": _vector_literal(query_vector(rng, centers))},
+        {**params_base, "emb": _vector_literal(vectors[0])},
         ef_search=case.ef_search,
         iterative=case.iterative,
     )
@@ -382,8 +443,8 @@ async def measure(
     exact_latencies: list[float] = []
     recalls: list[float] = []
     returned: list[int] = []
-    for _ in range(queries):
-        params = {**params_base, "emb": _vector_literal(query_vector(rng, centers))}
+    for vector in vectors:
+        params = {**params_base, "emb": _vector_literal(vector)}
         ann, elapsed = await run_query(
             factory,
             params=params,
@@ -417,17 +478,39 @@ async def measure(
     )
 
 
-def render(rows: list[Measurement], *, tenants: int, queries: int, vectors: str) -> str:
+def render(
+    rows: list[Measurement],
+    *,
+    tenants: int,
+    queries: int,
+    vectors: str,
+    partitions: int = 0,
+    clusters: int = CLUSTERS,
+) -> str:
     corpus = (
-        f"{CLUSTERS} центроидов + шум {NOISE}"
+        f"{clusters} центроидов + шум {NOISE}"
         if vectors == "cluster"
         else "равномерные независимые"
+    )
+    layout = (
+        f"Таблица HASH-партиционирована по `tenant_id` на {partitions} buckets: "
+        "запрос обрезает её до одной партиции."
+        if partitions
+        else "Одна таблица и один HNSW-граф на всех тенантов."
     )
     lines = [
         "# Замер HNSW на синтетическом корпусе",
         "",
         f"Тенантов: {tenants}. Запросов на точку: {queries}. Векторы: {EMBED_DIM} измерений, "
-        f"{corpus}. Индекс: m=16, ef_construction=64, частичный "
+        f"{corpus}. Запрошенный тенант: {rows[0].query_tenant if rows else 0}. "
+        "Запросы: "
+        + (
+            "реальные строки корпуса. "
+            if rows and rows[0].query_source == "corpus"
+            else "центроид + шум. "
+        )
+        + f"{layout} "
+        "Индекс: m=16, ef_construction=64, частичный "
         "(`is_active = TRUE`).",
         "",
         "| Чанков | Выборка | ef_search | Строк под фильтром | Строк в ответе | p50, мс | "
@@ -458,6 +541,19 @@ async def main() -> int:
     parser.add_argument("--batch", type=int, default=2000)
     parser.add_argument("--tenants", type=int, default=TENANTS, help="tenants in the corpus")
     parser.add_argument(
+        "--query-tenant",
+        type=int,
+        default=0,
+        help="synthetic tenant under test (some share a hash bucket)",
+    )
+    parser.add_argument(
+        "--query-source",
+        choices=("center", "corpus"),
+        default="center",
+        help="center: centroid plus noise, nearest neighbours are near-ties; "
+        "corpus: real rows, the standard ANN benchmark",
+    )
+    parser.add_argument(
         "--vectors",
         choices=("cluster", "uniform"),
         default="cluster",
@@ -465,6 +561,19 @@ async def main() -> int:
         "uniform: hostile control where ANN cannot find the exact answer",
     )
     parser.add_argument("--keep", action="store_true", help="keep the probe table")
+    parser.add_argument(
+        "--clusters",
+        type=int,
+        default=CLUSTERS,
+        help="topic clusters in the synthetic corpus; keep rows-per-cluster "
+        "per tenant above the LIMIT, otherwise the true neighbours are ties",
+    )
+    parser.add_argument(
+        "--partitions",
+        type=int,
+        default=0,
+        help="hash-partition the probe table by tenant into this many buckets",
+    )
     parser.add_argument(
         "--reuse",
         action="store_true",
@@ -476,6 +585,9 @@ async def main() -> int:
     sizes = sorted(int(value) for value in args.sizes.split(",") if value.strip())
     if not sizes:
         raise SystemExit("No sizes given")
+
+    global TENANT_ID
+    TENANT_ID = uuid.UUID(hashlib.md5(str(args.query_tenant).encode()).hexdigest())
 
     settings = get_settings()
     engine = create_async_engine(settings.resolved_migration_database_url)
@@ -489,6 +601,9 @@ async def main() -> int:
 
     def record(measurement: Measurement) -> None:
         measurement.vectors = args.vectors
+        measurement.partitions = args.partitions
+        measurement.query_tenant = args.query_tenant
+        measurement.query_source = args.query_source
         results.append(measurement)
         print(
             f"  {fmt_int(measurement.chunks)} {measurement.case} ef={measurement.ef_search}: "
@@ -508,12 +623,13 @@ async def main() -> int:
             sizes = [sizes[-1]]
         else:
             async with factory() as session:
-                await prepare(session, clustered=clustered)
+                await prepare(session, clustered=clustered, partitions=args.partitions)
                 if clustered:
-                    await build_centers(session, clusters=CLUSTERS)
+                    await build_centers(session, clusters=args.clusters)
             centers = await load_centers(factory) if clustered else None
 
         inserted = 0
+        query_vectors: list[list[float]] | None = None
         for size in sizes:
             if size <= inserted:
                 continue
@@ -530,6 +646,7 @@ async def main() -> int:
                         batch=args.batch,
                         tenants=args.tenants,
                         clustered=clustered,
+                        clusters=args.clusters,
                     )
                 inserted = size
                 print(
@@ -542,15 +659,22 @@ async def main() -> int:
                     await build_indexes(session)
                 print(f"indexes built in {time.perf_counter() - started:.1f}s", flush=True)
 
+            if query_vectors is None:
+                # One set of queries for every case: otherwise each ef_search is
+                # measured on different questions and the difference is noise.
+                query_vectors = (
+                    await load_query_vectors(factory, args.queries)
+                    if args.query_source == "corpus"
+                    else [query_vector(rng, centers) for _ in range(args.queries)]
+                )
+
             for case in (wide, narrow):
                 record(
                     await measure(
                         factory,
                         chunks=size,
                         case=case,
-                        queries=args.queries,
-                        rng=rng,
-                        centers=centers,
+                        vectors=query_vectors,
                     )
                 )
 
@@ -561,9 +685,7 @@ async def main() -> int:
                     factory,
                     chunks=sizes[-1],
                     case=Case(label="tenant + support (широкая)", roles=["support"], ef_search=ef),
-                    queries=args.queries,
-                    rng=rng,
-                    centers=centers,
+                    vectors=query_vectors,
                 )
             )
 
@@ -579,9 +701,7 @@ async def main() -> int:
                         ef_search=ef,
                         iterative=True,
                     ),
-                    queries=args.queries,
-                    rng=rng,
-                    centers=centers,
+                    vectors=query_vectors,
                 )
             )
     finally:
@@ -593,7 +713,16 @@ async def main() -> int:
         await engine.dispose()
 
     print()
-    print(render(results, tenants=args.tenants, queries=args.queries, vectors=args.vectors))
+    print(
+        render(
+            results,
+            tenants=args.tenants,
+            queries=args.queries,
+            vectors=args.vectors,
+            partitions=args.partitions,
+            clusters=args.clusters,
+        )
+    )
     if args.json:
         dump(args.json, results)
         print(f"JSON: {args.json}")

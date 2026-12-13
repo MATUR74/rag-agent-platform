@@ -45,7 +45,12 @@
     <div class="metric"><b>157/160</b><span>Golden Set: retrieval, ACL, threshold</span></div>
     <div class="metric"><b>0</b><span>cross-role leaks</span></div>
     <div class="metric"><b>25/25</b><span>demo acceptance, end to end</span></div>
-    <div class="metric"><b>237</b><span>tests, CI on every push</span></div>
+    <div class="metric"><b>251</b><span>tests, CI on every push</span></div>
+  </div>
+  <div class="metrics">
+    <div class="metric"><b>1.4 → 20</b><span>vector rows returned at 100k chunks: shared graph → partitioned</span></div>
+    <div class="metric"><b>$0.45</b><span>1,000 answers on deepseek-chat, real prompt shape</span></div>
+    <div class="metric"><b>2.4 ms</b><span>partitioned vector search, 100k chunks, 20 tenants</span></div>
   </div>
 
   <figure>
@@ -66,6 +71,10 @@
         — 25 acceptance questions over 12 documents and 3 roles.</li>
     <li><a href="https://github.com/MATUR74/rag-agent-platform/blob/main/docs/GOLDEN_SET.md">Golden Set definition</a>
         — composition, scoring rules, label corrections.</li>
+    <li><a href="https://github.com/MATUR74/rag-agent-platform/blob/main/docs/reports/07-cost-and-scale.md">Cost and scale report</a>
+        — 0.035 ₽ per answer on the configured model, and what happens to vector
+        search at 100,000 chunks: 1.4 rows out of twenty before partitioning,
+        twenty out of twenty after.</li>
     <li><a href="diagrams/flow.html">Where a question leads</a>
         — A3 landscape: inputs, outcomes, who owns each one, and what happens when
         a component fails (RU/EN switch on the page).</li>
@@ -93,6 +102,10 @@
     <li>Two answerable questions scored below the threshold — the reranker underestimates paraphrases.</li>
     <li>One question without an answer scored 0.2722 and was answered — a single threshold
         cannot separate it from answerable questions that start at 0.0132.</li>
+    <li>Tenants can share a hash bucket: 16 of 20 demo tenants are alone, two pairs are not.
+        At 100k chunks the partition is small enough that it does not matter; at per-tenant
+        scale it will (ADR-0016).</li>
+    <li>The daily token quota counts output tokens only, so it is not a spending cap.</li>
     <li>The corpus is synthetic and small: 12 documents, one tenant, three roles.</li>
   </ul>
 

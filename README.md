@@ -224,6 +224,9 @@ honesty threshold fires, `rag.generate` is absent and the root says
 - RLS `ENABLE + FORCE` on every multi-tenant table; the app runs as `rag_app`,
   not as the owner.
 - ACL and `is_active` are filtered **before** vector distance and `ts_rank_cd`.
+- `chunks` is hash-partitioned by `tenant_id` (ADR-0016): each bucket has its own
+  HNSW graph, so a search never walks other tenants' rows. Measured before/after
+  in `docs/reports/07-cost-and-scale.md`.
 - A new document version is activated as a whole (blue/green); old chunks are
   disabled in the same transaction.
 - `audit_logs` is append-only at the database level.

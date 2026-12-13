@@ -274,6 +274,48 @@ async def test_partial_hnsw_and_gin_indexes_exist(owner_engine: AsyncEngine) -> 
     assert "UNIQUE" in definitions["uq_chunks_document_content_hash"]
 
 
+async def test_chunks_is_partitioned_per_bucket(owner_engine: AsyncEngine) -> None:
+    """Every bucket is a real table with its own graph and its own RLS."""
+    async with owner_engine.connect() as conn:
+        kind = (
+            await conn.execute(
+                text("SELECT relkind::text FROM pg_class WHERE relname = 'chunks'")
+            )
+        ).scalar_one()
+        assert kind == "p", "chunks must be a partitioned table"
+
+        partitions = (
+            await conn.execute(
+                text(
+                    "SELECT count(*) FROM pg_inherits "
+                    "JOIN pg_class parent ON parent.oid = inhparent "
+                    "WHERE parent.relname = 'chunks'"
+                )
+            )
+        ).scalar_one()
+        hnsw_indexes = (
+            await conn.execute(
+                text(
+                    "SELECT count(*) FROM pg_indexes "
+                    "WHERE tablename LIKE 'chunks\\_p%' AND indexdef LIKE '%USING hnsw%'"
+                )
+            )
+        ).scalar_one()
+        secured = (
+            await conn.execute(
+                text(
+                    "SELECT count(*) FROM pg_class "
+                    "WHERE relname LIKE 'chunks\\_p%' AND relkind = 'r' "
+                    "AND relrowsecurity AND relforcerowsecurity"
+                )
+            )
+        ).scalar_one()
+
+    assert partitions == 256
+    assert hnsw_indexes == partitions
+    assert secured == partitions
+
+
 async def test_app_role_cannot_see_other_tenant(
     owner_engine: AsyncEngine, app_engine: AsyncEngine
 ) -> None:

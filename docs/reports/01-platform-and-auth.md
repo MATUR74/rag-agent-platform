@@ -36,7 +36,9 @@
   допустимого статуса.
 - `chunks`: `vector(768)`, generated `tsv` (`russian`), частичный HNSW, частичный
   GIN, `tenant_id INCLUDE (acl)`, уникальный индекс
-  `(document_id, content_hash)` для дедупликации при повторной доставке.
+  `(tenant_id, document_id, content_hash)` для дедупликации при повторной
+  доставке. С миграции `0002` таблица HASH-партиционирована по `tenant_id`
+  (256 buckets, свой HNSW в каждой партиции — ADR-0016).
 - RLS: `ENABLE` + `FORCE` на всех 10 таблицах, политики по
   `current_setting('app.current_tenant_id', true)::uuid`.
 - `audit_logs`: `REVOKE UPDATE, DELETE, TRUNCATE` + триггер, который бросает
@@ -114,8 +116,9 @@ CRITICAL/HIGH нет.
    пустом `pgdata`. Если volume уже был — создать роль вручную или удалить
    volume (данных ещё нет).
 3. **pgvector версии.** В Docker образе версия может быть новее 0.6.2; синтаксис
-   HNSW совместим. `hnsw.iterative_scan` (0.8+) пока не используется; при росте
-   данных проверить recall.
+   HNSW совместим. `hnsw.iterative_scan` (0.8+) теперь включается настройкой
+   `HNSW_ITERATIVE_SCAN` (по умолчанию выключен: цена — латентность); recall на
+   100 000 чанков измерен в `07-cost-and-scale.md`.
 4. **JWT без `iss`/`aud`/rotation.** Для production добавить проверку issuer и
    audience, ключи и отзыв — от внешнего IdP.
 5. **Сессия БД и SSE.** `get_db` держит одну транзакцию на запрос; для

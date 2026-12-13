@@ -14,6 +14,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    PrimaryKeyConstraint,
     Text,
     func,
     text,
@@ -28,8 +29,17 @@ VECTOR_DIM = 768
 
 
 class Chunk(Base):
+    """A chunk row lives in the hash partition of its tenant.
+
+    The table is partitioned by ``tenant_id`` (migration 0002), so every unique
+    constraint includes the partition key and the primary key is
+    ``(tenant_id, id)``. ``id`` is still globally unique in practice; the
+    database only needs to enforce it inside a tenant.
+    """
+
     __tablename__ = "chunks"
     __table_args__ = (
+        PrimaryKeyConstraint("tenant_id", "id", name="pk_chunks"),
         CheckConstraint("cardinality(acl) > 0", name="acl_not_empty"),
         Index(
             "idx_chunks_emb",
@@ -53,16 +63,20 @@ class Chunk(Base):
         ),
         Index(
             "uq_chunks_document_content_hash",
+            "tenant_id",
             "document_id",
             "content_hash",
             unique=True,
         ),
         Index("idx_chunks_doc_active", "document_id", "is_active"),
+        # Kept last: SQLAlchemy requires the dialect options mapping to be the
+        # final positional argument.
+        {"postgresql_partition_by": "HASH (tenant_id)"},
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
         PGUUID(as_uuid=True),
-        primary_key=True,
+        nullable=False,
         server_default=text("gen_random_uuid()"),
     )
     document_id: Mapped[uuid.UUID] = mapped_column(

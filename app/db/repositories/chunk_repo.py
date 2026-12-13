@@ -273,11 +273,13 @@ async def upsert_chunks_blue_green(
         }
         for chunk in chunks
     ]
-    # Re-delivery must not duplicate chunks of the same document version.
+    # Re-delivery must not duplicate chunks of the same document version. The
+    # unique index includes ``tenant_id`` because the table is partitioned by
+    # it; within a tenant the key is still (document, content hash).
     await session.execute(
         pg_insert(Chunk)
         .values(payload)
-        .on_conflict_do_nothing(index_elements=["document_id", "content_hash"])
+        .on_conflict_do_nothing(index_elements=["tenant_id", "document_id", "content_hash"])
     )
 
     previous_versions = select(Document.id).where(

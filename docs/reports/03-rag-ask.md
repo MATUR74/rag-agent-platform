@@ -7,7 +7,7 @@
 | Файл | Роль |
 |------|------|
 | `app/services/rag/cache.py` | Semantic Cache: `acl_hash`, `kb_version`, `query_emb_hash` |
-| `app/services/rag/retriever.py` | гибридный поиск, tenant-контекст, `hnsw.ef_search=40` |
+| `app/services/rag/retriever.py` | гибридный поиск, tenant-контекст, HNSW-настройки из `Settings` |
 | `app/services/rag/reranker.py` | cross-encoder, sigmoid, ленивый singleton |
 | `app/services/rag/generator.py` | контекст, экранирование, Gemini stream, цитаты |
 | `app/services/rag/service.py` | `RAGService.retrieve_and_rerank`, `ask_stream` |
