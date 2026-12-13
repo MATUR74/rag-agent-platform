@@ -206,7 +206,6 @@
       <ul>
         <li>RLS <b>ENABLE + FORCE</b> на всех мультитенантных таблицах</li>
         <li>ACL и <span class="mono">is_active</span> — в WHERE, до расстояния</li>
-        <li>Векторный граф не содержит чужих тенантов: <span class="mono">chunks</span> разбит на HASH-партиции</li>
         <li>PII маскируется после БД и до внешней LLM</li>
         <li>Чанки обёрнуты в <span class="mono">&lt;retrieved_context&gt;</span> — защита от инъекций</li>
         <li>Квота: <b>reserve → вызов → settle</b>, а не «проверить → списать»</li>
@@ -220,7 +219,7 @@
   </div>
 
   <div class="stamp">
-    <span>main · 251 тест, 1 skipped · ruff + mypy чисто</span>
+    <span>main · 253 тест, 1 skipped · ruff + mypy чисто</span>
     <span>rag-agent-platform · 13 декабря 2026</span>
   </div>
 

@@ -21,6 +21,7 @@ from app.core.llm import (
     ProviderError,
     ResilientLLM,
     build_llm_transport,
+    gemini_usage,
 )
 
 Handler = Callable[[httpx.Request], httpx.Response]
@@ -377,7 +378,29 @@ class _GeminiClient:
         self.aio = SimpleNamespace(models=_GeminiModels(chunks))
 
 
+def test_gemini_usage_counts_thinking_as_output() -> None:
+    usage = gemini_usage(
+        SimpleNamespace(
+            prompt_token_count=613,
+            candidates_token_count=180,
+            thoughts_token_count=40,
+            cached_content_token_count=100,
+        )
+    )
+    assert usage.input_tokens == 613
+    # Thinking tokens are billed as output.
+    assert usage.output_tokens == 220
+    assert usage.cached_input_tokens == 100
+
+
+def test_gemini_usage_keeps_missing_counts_missing() -> None:
+    usage = gemini_usage(SimpleNamespace())
+    assert usage.input_tokens is None
+    assert usage.output_tokens is None
+
+
 async def test_gemini_usage_metadata_is_logged(caplog: pytest.LogCaptureFixture) -> None:
+    pytest.importorskip("google.genai", reason="google-genai is an optional extra")
     transport = GeminiTransport(Settings(_env_file=None))
     transport._client = _GeminiClient(  # type: ignore[assignment]
         [
