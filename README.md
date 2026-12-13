@@ -27,7 +27,8 @@ Reports: [`docs/reports/01-platform-and-auth.md`](docs/reports/01-platform-and-a
 [`docs/reports/02-ingestion.md`](docs/reports/02-ingestion.md),
 [`docs/reports/03-rag-ask.md`](docs/reports/03-rag-ask.md),
 [`docs/reports/04-agent-and-hitl.md`](docs/reports/04-agent-and-hitl.md),
-[`docs/reports/05-llmops-and-evals.md`](docs/reports/05-llmops-and-evals.md).
+[`docs/reports/05-llmops-and-evals.md`](docs/reports/05-llmops-and-evals.md),
+[`docs/reports/07-cost-and-scale.md`](docs/reports/07-cost-and-scale.md).
 
 ## Demo stand: Vektor-Snab
 
@@ -354,6 +355,8 @@ and one false answer the threshold cannot separate (`u15`, 0.2722 — see ADR-00
 - [`docs/reports/05-llmops-and-evals.md`](docs/reports/05-llmops-and-evals.md) — LLMOps/QA.
 - [`docs/reports/06-security-review.md`](docs/reports/06-security-review.md) — self-audit against
   the auditor checklist.
+- [`docs/reports/07-cost-and-scale.md`](docs/reports/07-cost-and-scale.md) — cost of one
+  answer and a 100k-chunk retrieval probe with recall.
 - [`docs/reports/audit-brief.md`](docs/reports/audit-brief.md) — independent audit brief for
   stages 0–5.
 - [`docs/reports/audit-report.md`](docs/reports/audit-report.md) — independent audit

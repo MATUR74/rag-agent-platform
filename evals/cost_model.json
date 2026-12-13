@@ -1,0 +1,86 @@
+{
+  "checked_at": "2026-12-13",
+  "source": "https://api-docs.deepseek.com/quick_start/pricing",
+  "rate_rub_per_usd": 78.0,
+  "provider": {
+    "primary": "deepseek-chat",
+    "fallback": "deepseek-chat",
+    "embedding_provider": "local"
+  },
+  "shape": {
+    "system": 115,
+    "tail": 22,
+    "question": 13,
+    "context": 463,
+    "input_total": 613,
+    "output": 220
+  },
+  "corpus": {
+    "chunks": 57,
+    "tokens_mean": 81.9,
+    "tokens_median": 54,
+    "tokens_p90": 183,
+    "ingestion_tokens": 4670,
+    "ingestion_usd": 0.0
+  },
+  "per_question": [
+    {
+      "label": "deepseek-chat",
+      "usd": 0.0004479,
+      "note": "настроенная модель"
+    },
+    {
+      "label": "gemini-2.5-flash",
+      "usd": 0.0007339,
+      "note": "для сравнения"
+    },
+    {
+      "label": "отказ или попадание в кэш",
+      "usd": 0.0,
+      "note": "генеративная модель не вызвана"
+    }
+  ],
+  "bill_split": {
+    "input_usd": 0.0001839,
+    "input_tokens": 613,
+    "input_price": 0.3,
+    "output_usd": 0.000264,
+    "output_tokens": 220,
+    "output_price": 1.2,
+    "input_share": 0.41058271935699936
+  },
+  "per_1000": [
+    {
+      "label": "Базовый: deepseek-chat, 5 чанков, 220 токенов ответа",
+      "usd": 0.44789999999999996
+    },
+    {
+      "label": "Вне пика (DeepSeek берёт половину)",
+      "usd": 0.22394999999999998
+    },
+    {
+      "label": "10 чанков вместо 5",
+      "usd": 0.5868
+    },
+    {
+      "label": "30% попаданий в кэш",
+      "usd": 0.31353
+    },
+    {
+      "label": "20% честных отказов",
+      "usd": 0.35832
+    },
+    {
+      "label": "Реалистичный: кэш 30% + отказы 20%",
+      "usd": 0.22394999999999998
+    }
+  ],
+  "daily": {
+    "quota_tokens": 1000000,
+    "reserved_per_request": 800,
+    "requests_at_ceiling": 1250,
+    "real_tokens_per_request": 833,
+    "usd_at_ceiling": 0.559875
+  },
+  "top_k": 5
+}

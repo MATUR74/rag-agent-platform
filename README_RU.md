@@ -27,7 +27,8 @@
 [`docs/reports/02-ingestion.md`](docs/reports/02-ingestion.md),
 [`docs/reports/03-rag-ask.md`](docs/reports/03-rag-ask.md),
 [`docs/reports/04-agent-and-hitl.md`](docs/reports/04-agent-and-hitl.md),
-[`docs/reports/05-llmops-and-evals.md`](docs/reports/05-llmops-and-evals.md).
+[`docs/reports/05-llmops-and-evals.md`](docs/reports/05-llmops-and-evals.md),
+[`docs/reports/07-cost-and-scale.md`](docs/reports/07-cost-and-scale.md).
 Объяснение простым языком: [`docs/reports/plain-platform-and-auth.md`](docs/reports/plain-platform-and-auth.md),
 [`docs/reports/plain-ingestion.md`](docs/reports/plain-ingestion.md),
 [`docs/reports/plain-rag-ask.md`](docs/reports/plain-rag-ask.md),
@@ -402,6 +403,8 @@ tests/            unit + integration
 - [`docs/reports/05-llmops-and-evals.md`](docs/reports/05-llmops-and-evals.md) — LLMOps/QA.
 - [`docs/reports/06-security-review.md`](docs/reports/06-security-review.md) — самопроверка по
   чек-листу аудитора.
+- [`docs/reports/07-cost-and-scale.md`](docs/reports/07-cost-and-scale.md) — стоимость
+  одного ответа и замер поиска на 100 000 чанков с recall.
 - [`docs/reports/audit-brief.md`](docs/reports/audit-brief.md) — бриф и формат независимого
   аудита этапов 0–5.
 - [`docs/reports/audit-report.md`](docs/reports/audit-report.md) — отчёт независимого

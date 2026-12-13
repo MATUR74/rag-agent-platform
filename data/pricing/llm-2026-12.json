@@ -1,0 +1,38 @@
+{
+  "checked_at": "2026-12-13",
+  "source": "https://api-docs.deepseek.com/quick_start/pricing",
+  "note": "Peak rates from the official table. Off-peak is exactly half and covers nights, weekends and Chinese holidays. The report uses peak on purpose: UTC+7 business hours fall inside the peak window.",
+  "usd_to_rub": 78.0,
+  "usd_to_rub_note": "Report input, not a fact: replace with the rate you are ready to defend.",
+  "models": {
+    "deepseek-chat": {
+      "input_per_1m": 0.3,
+      "cached_input_per_1m": 0.006,
+      "output_per_1m": 1.2,
+      "note": "Alias used in .env. The 2026 price list does not name it, so it is priced at deepseek-flash rates: assumption, not a quote."
+    },
+    "deepseek-flash": {
+      "input_per_1m": 0.3,
+      "cached_input_per_1m": 0.006,
+      "output_per_1m": 1.2
+    },
+    "deepseek-v4-pro": {
+      "input_per_1m": 1.32,
+      "cached_input_per_1m": 0.044,
+      "output_per_1m": 3.96
+    },
+    "gemini-2.5-flash": {
+      "input_per_1m": 0.3,
+      "output_per_1m": 2.5
+    },
+    "gemini-2.5-pro": {
+      "input_per_1m": 1.25,
+      "output_per_1m": 10.0
+    },
+    "text-embedding-004": {
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.0,
+      "note": "Only used when EMBEDDING_PROVIDER=gemini; the local ONNX provider costs nothing per token."
+    }
+  }
+}
