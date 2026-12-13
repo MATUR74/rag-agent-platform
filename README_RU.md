@@ -81,7 +81,7 @@ python scripts/run_demo_eval.py --phase after
 адаптер: подойдёт любой провайдер с `chat/completions`, ключ остаётся в `.env`.
 
 Проверки репозитория: `ruff check` — чисто, `mypy app` — 58 файлов, полный
-локальный `pytest` — **237 passed, 1 skipped**. CI гоняет lint, типы и 190
+локальный `pytest` — **253 passed, 1 skipped**. CI гоняет lint, типы и 204
 unit/security тестов; интеграционные тесты с PostgreSQL и Redis запускаются
 локально.
 
@@ -271,7 +271,7 @@ SDK ставится отдельно: `pip install -e ".[observability]"`.
 python -m pytest
 ```
 
-- **237 passed, 1 skipped** в полном локальном прогоне. Юнит-тесты не требуют инфраструктуры.
+- **253 passed, 1 skipped** в полном локальном прогоне. Юнит-тесты не требуют инфраструктуры.
 - Интеграционные тесты БД поднимают PostgreSQL 16 + pgvector через `pgserver`.
 - Тесты ingestion и `/ask` используют реальный Redis (compose); без него они
   пропускаются.

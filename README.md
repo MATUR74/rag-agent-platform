@@ -74,7 +74,7 @@ embedding provider. Generation goes through the OpenAI-compatible adapter; any
 `chat/completions` provider works and the key stays in `.env`.
 
 Repository checks: `ruff check` clean, `mypy app` 58 files, full local `pytest`
-**237 passed, 1 skipped**. CI runs lint, types and 190 unit/security tests;
+**253 passed, 1 skipped**. CI runs lint, types and 204 unit/security tests;
 integration tests that need PostgreSQL and Redis run locally.
 
 ## Quick start (Docker)
