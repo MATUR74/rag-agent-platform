@@ -7,7 +7,9 @@ proves the adapter contract and the retry/fallback behaviour together.
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import AsyncIterator, Callable
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -39,6 +41,15 @@ def settings_for(**overrides: object) -> Settings:
 def sse_body(*chunks: str) -> bytes:
     payloads = [json.dumps({"choices": [{"delta": {"content": chunk}}]}) for chunk in chunks]
     lines = [f"data: {payload}" for payload in payloads] + ["data: [DONE]"]
+    return ("\n\n".join(lines) + "\n\n").encode()
+
+
+def sse_body_with_usage(*chunks: str, usage: dict[str, object] | None = None) -> bytes:
+    payloads = [json.dumps({"choices": [{"delta": {"content": chunk}}]}) for chunk in chunks]
+    lines = [f"data: {payload}" for payload in payloads]
+    if usage is not None:
+        lines.append(f"data: {json.dumps({'choices': [], 'usage': usage})}")
+    lines.append("data: [DONE]")
     return ("\n\n".join(lines) + "\n\n").encode()
 
 
@@ -236,3 +247,156 @@ async def _empty_iter(transport: OpenAICompatTransport) -> AsyncIterator[str]:
 def test_transport_is_selected_by_settings() -> None:
     assert isinstance(build_llm_transport(settings_for()), OpenAICompatTransport)
     assert isinstance(build_llm_transport(Settings(_env_file=None)), GeminiTransport)
+
+
+async def test_stream_asks_for_provider_usage() -> None:
+    captured: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["body"] = json.loads(request.content)
+        return httpx.Response(200, content=sse_body("ok"))
+
+    client = make_client(handler)
+    transport = OpenAICompatTransport(settings_for(), client=client)
+    try:
+        await collect(transport)
+    finally:
+        await client.aclose()
+
+    body = captured["body"]
+    assert isinstance(body, dict)
+    assert body["stream_options"] == {"include_usage": True}
+
+
+async def test_stream_usage_can_be_disabled_for_strict_servers() -> None:
+    captured: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["body"] = json.loads(request.content)
+        return httpx.Response(200, content=sse_body("ok"))
+
+    client = make_client(handler)
+    transport = OpenAICompatTransport(settings_for(llm_stream_usage=False), client=client)
+    try:
+        await collect(transport)
+    finally:
+        await client.aclose()
+
+    body = captured["body"]
+    assert isinstance(body, dict)
+    assert "stream_options" not in body
+
+
+async def test_provider_usage_is_logged(caplog: pytest.LogCaptureFixture) -> None:
+    body = sse_body_with_usage(
+        "ok",
+        usage={
+            "prompt_tokens": 613,
+            "completion_tokens": 220,
+            "total_tokens": 833,
+            "prompt_tokens_details": {"cached_tokens": 100},
+        },
+    )
+    client = make_client(lambda request: httpx.Response(200, content=body))
+    transport = OpenAICompatTransport(settings_for(), client=client)
+    try:
+        with caplog.at_level(logging.INFO):
+            assert await collect(transport) == ["ok"]
+    finally:
+        await client.aclose()
+
+    records = [record for record in caplog.records if record.message == "llm_usage"]
+    assert len(records) == 1
+    assert records[0].model == "model-a"
+    assert records[0].input_tokens == 613
+    assert records[0].output_tokens == 220
+    assert records[0].cached_input_tokens == 100
+
+
+async def test_deepseek_cache_hit_field_is_understood(caplog: pytest.LogCaptureFixture) -> None:
+    body = sse_body_with_usage(
+        "ok",
+        usage={
+            "prompt_tokens": 613,
+            "completion_tokens": 220,
+            "prompt_cache_hit_tokens": 500,
+            "prompt_cache_miss_tokens": 113,
+        },
+    )
+    client = make_client(lambda request: httpx.Response(200, content=body))
+    transport = OpenAICompatTransport(settings_for(), client=client)
+    try:
+        with caplog.at_level(logging.INFO):
+            await collect(transport)
+    finally:
+        await client.aclose()
+
+    record = next(record for record in caplog.records if record.message == "llm_usage")
+    assert record.cached_input_tokens == 500
+
+
+async def test_missing_usage_is_not_invented(caplog: pytest.LogCaptureFixture) -> None:
+    client = make_client(lambda request: httpx.Response(200, content=sse_body("ok")))
+    transport = OpenAICompatTransport(settings_for(), client=client)
+    try:
+        with caplog.at_level(logging.INFO):
+            await collect(transport)
+    finally:
+        await client.aclose()
+
+    assert not [record for record in caplog.records if record.message == "llm_usage"]
+
+
+class _GeminiChunk:
+    def __init__(self, text: str | None = None, usage: object | None = None) -> None:
+        self.text = text
+        self.usage_metadata = usage
+
+
+class _GeminiUsage:
+    prompt_token_count = 613
+    candidates_token_count = 180
+    thoughts_token_count = 40
+    cached_content_token_count = 100
+
+
+class _GeminiModels:
+    def __init__(self, chunks: list[_GeminiChunk]) -> None:
+        self._chunks = chunks
+
+    def generate_content_stream(self, **kwargs: object) -> AsyncIterator[_GeminiChunk]:
+        async def _stream() -> AsyncIterator[_GeminiChunk]:
+            for chunk in self._chunks:
+                yield chunk
+
+        return _stream()
+
+
+class _GeminiClient:
+    def __init__(self, chunks: list[_GeminiChunk]) -> None:
+        self.aio = SimpleNamespace(models=_GeminiModels(chunks))
+
+
+async def test_gemini_usage_metadata_is_logged(caplog: pytest.LogCaptureFixture) -> None:
+    transport = GeminiTransport(Settings(_env_file=None))
+    transport._client = _GeminiClient(  # type: ignore[assignment]
+        [
+            _GeminiChunk("Привет"),
+            _GeminiChunk("!", usage=_GeminiUsage()),
+        ]
+    )
+    with caplog.at_level(logging.INFO):
+        tokens = [
+            token
+            async for token in transport.stream(
+                model="gemini-2.5-pro", prompt="q", system="s", temperature=0.2
+            )
+        ]
+
+    assert tokens == ["Привет", "!"]
+    record = next(record for record in caplog.records if record.message == "llm_usage")
+    assert record.model == "gemini-2.5-pro"
+    assert record.input_tokens == 613
+    # Thinking tokens are billed as output: 180 candidates + 40 thoughts.
+    assert record.output_tokens == 220
+    assert record.cached_input_tokens == 100

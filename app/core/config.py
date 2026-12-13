@@ -139,6 +139,14 @@ class Settings(BaseSettings):
     max_context_tokens: int = Field(default=6000, ge=500, le=32_000)
     retrieval_top_k: int = Field(default=20, ge=5, le=100)
     rerank_top_k: int = Field(default=5, ge=1, le=20)
+    # HNSW is searched after the tenant/ACL filter, so a small candidate list
+    # returns fewer rows than ``LIMIT`` once the filter rejects most of the
+    # graph (docs/reports/07-cost-and-scale.md). 40 is pgvector's default and
+    # is kept as the explicit baseline; iterative scan keeps walking until the
+    # filter yields a full page, at the cost of latency.
+    hnsw_ef_search: int = Field(default=40, ge=1, le=1000)
+    hnsw_iterative_scan: bool = False
+    hnsw_max_scan_tuples: int = Field(default=20_000, ge=1)
 
     # Rate limit / quota / LLM resilience
     rate_limit_capacity: int = Field(default=30, ge=1, le=10_000)
@@ -146,6 +154,10 @@ class Settings(BaseSettings):
     estimated_answer_tokens: int = Field(default=800, ge=1, le=8000)
     llm_max_retries: int = Field(default=3, ge=1, le=10)
     llm_retry_base_seconds: float = Field(default=0.5, ge=0.0, le=30.0)
+    # Ask an OpenAI-compatible endpoint for token counts in the final stream
+    # chunk (``stream_options.include_usage``). OpenAI, DeepSeek and vLLM
+    # support it; a server that rejects unknown fields needs this turned off.
+    llm_stream_usage: bool = True
     circuit_breaker_threshold: int = Field(default=3, ge=1, le=100)
     circuit_breaker_seconds: int = Field(default=30, ge=1, le=3600)
 

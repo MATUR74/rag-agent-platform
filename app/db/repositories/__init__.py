@@ -14,13 +14,16 @@ from app.db.repositories.business_repo import (
     get_subscription,
 )
 from app.db.repositories.chunk_repo import (
+    SearchStats,
     get_chunks_by_hashes,
     hybrid_search,
+    hybrid_search_with_stats,
     upsert_chunks_blue_green,
 )
 from app.db.repositories.document_repo import next_version, set_status
 
 __all__ = [
+    "SearchStats",
     "claim_thread",
     "create_refund_idempotent",
     "create_ticket_idempotent",
@@ -28,6 +31,7 @@ __all__ = [
     "get_payments",
     "get_subscription",
     "hybrid_search",
+    "hybrid_search_with_stats",
     "log_action",
     "next_version",
     "set_status",

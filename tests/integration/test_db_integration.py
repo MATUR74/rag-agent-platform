@@ -21,6 +21,7 @@ from app.db.repositories.chunk_repo import (
     _vector_literal,
     get_chunks_by_hashes,
     hybrid_search,
+    hybrid_search_with_stats,
     upsert_chunks_blue_green,
 )
 from app.db.repositories.document_repo import next_version
@@ -381,6 +382,61 @@ async def test_hybrid_search_filters_acl_before_ranking(
     assert support_chunk in ids
     assert admin_chunk not in ids
     assert all("администратора" not in hit.content for hit in hits)
+
+
+async def test_hybrid_search_reports_branch_row_counts(
+    owner_engine: AsyncEngine, app_engine: AsyncEngine
+) -> None:
+    """A short vector branch must be countable, not inferred from the fused page."""
+    tenant_id = uuid4()
+    doc_id = uuid4()
+    support_chunk, admin_chunk = uuid4(), uuid4()
+    async with owner_engine.begin() as conn:
+        await _insert_tenant(conn, tenant_id, "Stats tenant")
+        await _insert_document(
+            conn,
+            document_id=doc_id,
+            group_id=uuid4(),
+            tenant_id=tenant_id,
+            title="Refund policy",
+        )
+        await _insert_chunk(
+            conn,
+            chunk_id=support_chunk,
+            document_id=doc_id,
+            tenant_id=tenant_id,
+            content="Политика возврата средств: деньги возвращаются в течение 14 дней.",
+            acl=["all", "support"],
+        )
+        await _insert_chunk(
+            conn,
+            chunk_id=admin_chunk,
+            document_id=doc_id,
+            tenant_id=tenant_id,
+            content="Инструкция администратора по ручному возврату средств.",
+            acl=["admin"],
+        )
+
+    async with AsyncSession(app_engine, expire_on_commit=False) as session:
+        async with session.begin():
+            await _set_tenant(session, tenant_id)
+            chunks, stats = await hybrid_search_with_stats(
+                session,
+                tenant_id=tenant_id,
+                user_roles=["all", "support"],
+                query_embedding=BASE_VECTOR,
+                query_text="возврат средств",
+            )
+
+    assert [chunk.chunk_id for chunk in chunks] == [support_chunk]
+    # Both branches see exactly the one chunk the ACL lets through; the admin
+    # chunk matches the full-text query but must not be counted.
+    assert stats.vector_hits == 1
+    assert stats.fts_hits == 1
+    assert stats.vector_top_k == 30
+    assert stats.rrf_top_k == 20
+    assert stats.returned == 1
+    assert stats.vector_short is True
 
 
 async def test_blue_green_switches_active_version(

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from uuid import UUID
 
 from sqlalchemy import select, text, update
@@ -16,6 +17,82 @@ from app.schemas.contracts import ChunkPayload, RetrievedChunk
 def _vector_literal(embedding: list[float]) -> str:
     """Render a Python vector as pgvector's text representation."""
     return "[" + ",".join(f"{value:.8f}" for value in embedding) + "]"
+
+
+@dataclass(frozen=True, slots=True)
+class SearchStats:
+    """How many rows each branch of the hybrid query produced.
+
+    ``vector_hits`` below the fused page size means HNSW stopped before the
+    tenant/ACL filter produced enough candidates to fill a page. The fused
+    result may still look healthy because the full-text branch fills the page,
+    so this is the only place where the shortfall is visible.
+    """
+
+    vector_hits: int
+    vector_top_k: int
+    fts_hits: int
+    rrf_top_k: int
+    returned: int
+
+    @property
+    def vector_short(self) -> bool:
+        """Whether fewer vector candidates arrived than a full page can use.
+
+        Comparing with ``vector_top_k`` alone would fire on any corpus smaller
+        than the candidate list; a page needs ``rrf_top_k`` candidates, not
+        ``vector_top_k``.
+        """
+        return self.vector_hits < min(self.vector_top_k, self.rrf_top_k)
+
+
+# ``MATERIALIZED`` is not decoration: the final SELECT reads each branch twice
+# (once for the fusion, once for the row count), and without it the planner is
+# free to run the ANN scan a second time just to count its own output.
+_HYBRID_SEARCH_SQL = text(
+    """
+    WITH vec AS MATERIALIZED (
+      SELECT id, 1 - (embedding <=> CAST(:emb AS vector)) AS sim
+      FROM chunks
+      WHERE tenant_id = :tid
+        AND acl && CAST(:roles AS text[])
+        AND is_active = TRUE
+      ORDER BY embedding <=> CAST(:emb AS vector)
+      LIMIT :vtop
+    ),
+    fts AS MATERIALIZED (
+      SELECT id, ts_rank_cd(tsv, websearch_to_tsquery('russian', :q)) AS rank
+      FROM chunks
+      WHERE tenant_id = :tid
+        AND acl && CAST(:roles AS text[])
+        AND is_active = TRUE
+        AND tsv @@ websearch_to_tsquery('russian', :q)
+      ORDER BY rank DESC
+      LIMIT :ftop
+    ),
+    merged AS (
+      SELECT COALESCE(v.id, f.id) AS id,
+             COALESCE(1.0 / (60 + v.rank), 0)
+             + COALESCE(1.0 / (60 + f.rank), 0) AS rrf_score,
+             (SELECT count(*) FROM vec) AS vector_hits,
+             (SELECT count(*) FROM fts) AS fts_hits
+      FROM (
+        SELECT id, row_number() OVER (ORDER BY sim DESC) AS rank FROM vec
+      ) v
+      FULL OUTER JOIN (
+        SELECT id, row_number() OVER (ORDER BY rank DESC) AS rank FROM fts
+      ) f ON v.id = f.id
+    )
+    SELECT c.id, c.document_id, d.document_group_id, d.title, c.content,
+           c.page_number, c.section_title, m.rrf_score,
+           m.vector_hits, m.fts_hits
+    FROM merged m
+    JOIN chunks c    ON c.id = m.id AND c.tenant_id = :tid
+    JOIN documents d ON d.id = c.document_id AND d.tenant_id = :tid
+    ORDER BY m.rrf_score DESC
+    LIMIT :rrf_top
+    """
+)
 
 
 async def hybrid_search(
@@ -34,63 +111,69 @@ async def hybrid_search(
     Tenant, ACL and ``is_active`` filters are applied *before* the distance
     operator and before ``ts_rank_cd``. RLS remains the second lock.
     """
-    sql = text(
-        """
-        WITH vec AS (
-          SELECT id, 1 - (embedding <=> CAST(:emb AS vector)) AS sim
-          FROM chunks
-          WHERE tenant_id = :tid
-            AND acl && CAST(:roles AS text[])
-            AND is_active = TRUE
-          ORDER BY embedding <=> CAST(:emb AS vector)
-          LIMIT :vtop
-        ),
-        fts AS (
-          SELECT id, ts_rank_cd(tsv, websearch_to_tsquery('russian', :q)) AS rank
-          FROM chunks
-          WHERE tenant_id = :tid
-            AND acl && CAST(:roles AS text[])
-            AND is_active = TRUE
-            AND tsv @@ websearch_to_tsquery('russian', :q)
-          ORDER BY rank DESC
-          LIMIT :ftop
-        ),
-        merged AS (
-          SELECT COALESCE(v.id, f.id) AS id,
-                 COALESCE(1.0 / (60 + v.rank), 0)
-                 + COALESCE(1.0 / (60 + f.rank), 0) AS rrf_score
-          FROM (
-            SELECT id, row_number() OVER (ORDER BY sim DESC) AS rank FROM vec
-          ) v
-          FULL OUTER JOIN (
-            SELECT id, row_number() OVER (ORDER BY rank DESC) AS rank FROM fts
-          ) f ON v.id = f.id
-        )
-        SELECT c.id, c.document_id, d.document_group_id, d.title, c.content,
-               c.page_number, c.section_title, m.rrf_score
-        FROM merged m
-        JOIN chunks c    ON c.id = m.id AND c.tenant_id = :tid
-        JOIN documents d ON d.id = c.document_id AND d.tenant_id = :tid
-        ORDER BY m.rrf_score DESC
-        LIMIT :rrf_top
-        """
+    chunks, _ = await hybrid_search_with_stats(
+        session,
+        tenant_id=tenant_id,
+        user_roles=user_roles,
+        query_embedding=query_embedding,
+        query_text=query_text,
+        vector_top_k=vector_top_k,
+        fts_top_k=fts_top_k,
+        rrf_top_k=rrf_top_k,
     )
-    rows = (
-        await session.execute(
-            sql,
-            {
-                "emb": _vector_literal(query_embedding),
-                "tid": str(tenant_id),
-                "roles": list(user_roles),
-                "q": query_text,
-                "vtop": vector_top_k,
-                "ftop": fts_top_k,
-                "rrf_top": rrf_top_k,
-            },
-        )
-    ).mappings()
+    return chunks
 
-    return [
+
+async def hybrid_search_with_stats(
+    session: AsyncSession,
+    *,
+    tenant_id: UUID,
+    user_roles: list[str],
+    query_embedding: list[float],
+    query_text: str,
+    vector_top_k: int = 30,
+    fts_top_k: int = 30,
+    rrf_top_k: int = 20,
+) -> tuple[list[RetrievedChunk], SearchStats]:
+    """The same search as :func:`hybrid_search`, plus per-branch row counts."""
+    rows = (
+        (
+            await session.execute(
+                _HYBRID_SEARCH_SQL,
+                {
+                    "emb": _vector_literal(query_embedding),
+                    "tid": str(tenant_id),
+                    "roles": list(user_roles),
+                    "q": query_text,
+                    "vtop": vector_top_k,
+                    "ftop": fts_top_k,
+                    "rrf_top": rrf_top_k,
+                },
+            )
+        )
+        .mappings()
+        .all()
+    )
+
+    if rows:
+        stats = SearchStats(
+            vector_hits=int(rows[0]["vector_hits"]),
+            vector_top_k=vector_top_k,
+            fts_hits=int(rows[0]["fts_hits"]),
+            rrf_top_k=rrf_top_k,
+            returned=len(rows),
+        )
+    else:
+        # Nothing survived the join, so both branches were empty.
+        stats = SearchStats(
+            vector_hits=0,
+            vector_top_k=vector_top_k,
+            fts_hits=0,
+            rrf_top_k=rrf_top_k,
+            returned=0,
+        )
+
+    chunks = [
         RetrievedChunk(
             chunk_id=row["id"],
             document_id=row["document_id"],
@@ -105,6 +188,7 @@ async def hybrid_search(
         )
         for row in rows
     ]
+    return chunks, stats
 
 
 async def get_chunks_by_hashes(

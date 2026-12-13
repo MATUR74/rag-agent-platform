@@ -12,8 +12,9 @@ import json
 import random
 import re
 import time
-from collections.abc import AsyncIterator
-from typing import Protocol
+from collections.abc import AsyncIterator, Callable
+from dataclasses import dataclass
+from typing import Any, Protocol
 
 import httpx
 
@@ -21,6 +22,70 @@ from app.core.config import Settings
 from app.core.logging import get_logger, trace_id_ctx
 
 logger = get_logger(__name__)
+
+
+@dataclass(frozen=True, slots=True)
+class TokenUsage:
+    """Provider-reported token counts for one streamed answer.
+
+    ``None`` means the provider did not report the number: it is kept
+    distinguishable from a reported zero, so an absent value is never mistaken
+    for a free call.
+    """
+
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    cached_input_tokens: int | None = None
+
+
+def _as_int(value: object) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def log_llm_usage(*, model: str, usage: TokenUsage) -> None:
+    """Record what the provider says it billed, not what the prompt shape predicts."""
+    if usage.input_tokens is None and usage.output_tokens is None:
+        return
+    logger.info(
+        "llm_usage",
+        extra={
+            "model": model,
+            "input_tokens": usage.input_tokens,
+            "output_tokens": usage.output_tokens,
+            "cached_input_tokens": usage.cached_input_tokens or 0,
+        },
+    )
+
+
+def openai_usage(usage: dict[str, Any]) -> TokenUsage:
+    """Normalise an OpenAI-style ``usage`` object (DeepSeek adds cache fields)."""
+    details = usage.get("prompt_tokens_details")
+    cached = details.get("cached_tokens") if isinstance(details, dict) else None
+    if cached is None:
+        cached = usage.get("prompt_cache_hit_tokens")
+    return TokenUsage(
+        input_tokens=_as_int(usage.get("prompt_tokens")),
+        output_tokens=_as_int(usage.get("completion_tokens")),
+        cached_input_tokens=_as_int(cached),
+    )
+
+
+def gemini_usage(metadata: object) -> TokenUsage:
+    """Normalise Gemini's ``usage_metadata``.
+
+    Thinking tokens are billed as output, so ``candidates_token_count`` alone
+    would under-report the bill.
+    """
+    candidates = _as_int(getattr(metadata, "candidates_token_count", None))
+    thoughts = _as_int(getattr(metadata, "thoughts_token_count", None))
+    output: int | None = None
+    if candidates is not None or thoughts is not None:
+        output = (candidates or 0) + (thoughts or 0)
+    return TokenUsage(
+        input_tokens=_as_int(getattr(metadata, "prompt_token_count", None)),
+        output_tokens=output,
+        cached_input_tokens=_as_int(getattr(metadata, "cached_content_token_count", None)),
+    )
 
 
 class LLMError(Exception):
@@ -90,14 +155,30 @@ class GeminiTransport:
         )
         if inspect.isawaitable(stream):
             stream = await stream
+        usage_metadata: object | None = None
         async for chunk in stream:
             text = getattr(chunk, "text", None)
             if text:
                 yield str(text)
+            # Every Gemini chunk carries cumulative counts; the last one wins.
+            metadata = getattr(chunk, "usage_metadata", None)
+            if metadata is not None:
+                usage_metadata = metadata
+        if usage_metadata is not None:
+            log_llm_usage(model=model, usage=gemini_usage(usage_metadata))
 
 
-async def _iter_sse_text(response: httpx.Response) -> AsyncIterator[str]:
-    """Yield text deltas from an OpenAI-style ``text/event-stream`` body."""
+async def _iter_sse_text(
+    response: httpx.Response,
+    *,
+    on_usage: Callable[[dict[str, Any]], None] | None = None,
+) -> AsyncIterator[str]:
+    """Yield text deltas from an OpenAI-style ``text/event-stream`` body.
+
+    The final chunk of a stream opened with ``stream_options.include_usage``
+    carries the token counts and an empty ``choices`` list, so usage is
+    reported before the skip below.
+    """
     async for line in response.aiter_lines():
         line = line.strip()
         if not line or line.startswith(":") or not line.startswith("data:"):
@@ -113,6 +194,9 @@ async def _iter_sse_text(response: httpx.Response) -> AsyncIterator[str]:
         if isinstance(parsed.get("error"), dict):
             message = str(parsed["error"].get("message", "provider error"))
             raise LLMError(message)
+        usage = parsed.get("usage")
+        if isinstance(usage, dict) and on_usage is not None:
+            on_usage(usage)
         choices = parsed.get("choices") or []
         if not choices:
             continue
@@ -193,19 +277,29 @@ class OpenAICompatTransport:
         }
         if response_mime_type:
             payload["response_format"] = {"type": "json_object"}
+        if self._settings.llm_stream_usage:
+            # OpenAI-compatible: the counts arrive in the last SSE chunk.
+            payload["stream_options"] = {"include_usage": True}
         client = self._ensure_client()
         headers = {
             "Authorization": f"Bearer {self._settings.llm_api_key}",
             "Accept": "text/event-stream",
         }
+        reported: dict[str, Any] = {}
+
+        def _capture(usage: dict[str, Any]) -> None:
+            reported.update(usage)
+
         async with client.stream(
             "POST", "chat/completions", json=payload, headers=headers
         ) as response:
             if response.status_code >= 400:
                 body = (await response.aread()).decode("utf-8", "replace")
                 raise ProviderError(response.status_code, body)
-            async for text in _iter_sse_text(response):
+            async for text in _iter_sse_text(response, on_usage=_capture):
                 yield text
+        if reported:
+            log_llm_usage(model=model, usage=openai_usage(reported))
 
 
 class CircuitBreaker:
