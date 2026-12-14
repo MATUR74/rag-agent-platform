@@ -30,6 +30,13 @@ Reports: [`docs/reports/01-platform-and-auth.md`](docs/reports/01-platform-and-a
 [`docs/reports/05-llmops-and-evals.md`](docs/reports/05-llmops-and-evals.md),
 [`docs/reports/07-cost-and-scale.md`](docs/reports/07-cost-and-scale.md).
 
+## How this was built
+
+The requirements, data schema, API contracts, acceptance criteria and security rules are mine.
+The code was written with an AI coding agent under my direction: I read each module and accepted
+the result. The tests were generated with the code and then reviewed by me — I treat the suite as
+an argument to check, not as proof.
+
 ## Demo stand: Vektor-Snab
 
 The repository includes a reproducible demo for a fictional wholesale equipment
